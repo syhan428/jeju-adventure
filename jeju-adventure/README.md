@@ -24,5 +24,7 @@
 - HTTPS 배포 (GPS 현장 인증은 HTTPS에서만 동작)
 
 ## 문서
+- 저장소 `docs/` 폴더: 기획서와 상세 기획 문서의 마크다운 사본 (claude.ai 원본에서 내보냄)
 - 기획서: https://claude.ai/artifact/M8M9QCa7u4K9iLPNK4EmWh
+- 상세 기획 0. 기초: https://claude.ai/artifact/3Y9dH1ggDX23d3etAqiCGM
 - 발표 자료: https://claude.ai/artifact/RS9UBZSqduTW18QJ6kkHP4
