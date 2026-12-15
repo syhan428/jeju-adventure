@@ -22,7 +22,8 @@
     questionsTab: ['질문', 'Questions'],
     docTitle: ['문서 제목', 'Document title'],
   };
-  const TYPE_VALUE = { short: '0', paragraph: '1', radio: '2', checkbox: '4' };
+  const TYPE_VALUE = { short: '0', paragraph: '1', radio: '2', dropdown: '3', checkbox: '4' };
+  const HAS_OPTIONS = ['radio', 'checkbox', 'dropdown'];
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const visible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
@@ -288,10 +289,10 @@
     await sleep(600); // 구글이 제목을 보고 유형을 바꾸는 시간을 기다린 뒤 유형을 정한다
     await setType(card, q.type);
 
-    if (q.type === 'radio' || q.type === 'checkbox') {
+    if (HAS_OPTIONS.includes(q.type)) {
       for (let i = 0; i < q.options.length; i++) await addOption(card, i, q.options[i]);
       await commit(optionInputs(card)[q.options.length - 1]);
-      if (q.other && !one(card, 'otherInput', 'input')) {
+      if (q.other && q.type !== 'dropdown' && !one(card, 'otherInput', 'input')) {
         const btn = await waitFor(() => one(card, 'addOther', '[role=button]'), "'기타' 추가 버튼");
         press(btn);
         await waitFor(() => one(card, 'otherInput', 'input'), '기타 보기', 3000);

@@ -8,32 +8,51 @@
 <body>
   <header>
     <span class="logo">🍊</span>
-    <div>
-      <h1>설문지 → 구글폼</h1>
-      <p>.md 설문지를 올리면 열린 폼에 자동으로 입력해요</p>
+    <div class="grow">
+      <h1>설문지 → 구글폼 <span class="ver" id="version"></span></h1>
+      <p>엑셀 양식에 질문을 적어 올리면 열린 폼에 자동으로 입력해요</p>
     </div>
   </header>
 
-  <label class="drop" id="drop">
-    <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
-    <strong id="dropTitle">설문지.md 파일 고르기</strong>
-    <span id="dropSub">여기를 누르거나 파일을 끌어다 놓으세요</span>
-  </label>
-
-  <section id="preview" hidden>
-    <div class="summary" id="summary"></div>
-    <ol id="list"></ol>
+  <section class="step">
+    <div class="step-title"><b>1</b> 엑셀 양식 받기</div>
+    <div class="row">
+      <button class="sub" id="dlBlank">빈 양식 받기</button>
+      <button class="sub" id="dlExample">예시 양식 받기</button>
+    </div>
+    <p class="hint">받은 파일을 엑셀에서 열어 질문을 적고 저장하세요. 예시 양식에는 제주 여행 설문 10문항이 들어 있어요.</p>
   </section>
 
-  <section class="opts">
-    <label><input type="checkbox" id="optHeader" checked> 폼 제목·설명도 설문지 내용으로 바꾸기</label>
-    <label><input type="checkbox" id="optSections" checked> ## 소제목마다 섹션(페이지) 나누기</label>
+  <section class="step">
+    <div class="step-title"><b>2</b> 작성한 양식 올리기</div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".xlsx,.md,.markdown,.txt">
+      <strong id="dropTitle">엑셀 파일(.xlsx) 고르기</strong>
+      <span id="dropSub">여기를 누르거나 파일을 끌어다 놓으세요</span>
+    </label>
+    <ul class="warn" id="warnings" hidden></ul>
+    <section id="preview" hidden>
+      <div class="summary" id="summary"></div>
+      <ol id="list"></ol>
+      <button class="link" id="dlLoaded" hidden>이 설문을 엑셀 양식으로 받기</button>
+    </section>
   </section>
 
-  <button id="run" disabled>지금 열린 폼에 입력하기</button>
-  <p class="status" id="status">구글폼 편집 화면(docs.google.com/forms/…/edit)을 연 상태에서 눌러 주세요.</p>
+  <section class="step">
+    <div class="step-title"><b>3</b> 구글폼에 입력하기</div>
+    <div class="opts">
+      <label><input type="checkbox" id="optNumber" checked> 질문 앞에 번호(1. 2. 3.) 자동으로 붙이기</label>
+      <label><input type="checkbox" id="optHeader" checked> 폼 제목·설명도 양식 내용으로 바꾸기</label>
+      <label><input type="checkbox" id="optSections" checked> 섹션마다 페이지 나누기</label>
+    </div>
+    <button id="run" disabled>지금 열린 폼에 입력하기</button>
+    <p class="status" id="status">구글폼 편집 화면(docs.google.com/forms/…/edit)을 연 상태에서 눌러 주세요.</p>
+  </section>
 
+  <script src="xlsx.js"></script>
   <script src="parser.js"></script>
+  <script src="template.js"></script>
+  <script src="example.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
