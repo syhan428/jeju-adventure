@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>제주 어드벤쳐 · 지도 테스트</title>
+<meta name="claude:search" content="제주 섬 전체를 도트 그래픽으로 그린 월드맵 테스트 페이지. 휠이나 두 손가락으로 확대·축소하고, 마을 아이콘을 누르면 그 마을의 상세 지도로 들어간다. 잠긴 지역은 안개로 덮이는 RPG 월드맵 스타일.">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0e1024; color: #f4e9d0; font-family: 'Galmuri11', monospace; -webkit-font-smoothing: none; }
+  #app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; }
+  header { padding: 10px 12px 6px; }
+  h1 { font-size: 15px; margin: 0 0 8px; color: #ffcf4a; font-family: 'Galmuri14', 'Galmuri11', monospace; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button { font-family: inherit; font-size: 12px; background: #262a4f; color: #f4e9d0; border: 0; padding: 6px 10px; cursor: pointer; box-shadow: 0 0 0 2px #f4e9d0; margin: 2px; }
+  button:hover { color: #ffcf4a; }
+  button.on { background: #c2412d; color: #fff; }
+  #status { font-size: 12px; color: #a9a6c9; margin: 8px 2px 0; min-height: 16px; }
+  #view { position: relative; flex: 1; margin: 6px 10px 10px; overflow: hidden; touch-action: none; cursor: grab; box-shadow: 0 0 0 3px #f4e9d0; }
+  #view.dragging { cursor: grabbing; }
+  #screen { display: block; image-rendering: pixelated; }
+  .zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+  #zoom-level { font-size: 11px; text-align: center; background: rgba(27,31,59,.8); padding: 2px 0; }
+  #tip { position: absolute; z-index: 3; max-width: 240px; background: #262a4f; padding: 8px 10px; font-size: 12px; line-height: 1.5; pointer-events: none;
+         box-shadow: 0 0 0 2px #1b1f3b, 0 0 0 4px #f4e9d0, 0 0 0 6px #1b1f3b; }
+  #tip b { display: block; font-size: 14px; color: #ffcf4a; }
+  #tip span { color: #a9a6c9; font-size: 11px; }
+  #tip p { margin: 4px 0 0; }
+  .muted { color: #a9a6c9; }
+  .place-bar { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; align-items: center; z-index: 2; }
+  #place { background: rgba(27,31,59,.88); padding: 5px 10px; font-size: 13px; color: #ffcf4a; box-shadow: 0 0 0 2px #f4e9d0; }
+  #fade { position: absolute; inset: 0; background: #0e1024; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 4; }
+  #fade.on { opacity: 1; }
+  .help { font-size: 11px; color: #a9a6c9; padding: 0 12px 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>제주 어드벤쳐 · 지도 테스트</h1>
+    <div class="row">
+      <span class="muted" style="font-size:12px">어디까지 깼나:</span>
+      <button data-level="1">1장</button>
+      <button data-level="2">2장</button>
+      <button data-level="3">3장</button>
+      <button data-level="4">4장</button>
+      <button data-level="5">최종장(전체)</button>
+    </div>
+    <p id="status"></p>
+  </header>
+  <div id="view">
+    <canvas id="screen"></canvas>
+    <div class="place-bar"><button id="back" hidden>◀ 제주 전체</button><span id="place"></span></div>
+    <div id="fade"></div>
+    <div class="zoom">
+      <button id="zoom-in">＋</button>
+      <button id="zoom-out">－</button>
+      <button id="zoom-fit">전체</button>
+      <span id="zoom-level"></span>
+    </div>
+    <div id="tip" hidden></div>
+  </div>
+  <p class="help">마우스 휠·두 손가락으로 확대/축소 · 끌어서 이동 · 마을 아이콘을 누르면 마을 지도로 · 마을 지도에서 끝까지 축소하거나 ◀를 누르면 섬 전체로</p>
+</div>
+<script src="data.js"></script>
+<script src="jeju-coast.js"></script>
+<script src="map-data.js"></script>
+<script src="map-test.js"></script>
+</body>
+</html>
