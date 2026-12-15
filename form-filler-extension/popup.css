@@ -1,0 +1,46 @@
+* { box-sizing: border-box; }
+body {
+  width: 360px;
+  margin: 0;
+  padding: 14px;
+  font: 13px/1.5 "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  color: #2b2b2b;
+  background: linear-gradient(180deg, #fff8ef 0%, #eef8fb 100%);
+}
+header { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.logo { font-size: 28px; }
+h1 { margin: 0; font-size: 16px; color: #d9661a; }
+header p { margin: 0; color: #666; font-size: 12px; }
+
+.drop {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 16px 10px; border: 2px dashed #f0a35e; border-radius: 12px;
+  background: #fff; cursor: pointer; text-align: center; transition: background .15s;
+}
+.drop:hover, .drop.over { background: #fff1e2; }
+.drop input { display: none; }
+.drop strong { color: #d9661a; }
+.drop span { color: #888; font-size: 12px; }
+.drop.loaded { border-style: solid; border-color: #2a9d8f; }
+.drop.loaded strong { color: #1f7a6f; }
+
+#preview { margin-top: 10px; background: #fff; border-radius: 10px; padding: 8px 10px; max-height: 220px; overflow: auto; }
+.summary { font-weight: 600; margin-bottom: 4px; }
+ol { margin: 0; padding-left: 0; list-style: none; }
+li { padding: 4px 0; border-top: 1px solid #f1f1f1; font-size: 12px; }
+li.section { color: #1f7a6f; font-weight: 600; }
+.badge { display: inline-block; font-size: 10px; padding: 0 6px; border-radius: 8px; margin-right: 4px; background: #fde7cf; color: #b4541a; }
+.badge.req { background: #fde2e2; color: #c0392b; }
+.muted { color: #999; }
+
+.opts { margin: 10px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.opts input { accent-color: #f08a24; }
+
+#run {
+  width: 100%; padding: 10px; border: 0; border-radius: 10px;
+  background: #f08a24; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+#run:disabled { background: #e6c7a9; cursor: default; }
+.status { margin: 8px 0 0; font-size: 12px; color: #555; min-height: 18px; }
+.status.err { color: #c0392b; }
+.status.ok { color: #1f7a6f; }

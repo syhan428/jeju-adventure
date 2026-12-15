@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>설문지 → 구글폼 자동 입력</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <span class="logo">🍊</span>
+    <div>
+      <h1>설문지 → 구글폼</h1>
+      <p>.md 설문지를 올리면 열린 폼에 자동으로 입력해요</p>
+    </div>
+  </header>
+
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+    <strong id="dropTitle">설문지.md 파일 고르기</strong>
+    <span id="dropSub">여기를 누르거나 파일을 끌어다 놓으세요</span>
+  </label>
+
+  <section id="preview" hidden>
+    <div class="summary" id="summary"></div>
+    <ol id="list"></ol>
+  </section>
+
+  <section class="opts">
+    <label><input type="checkbox" id="optHeader" checked> 폼 제목·설명도 설문지 내용으로 바꾸기</label>
+    <label><input type="checkbox" id="optSections" checked> ## 소제목마다 섹션(페이지) 나누기</label>
+  </section>
+
+  <button id="run" disabled>지금 열린 폼에 입력하기</button>
+  <p class="status" id="status">구글폼 편집 화면(docs.google.com/forms/…/edit)을 연 상태에서 눌러 주세요.</p>
+
+  <script src="parser.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
