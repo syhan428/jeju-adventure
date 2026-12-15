@@ -1,8 +1,8 @@
 # 제주 어드벤쳐 로컬 실행용 간단 서버
 # 사용법: powershell -ExecutionPolicy Bypass -File serve.ps1  →  http://localhost:8765
-param([int]$Port = 8765)
+param([int]$Port = 8765, [string]$Root = $PSScriptRoot)
 
-$root = $PSScriptRoot
+$root = (Resolve-Path $Root).Path
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
