@@ -10,6 +10,9 @@ const CATEGORIES = {
 
 // 사장님 가게 = 거점 (위치는 임시)
 const BASE = { id: 'base', name: '제주복진', lat: 33.5385, lon: 126.6640 };
+// 첫 번째 베이스(숙소). 주소: 제주시 조천읍 북흘로 135. 좌표는 '열방대학' 버스정류장(OSM) 옆 근사값
+const HOME = { id: 'uofn', name: '제주열방대학', lat: 33.5380, lon: 126.6995,
+  summary: '함덕 동쪽, 여러 나라 사람들이 모여 배우고 지내는 곳. 주인공의 첫 번째 베이스.' };
 
 // scene: 장소 그림 종류 / feel: 처음 도착했을 때 내가 느끼는 것
 const SPOTS = [
@@ -149,7 +152,7 @@ const SPOTS = [
 
 // 지도 위 길: 이어진 곳만 갈 수 있어요
 const EDGES = [
-  ['base', 'hamdeok'], ['hamdeok', 'seoubong'], ['base', 'olle19'],
+  ['base', 'hamdeok'], ['hamdeok', 'seoubong'], ['base', 'olle19'], ['seoubong', 'uofn'],
   ['seoubong', 'dongbaek'], ['seoubong', 'gimnyeong'], ['gimnyeong', 'olle20'],
   ['gimnyeong', 'manjang'], ['olle20', 'woljeong'], ['woljeong', 'sehwa'],
   ['dongbaek', 'manjang'], ['manjang', 'bijarim'], ['bijarim', 'darangshi'],
@@ -159,12 +162,24 @@ const EDGES = [
 const OWNER = '복진 사장님';
 
 // 대사 형식: { who: 'owner' | 'me' | 'nar' | 'sys', face, bg, text }
-// bg: 'beach' | 'shop' | 'spot:<id>'
+// bg: 아래 PROLOGUE 위 주석 참고
 // TODO: 용사 설정 상세 스토리는 추후 작성
+// bg: city | crosswalk | headlights | white | black | beach | shop | campus | spot:<id>
+// fx: shake(화면 흔들림) | flash(하얗게 번쩍)
 const PROLOGUE = [
+  { who: 'nar', bg: 'city', text: '밤 11시 40분. 오늘도 사무실 불을 마지막으로 끄고 나왔다.' },
+  { who: 'me',  text: '보고서 수정, 또 수정… 내일도 아홉 시까지 출근이고.' },
+  { who: 'nar', text: '휴대폰에는 읽지 않은 업무 메시지 37개. 고개를 들 힘도 없다.' },
+  { who: 'me',  text: '바다 보고 싶다… 마지막으로 바다 본 게 언제였더라.' },
+  { who: 'nar', bg: 'crosswalk', text: '멍하니 횡단보도 앞. 신호가 바뀐 줄 알고 한 발을 내딛는 순간—' },
+  { who: 'sys', bg: 'headlights', fx: 'shake', text: '빠아아아앙—!!' },
+  { who: 'nar', text: '눈앞을 가득 채운 8톤 트럭의 헤드라이트.' },
+  { who: 'nar', bg: 'white', fx: 'flash', text: '…….' },
+  { who: 'nar', bg: 'black', text: '아무 소리도 들리지 않는다. 몸이 아주 가볍다.' },
+  { who: 'nar', bg: 'black', text: '……쏴아아.' },
   { who: 'nar', bg: 'beach', text: '……쏴아아. 파도 소리.' },
   { who: 'nar', text: '차가운 물이 발목을 적신다. 눈을 뜨니 하얀 모래와 투명한 바다.' },
-  { who: 'me',  text: '여긴… 어디지? 아무것도 기억이 안 나.' },
+  { who: 'me',  text: '여긴… 어디지? 분명 퇴근길 횡단보도였는데.' },
   { who: 'nar', text: '손등에 처음 보는 무늬가 희미하게 빛나고 있다.' },
   { who: 'owner', face: 'surprise', text: '아이고! 거기 누게우꽈? 괜찮아요?!' },
   { who: 'owner', face: 'basic', text: '바당에 떠밀려 왔수꽈? 일단 혼저 들어옵서. 몸부터 녹여야주!' },
@@ -179,20 +194,31 @@ const PROLOGUE = [
 
 // 메인 퀘스트: 탐험(give) → 장소 탐험 → 가게로 돌아와 보고(report)
 const MAIN_QUESTS = [
-  { id: 'q1', spot: 'hamdeok', title: '바다부터 보고 와',
+  { id: 'q1', spot: 'hamdeok', title: '[초보자] 바다부터 보고 와',
     give: [
       { who: 'owner', face: 'basic', bg: 'shop', text: '첫 번째 부탁! 가게 바로 앞 함덕 바당부터 제대로 보고 와요.' },
       { who: 'owner', face: 'smile', text: '물빛이 진짜 예뻐. 보고 오면 기운이 날 거라!' },
+      { who: 'sys', text: '초보자 안내: 지도에서 느낌표(!)가 뜬 곳을 누르고 「가보기」를 누르면 걸어가요.' },
     ],
     report: [
       { who: 'owner', face: 'smile', bg: 'shop', text: '어때요, 함덕 바당? 이 맛에 여기 사는 거라.' },
     ] },
-  { id: 'q2', spot: 'seoubong', title: '서우봉에서 내려다보기',
+  { id: 'q2', spot: 'seoubong', title: '[초보자] 서우봉에서 내려다보기',
     give: [
       { who: 'owner', face: 'basic', text: '다음은 바다 옆 언덕, 서우봉! 위에서 보면 함덕이 한눈에 들어와요.' },
+      { who: 'sys', text: '초보자 안내: 탐험한 곳끼리는 길이 이어지고, 이어진 곳만 갈 수 있어요. 다녀온 곳은 「도감」 탭에 기록돼요.' },
     ],
     report: [
       { who: 'owner', face: 'smile', bg: 'shop', text: '서우봉 올라갔다 왔구나! 다리 안 아파요? 하하.' },
+    ] },
+  { id: 'q-home', spot: 'uofn', title: '[초보자] 지낼 곳 찾아가기',
+    give: [
+      { who: 'owner', face: 'basic', text: '근데 용사님, 오늘 밤 잘 데는 있어요? 없지요?' },
+      { who: 'owner', face: 'smile', text: '서우봉 넘어 동쪽에 제주열방대학이라고 있어요. 여러 나라 사람들이 모여서 배우고 지내는 데라.' },
+      { who: 'owner', face: 'smile', text: '내가 연락해 둘 테니까 거기 가서 지내요. 앞으로 거기가 용사님 집이주!' },
+    ],
+    report: [
+      { who: 'owner', face: 'smile', bg: 'shop', text: '열방대학 가 봤어요? 사람들 좋지요? 이제 집도 생겼으니 마음 놓고 다녀요.' },
     ] },
   { id: 'q3', spot: 'dongbaek', title: '숲의 숨소리',
     give: [
@@ -210,6 +236,21 @@ const MAIN_QUESTS = [
     report: [
       { who: 'owner', face: 'surprise', bg: 'shop', text: '김녕까지 다녀왔어요?! 벌써 이 동네 사람 다 됐네!' },
     ] },
+];
+
+// 열방대학에 처음 도착했을 때 (안의 시설은 나중에 추가)
+const HOME_ARRIVE = [
+  { who: 'nar', bg: 'campus', text: '서우봉을 넘어 조금 걸으니, 낮은 건물들이 모여 있는 넓은 캠퍼스가 나왔다.' },
+  { who: 'nar', text: '처음 보는 얼굴들이 지나가며 웃는 얼굴로 인사를 건넨다. 여러 나라 말이 섞여 들린다.' },
+  { who: 'me',  text: '여기가 제주열방대학… 사장님이 연락해 두셨다고 했지.' },
+  { who: 'nar', text: '안내받은 작은 방. 창밖으로 귤빛 노을이 번진다.' },
+  { who: 'me',  text: '야근도, 보고서도 없는 밤이라니. 오늘은 그냥… 푹 자고 싶다.' },
+  { who: 'sys', text: '🏠 첫 번째 베이스 「제주열방대학」을 찾았다! (안의 시설은 앞으로 하나씩 열려요)' },
+];
+const HOME_REVISIT = [
+  { who: 'nar', bg: 'campus', text: '익숙해진 캠퍼스. 어디선가 기타 소리와 웃음소리가 들린다.' },
+  { who: 'me',  text: '여기 오면 마음이 좀 놓인다. 좀 쉬었다 가자.' },
+  { who: 'sys', text: '열방대학 안의 시설은 준비 중이에요.' },
 ];
 
 const CHAPTER_CLEAR = [

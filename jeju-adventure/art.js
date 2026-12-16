@@ -145,7 +145,21 @@ const ART = (() => {
     [[126.856, 33.520], [126.842, 33.50], [126.824, 33.479]],
   ];
 
-  function buildMap(W, H, project, spots, base) {
+  function campusBuilding(ctx, x, y) {
+    // 제주열방대학: 파란·주황 지붕 건물 두 채 + 나무
+    sprite(ctx, x - 9, y - 10, [
+      '  bbbbbb          ',
+      ' bbbbbbbb  oooooo ',
+      ' BBBBBBBB oooooooo',
+      ' wywwywww OOOOOOOO',
+      ' wwwwwwww wywwywww',
+      ' wywwywww wwwddwww',
+      ' wwwddwww wywddyww',
+      'gggggggggggggggggg',
+    ], { b: '#3f7fc9', B: '#2e5f99', o: '#e0763a', O: '#b85a26', w: C.wall, y: '#ffe08a', d: C.door, g: C.gD });
+  }
+
+  function buildMap(W, H, project, spots, base, home) {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     const rand = mulberry(20261214);
@@ -223,6 +237,7 @@ const ART = (() => {
 
     // 피해야 할 곳(명소 주변, 마을, 숲)
     const keep = [...spots.map((s) => ({ ...project(s.lat, s.lon), r: 9 })), { ...project(base.lat, base.lon), r: 11 }];
+    if (home) keep.push({ ...project(home.lat, home.lon), r: 12 });
     VILLAGES.forEach((v) => keep.push({ ...pj(v), r: 9 }));
     FORESTS.forEach((f) => keep.push({ ...pj(f), r: Math.max(f[2], f[3]) }));
     DECOR_OREUMS.forEach((o) => keep.push({ ...pj(o), r: o[2] + 2 }));
@@ -306,6 +321,7 @@ const ART = (() => {
     turbines.forEach((t) => props.push({ t: 'turbine', x: t.x, y: t.y }));
     const bp = project(base.lat, base.lon);
     props.push({ t: 'shop', x: Math.round(bp.x), y: Math.round(bp.y) });
+    if (home) { const hp = project(home.lat, home.lon); props.push({ t: 'campus', x: Math.round(hp.x), y: Math.round(hp.y) }); }
     props.sort((a, b) => a.y - b.y);
     props.forEach((o) => {
       if (o.t === 'tree') tree(ctx, o.x, o.y, o.dense);
@@ -313,6 +329,7 @@ const ART = (() => {
       else if (o.t === 'house') house(ctx, o.x, o.y, o.k);
       else if (o.t === 'turbine') turbineTower(ctx, o.x, o.y);
       else if (o.t === 'shop') shopBuilding(ctx, o.x, o.y);
+      else if (o.t === 'campus') campusBuilding(ctx, o.x, o.y);
     });
 
     return { canvas: cv, W, H, seaPix, foamPix, turbines };
@@ -535,6 +552,62 @@ const ART = (() => {
         R(ctx, 20, 64, 10, 10, '#f4ecd8'); R(ctx, 22, 62, 6, 2, '#d8cdb2');
         break;
       }
+      // ----- 프롤로그: 서울의 밤 퇴근길 -----
+      case 'city': {
+        ['#0c0f26', '#121636', '#191d44', '#20244f'].forEach((c, i) => R(ctx, 0, i * 16, SW, 16, c));
+        R(ctx, 0, 64, SW, 20, '#20244f');
+        for (let i = 0; i < 14; i++) P(ctx, hash(i, 3, 9) * SW, hash(i, 4, 9) * 40, '#5a5f8f');
+        [[0, 30, 26], [28, 18, 22], [52, 36, 30], [84, 10, 24], [110, 26, 28], [140, 14, 22], [164, 32, 28]].forEach(([x, top, w], k) => {
+          R(ctx, x, top, w, 90 - top, k % 2 ? '#262a52' : '#2c3060');
+          for (let wy = top + 4; wy < 84; wy += 6) for (let wx = x + 3; wx < x + w - 3; wx += 5) {
+            R(ctx, wx, wy, 3, 3, hash(wx, wy, k) > 0.62 ? '#ffe9a0' : '#1d2147');
+          }
+        });
+        R(ctx, 0, 90, SW, 30, '#2b2d3a'); R(ctx, 0, 90, SW, 3, '#4a4c5c');
+        for (let x = 4; x < SW; x += 24) R(ctx, x, 104, 12, 2, '#6b6d7a');
+        [30, 110, 176].forEach((x) => { R(ctx, x, 54, 2, 36, '#555869'); R(ctx, x - 3, 52, 8, 3, '#7d8094'); });
+        break;
+      }
+      case 'crosswalk': {
+        ['#0c0f26', '#121636', '#191d44'].forEach((c, i) => R(ctx, 0, i * 14, SW, 14, c));
+        R(ctx, 0, 42, SW, 30, '#262a52');
+        for (let wx = 4; wx < SW; wx += 8) R(ctx, wx, 46 + (wx % 3), 4, 3, hash(wx, 1, 5) > 0.6 ? '#ffe9a0' : '#1d2147');
+        R(ctx, 0, 72, SW, 48, '#2b2d3a');
+        for (let i = 0; i < 7; i++) R(ctx, 20 + i * 22, 82, 14, 30, '#d8d8dc');
+        R(ctx, 160, 34, 2, 40, '#555869'); R(ctx, 156, 28, 10, 14, '#1b1d2a');
+        break;
+      }
+      case 'headlights': {
+        R(ctx, 0, 0, SW, SH, '#1a1b2a');
+        R(ctx, 0, 72, SW, 48, '#2b2d3a');
+        // 화면을 꽉 채운 트럭 앞모습: 앞유리, 그릴, 범퍼
+        R(ctx, 18, 4, 156, 112, '#3a3d55'); R(ctx, 26, 10, 140, 34, '#151726'); R(ctx, 30, 14, 60, 4, '#2a2d45');
+        for (let y = 52; y < 92; y += 5) R(ctx, 84, y, 24, 2, '#23253a');
+        R(ctx, 14, 100, 164, 12, '#5b5e74'); R(ctx, 86, 102, 20, 6, '#f4e9d0');
+        break;
+      }
+      case 'white': R(ctx, 0, 0, SW, SH, '#ffffff'); break;
+      case 'black': R(ctx, 0, 0, SW, SH, '#05060f'); break;
+      // ----- 제주열방대학 (첫 베이스) -----
+      case 'campus': {
+        sky(ctx, 56, true); cloud(ctx, 24, 12, 26);
+        hillSil(ctx, 150, 58, 46, 14, '#7cc45a', '#6db54e');
+        R(ctx, 0, 58, SW, 62, '#6db54e');
+        for (let x = 0; x < SW; x++) R(ctx, x, 58, 1, 1 + (hash(x, 2, 7) * 2 | 0), '#86cf62');
+        const bld = (x, y, w, h, roof, roofD) => {
+          R(ctx, x, y, w, h, '#f4ecd8'); R(ctx, x + w - 3, y, 3, h, '#ddd2b8');
+          R(ctx, x - 2, y - 4, w + 4, 4, roof); R(ctx, x - 2, y - 1, w + 4, 1, roofD);
+          for (let wx = x + 4; wx < x + w - 5; wx += 7) for (let wy = y + 4; wy < y + h - 6; wy += 8) R(ctx, wx, wy, 4, 4, '#ffe08a');
+        };
+        bld(14, 50, 56, 30, '#3f7fc9', '#2e5f99');
+        bld(84, 44, 46, 36, '#e0763a', '#b85a26');
+        bld(140, 56, 40, 24, '#4fa36b', '#367a4e');
+        R(ctx, 100, 66, 10, 14, '#5b3a24');
+        for (let i = 0; i < 9; i++) tree(ctx, 6 + i * 22, 92 + (i % 2) * 3, i % 3 === 0);
+        R(ctx, 92, 80, 26, 40, '#dcc48f');
+        R(ctx, 60, 84, 1, 10, '#6b4a2f'); R(ctx, 52, 80, 18, 6, '#2b2f55'); R(ctx, 53, 81, 16, 4, '#f4e9d0');
+        break;
+      }
       default: sky(ctx, SH);
     }
   }
@@ -582,6 +655,36 @@ const ART = (() => {
       case 'shop':
         R(ctx, 21, 34 + (ph % 2) * 3, 28, 1, '#d8f6ff');
         break;
+      case 'city': {
+        // 축 처진 주인공이 터벅터벅 걷는다
+        const x = 60 + (Math.floor(t / 120) % 80), b = Math.floor(t / 300) % 2;
+        R(ctx, x, 74 + b, 6, 5, '#e8c39e'); R(ctx, x, 73 + b, 6, 2, '#2a2230');
+        R(ctx, x - 1, 79 + b, 8, 9, '#3b3f5c'); R(ctx, x + 6, 82 + b, 4, 4, '#5b3a24');
+        R(ctx, x, 88, 2, 2, '#1b1d2a'); R(ctx, x + 4, 88, 2, 2, '#1b1d2a');
+        const cx = (t / 6) % (SW + 60) - 30; R(ctx, cx, 96, 22, 6, '#5a3040'); R(ctx, cx + 20, 97, 2, 2, '#ffe9a0');
+        break;
+      }
+      case 'crosswalk': {
+        const red = Math.floor(t / 500) % 2;
+        R(ctx, 158, 31, 6, 4, red ? '#e5534b' : '#3a1c22'); R(ctx, 158, 36, 6, 4, '#1c3a22');
+        R(ctx, 92, 62, 6, 5, '#e8c39e'); R(ctx, 92, 61, 6, 2, '#2a2230'); R(ctx, 91, 67, 8, 10, '#3b3f5c'); R(ctx, 98, 70, 4, 4, '#5b3a24');
+        break;
+      }
+      case 'headlights': {
+        const k = (Math.sin(t / 90) + 1) / 2, r = 22 + k * 6;
+        [[58, 70], [134, 70]].forEach(([cx, cy]) => {
+          for (let y = -r * 2; y <= r * 2; y++) {
+            const w = Math.sqrt(Math.max(0, r * r * 4 - y * y)) * 0.9;
+            ctx.fillStyle = 'rgba(255,248,214,0.10)'; ctx.fillRect(cx - w, cy + y, w * 2, 1);
+          }
+          for (let y = -r; y <= r; y++) { const w = Math.sqrt(r * r - y * y); ctx.fillStyle = '#fff8d6'; ctx.fillRect(Math.round(cx - w), cy + y, Math.round(w * 2), 1); }
+        });
+        break;
+      }
+      case 'campus': {
+        for (let i = 0; i < 4; i++) { const x = (i * 47 + t / 70) % (SW + 20) - 10; P(ctx, x, 20 + i * 6, '#ffffff'); P(ctx, x + 2, 19 + i * 6, '#ffffff'); P(ctx, x + 1, 20 + i * 6, '#ffffff'); }
+        break;
+      }
     }
   }
 

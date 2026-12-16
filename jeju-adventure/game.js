@@ -3,11 +3,12 @@
   'use strict';
 
   const $ = (s) => document.querySelector(s);
-  const SAVE_KEY = 'jejuAdventure.v2';
+  const SAVE_KEY = 'jejuAdventure.v3';
   const W = 480, H = 300;
   const BOUNDS = { lonMin: 126.62, lonMax: 126.88, latMin: 33.45, latMax: 33.585 };
   const spotById = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
   spotById.base = BASE;
+  spotById.uofn = HOME;
 
   // ---------- 저장 ----------
   const freshState = () => ({
@@ -16,6 +17,7 @@
     verified: {},           // 실제 방문(GPS): id -> 날짜
     quest: { index: 0, stage: 'go' }, // go: 탐험하러 가기, report: 가게에 보고
     chapterCleared: false,
+    homeFound: false,       // 제주열방대학(첫 베이스)을 찾았는지
     player: null,           // { x, y, at }
     tangerine: 0,
     daily: null,
@@ -50,7 +52,7 @@
     const s = spotById[id], p = project(s.lat, s.lon);
     return { x: p.x + (s.nx || 0), y: p.y + (s.ny || 0) };
   }
-  const isExplored = (id) => id === 'base' || !!state.explored[id];
+  const isExplored = (id) => id === 'base' || (id === 'uofn' ? !!state.homeFound : !!state.explored[id]);
   const neighbors = (id) => EDGES.filter((e) => e.includes(id)).map((e) => (e[0] === id ? e[1] : e[0]));
   const isReachable = (id) => isExplored(id) || neighbors(id).some(isExplored);
   const fmtTime = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`;
@@ -64,8 +66,13 @@
   const vn = { lines: [], i: 0, typing: false, full: '', timer: null, onDone: null, scene: { type: 'beach', hill: true, emerald: true }, caption: '' };
   const vnBg = $('#vn-bg').getContext('2d');
   const vnSprite = $('#vn-sprite').getContext('2d');
+  const STORY_BG = {
+    city: '서울, 퇴근길', crosswalk: '서울, 퇴근길', headlights: '', white: '', black: '',
+    campus: '제주열방대학',
+  };
   function sceneFor(bg) {
     if (bg === 'shop') return { scene: { type: 'shop' }, caption: '제주복진' };
+    if (bg in STORY_BG) return { scene: { type: bg }, caption: STORY_BG[bg] };
     if (bg && bg.startsWith('spot:')) { const s = spotById[bg.slice(5)]; return { scene: s.scene, caption: s.name }; }
     return { scene: { type: 'beach', hill: true, emerald: true }, caption: '' };
   }
@@ -79,6 +86,9 @@
     const L = vn.lines[vn.i];
     if (L.bg) { const s = sceneFor(L.bg); vn.scene = s.scene; vn.caption = s.caption; }
     $('#vn-caption').textContent = vn.caption ? '📍 ' + vn.caption : '';
+    const stage = $('.vn-scene');
+    stage.classList.remove('fx-shake', 'fx-flash');
+    if (L.fx) { void stage.offsetWidth; stage.classList.add('fx-' + L.fx); }
     const nameEl = $('#vn-name'), textEl = $('#vn-text');
     textEl.className = L.who === 'sys' ? 'sys' : L.who === 'nar' ? 'nar' : '';
     nameEl.textContent = L.who === 'owner' ? OWNER : L.who === 'me' ? '나' : '';
@@ -112,7 +122,7 @@
   });
 
   // ---------- 지도 ----------
-  const MAP = ART.buildMap(W, H, project, SPOTS, BASE);
+  const MAP = ART.buildMap(W, H, project, SPOTS, BASE, HOME);
   const mapCtx = $('#map').getContext('2d');
   const view = $('#map-view'), world = $('#world');
   const ZOOMS = [0, 2, 3]; // 0 = 화면에 맞추기
@@ -216,7 +226,7 @@
   // 클릭 영역 + 툴팁
   function renderHits() {
     const box = $('#hits'); box.innerHTML = '';
-    [BASE, ...SPOTS].forEach((s) => {
+    [BASE, HOME, ...SPOTS].forEach((s) => {
       const p = pos(s.id);
       const b = document.createElement('button');
       b.className = 'hit' + (selected === s.id ? ' selected' : '');
@@ -232,12 +242,13 @@
   }
   function statusText(id) {
     if (id === 'base') return '사장님 가게 · 언제든 돌아올 수 있는 거점';
+    if (id === 'uofn') return state.homeFound ? '🏠 첫 번째 베이스' : isReachable('uofn') ? '갈 수 있어요' : '🔒 아직 길이 없어요';
     const st = spotState(id);
     return st === 'verified' ? '★ 현장 인증 완료' : st === 'done' ? '✓ 탐험 완료' : st === 'open' ? '갈 수 있어요' : '🔒 아직 길이 없어요';
   }
   function showTip(id, el) {
     const s = spotById[id], tip = $('#tooltip');
-    const img = id === 'base' ? ART.sceneImage({ type: 'shop' }) : ART.sceneImage(s.scene);
+    const img = id === 'base' ? ART.sceneImage({ type: 'shop' }) : id === 'uofn' ? ART.sceneImage({ type: 'campus' }) : ART.sceneImage(s.scene);
     tip.innerHTML = `<img class="pix" src="${img}" alt=""><b>${s.name}</b>
       ${s.cat ? `<span class="chip" style="background:${CATEGORIES[s.cat].color}">${CATEGORIES[s.cat].label}</span>` : ''}
       <span class="muted">${statusText(id)}</span><br>${s.summary || '복진 사장님이 기다리는 바닷가 가게.'}<br><span class="muted">눌러서 자세히 보기</span>`;
@@ -264,6 +275,14 @@
         <h3>${s.name}</h3><p class="muted">${statusText('base')} (가게 위치는 임시)</p>
         <p>사장님께 퀘스트를 보고하고, 오늘의 코스와 먹을 것을 추천받을 수 있어요.</p>
         <div class="btn-row"><button class="pixel-btn primary" id="btn-go">${here ? '💬 사장님과 이야기' : '🚶 가게로 돌아가기'}</button></div>`;
+    } else if (s.id === 'uofn') {
+      const open = isReachable('uofn');
+      panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage({ type: 'campus' })}" alt="">
+        <h3>${s.name}</h3><p class="muted">${statusText('uofn')}</p>
+        <p>${s.summary}</p>
+        <p class="muted">안의 시설은 앞으로 하나씩 열려요. (위치: 조천읍 북흘로, 근사 좌표)</p>
+        <div class="btn-row"><button class="pixel-btn primary" id="btn-go" ${open ? '' : 'disabled'}>
+          ${!open ? '🔒 서우봉을 먼저 탐험' : here ? '🏠 들어가서 쉬기' : state.homeFound ? '🚶 베이스로 돌아가기' : '🚶 찾아가기'}</button></div>`;
     } else {
       const cat = CATEGORIES[s.cat], st = spotState(s.id);
       panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage(s.scene)}" alt="">
@@ -306,7 +325,20 @@
   function arrive(id) {
     renderAll();
     if (id === 'base') { talkToOwner(); return; }
+    if (id === 'uofn') { arriveHome(); return; }
     if (!state.explored[id]) explore(id); else revisit(id);
+  }
+
+  function arriveHome() {
+    const first = !state.homeFound;
+    if (first) {
+      state.homeFound = true;
+      const now = performance.now();
+      EDGES.forEach(([a, b]) => { if ((a === 'uofn' || b === 'uofn') && isExplored(a) && isExplored(b)) edgeAnim[a + '-' + b] = now; });
+    }
+    const lines = [...(first ? HOME_ARRIVE : HOME_REVISIT), ...questProgress('uofn')];
+    save();
+    playScene(lines, renderAll);
   }
 
   function markExplored(id) {
