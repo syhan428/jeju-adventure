@@ -41,34 +41,6 @@
   .chip.e { color: var(--emily); background: var(--emily-bg); }
   .chip.j { color: var(--jeong); background: var(--jeong-bg); }
 
-  .trunk { display: flex; flex-direction: column; align-items: center; }
-  .trunk .node { width: min(460px, 100%); text-align: center; }
-  .vline { width: 2px; height: 22px; background: var(--line); }
-  .root { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff; }
-  .root p { color: #dfe8f5 !important; }
-  .modes { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .mode { font-size: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 1px 8px; background: var(--surface-2); }
-
-  .tabs { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 22px; }
-  .tabs::before { content: ""; position: absolute; top: -22px; left: 12.5%; right: 12.5%; border-top: 2px solid var(--line); }
-  .col { display: flex; flex-direction: column; position: relative; }
-  .col::before { content: ""; position: absolute; top: -22px; left: 50%; width: 2px; height: 22px; background: var(--line); }
-  .col.dash::before { background: none; border-left: 2px dashed var(--line); }
-  .tab { text-align: center; border-radius: 14px; padding: 12px; }
-  .tab .ico { font-size: 22px; display: block; }
-  .tab h3 { font-size: 17px; }
-  .tab.home { border-width: 3px; border-color: var(--accent); }
-  .badge-home { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
-
-  .kids { margin: 0; padding: 0 0 0 18px; list-style: none; position: relative; }
-  .kids > li { position: relative; margin-top: 12px; }
-  .kids > li::before { content: ""; position: absolute; left: -11px; top: 22px; width: 11px; border-top: 2px solid var(--line); }
-  /* 세로 줄은 항목마다 그리고, 마지막 항목은 가로 줄이 닿는 곳에서 멈춘다 */
-  .kids > li::after { content: ""; position: absolute; left: -11px; top: -12px; bottom: 0; border-left: 2px solid var(--line); }
-  .kids > li:last-child::after { bottom: auto; height: 36px; }
-  .kids > li.dash::before { border-top-style: dashed; }
-  .kids > li.dash::after, .col.dash .kids > li::after { border-left-style: dashed; }
-  .kids .kids { margin-top: 0; }
   .info { display: grid; gap: 4px; margin-top: 8px; }
   .row { display: flex; flex-direction: column; gap: 0; font-size: 12.5px; background: var(--surface-2); border-radius: 7px; padding: 5px 8px; }
   .row.dash { background: transparent; border: 1.5px dashed var(--line); }
@@ -82,11 +54,8 @@
   .note { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
   .note a { color: var(--accent); }
 
-  /* 두 안을 나란히 */
-  main { max-width: 1720px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-  @media (max-width: 1360px) { .pair { grid-template-columns: 1fr; } }
-  .plan { container-type: inline-size; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 18px 20px; }
+  main { max-width: 980px; }
+  .plan { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 18px 20px; }
   .plan-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
   .plan-head .tag { font-size: 13px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 8px; padding: 2px 10px; }
   .plan-head h2 { margin: 0; font-size: 19px; }
@@ -96,12 +65,6 @@
   .plan .why { margin-top: 22px; background: var(--bg); border: none; padding: 12px 16px; }
   .plan .why h2 { font-size: 15px; }
   .plan .why ol { font-size: 13.5px; }
-  @container (max-width: 620px) {
-    .tabs { grid-template-columns: 1fr 1fr; row-gap: 40px; }
-    .tabs::before, .col::before { display: none; }
-  }
-  @container (max-width: 420px) { .tabs { grid-template-columns: 1fr; } }
-
   /* B: 하루 노선도 */
   .route { position: relative; padding-left: 46px; }
   .stop { position: relative; padding-bottom: 22px; }
@@ -120,22 +83,12 @@
   .pill { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; background: var(--surface-2); }
   .pill.dash { border-style: dashed; background: transparent; }
 
-  /* 비교표 */
-  .compare { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
-  .compare h2 { margin: 0 0 12px; font-size: 18px; }
-  .compare table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .compare th, .compare td { border-top: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
-  .compare thead th { background: var(--surface-2); border-top: none; }
-  .compare td:first-child { font-weight: 700; white-space: nowrap; width: 1%; }
-  .compare ul { margin: 0; padding-left: 18px; }
-  .compare li + li { margin-top: 4px; }
-  .pick { margin-top: 14px; background: var(--bg); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; font-size: 14px; }
 </style>
 </head>
 <body>
 <main>
   <h1>제주 여행 도우미 메뉴 구조도</h1>
-  <p class="sub">같은 '꼭 필요' 기능 4개를 두 가지 방식으로 묶었어요. <b>A는 기능별로</b>, <b>B는 하루의 순간별로</b> 나눴어요. '꼭 필요'는 실선, '있으면 좋음'은 점선 · 근거: <a href="기능목록.md">기능목록.md</a> · 화면이 좁으면 위아래로 놓여요</p>
+  <p class="sub">'꼭 필요' 기능 4개를 <b>하루의 순간별</b>(아침 · 이동 중 · 밥때 · 하루 끝)로 묶은 메뉴 구성이에요. '꼭 필요'는 실선, '있으면 좋음'은 점선 · 근거: <a href="기능목록.md">기능목록.md</a></p>
 
   <div class="legend" aria-label="범례">
     <span><span class="sw solid"></span>꼭 필요</span>
@@ -145,109 +98,9 @@
     <span>기능 번호(①②⑤⑦…)는 기능목록의 번호</span>
   </div>
 
-  <div class="pair">
-  <section class="plan" aria-labelledby="plan-a">
-  <div class="plan-head">
-    <span class="tag">A안</span><h2 id="plan-a">기능별 탭 · 폰 아래 탭을 줄기로 한 나무</h2>
-    <p>오늘 · 동선 · 식당 · 내 여행, 탭 4개. 사람이 필요한 기능을 골라 들어간다.</p>
-  </div>
-
-  <div class="trunk">
-    <div class="node root">
-      <h3>앱 열기</h3>
-      <p>아침 숙소에서, 또는 계획이 틀어진 그 자리에서</p>
-    </div>
-    <div class="vline"></div>
-    <div class="node">
-      <span class="fn">② 이동 수단별 동선 · 처음 한 번</span>
-      <h3>어떻게 다니세요?</h3>
-      <div class="modes"><span class="mode">🚗 렌터카</span><span class="mode">🚌 버스</span><span class="mode">🚲 자전거</span><span class="mode">🚶 도보</span><span class="mode">👶 아이와 함께</span></div>
-      <p style="margin-top:6px">여기서 고른 것에 따라 모든 탭의 코스·지도·정보가 바뀐다</p>
-      <div class="who"><span class="chip e">에밀리: 버스</span><span class="chip j">정은: 렌터카 + 아이</span></div>
-    </div>
-    <div class="vline"></div>
-  </div>
-
-  <div class="tabs" role="list" aria-label="아래 탭 4개">
-    <!-- 탭 1: 오늘 -->
-    <section class="col" role="listitem">
-      <div class="node tab home"><span class="badge-home">앱을 열면 여기</span><span class="ico" aria-hidden="true">☀️</span><h3>오늘</h3><p>그날 갈 곳</p></div>
-      <ul class="kids">
-        <li><div class="node"><span class="fn">①</span><h3>날씨 한 줄</h3><p>비·바람·일몰을 사장님 한마디로</p></div></li>
-        <li><div class="node"><span class="fn">① 오늘의 코스 추천</span><h3>오늘의 코스 3곳</h3><p>날씨가 나쁘면 실내 코스로, 아이와 함께면 아이와 갈 곳으로</p><div class="who"><span class="chip j">정은 1순위</span></div></div>
-          <ul class="kids">
-            <li><div class="node"><h3>코스 상세</h3><p>장소 순서와 이동 시간</p>
-              <div class="info">
-                <div class="row"><b>🚗 ⑦ 주차</b><span>주차장 유무·붐비는 시간 <span class="when">(렌터카일 때만)</span></span></div>
-                <div class="row"><b>🚌 ② 버스</b><span>다음 차 시간·타는 방향 <span class="when">(버스일 때만)</span></span></div>
-                <div class="row"><b>🍚 ⑤ 식당</b><span>이 코스 근처 식당 → 식당 탭</span></div>
-                <div class="row dash"><b>④ 확인 날짜</b><span>영업 정보 마지막 확인일</span></div>
-              </div>
-              <div class="who"><span class="chip j">정은 ⑦</span><span class="chip e">에밀리 ②</span></div>
-            </div></li>
-          </ul>
-        </li>
-        <li class="dash"><div class="node dash"><span class="fn">③ 계획 B</span><h3>계획이 틀어졌어요</h3><p>비·바람·웨이팅·주차 만석을 고르면 가까운 대안 3곳</p></div></li>
-      </ul>
-    </section>
-
-    <!-- 탭 2: 동선 -->
-    <section class="col" role="listitem">
-      <div class="node tab"><span class="ico" aria-hidden="true">🗺️</span><h3>동선</h3><p>오늘 코스를 지도로</p></div>
-      <ul class="kids">
-        <li><div class="node"><span class="fn">② 이동 수단별 동선</span><h3>코스 지도</h3><p>고른 수단으로 이어지는 순서·시간</p><div class="who"><span class="chip e">에밀리 1순위</span></div></div></li>
-        <li><div class="node"><span class="fn">②</span><h3>이동 수단 바꾸기</h3><p>오늘만 버스로 등 바꾸면 코스가 다시 짜인다</p></div></li>
-        <li><div class="node"><span class="fn">② ⑦</span><h3>지도 위 표시</h3>
-          <div class="info">
-            <div class="row"><b>🚌</b><span>정류장과 타는 방향</span></div>
-            <div class="row"><b>🅿️</b><span>주차장 <span class="when">(렌터카일 때만)</span></span></div>
-          </div></div></li>
-      </ul>
-    </section>
-
-    <!-- 탭 3: 식당 -->
-    <section class="col" role="listitem">
-      <div class="node tab"><span class="ico" aria-hidden="true">🍚</span><h3>식당</h3><p>지금 먹을 곳</p></div>
-      <ul class="kids">
-        <li><div class="node"><span class="fn">⑤ 현지인·혼밥 식당</span><h3>지금 근처 · 코스 근처</h3><p>현지인이 추천한 곳만 골라서</p><div class="who"><span class="chip e">에밀리 1순위 불편</span></div></div></li>
-        <li><div class="node"><span class="fn">⑤</span><h3>골라 보기</h3>
-          <div class="info">
-            <div class="row"><b>혼자 OK</b><span>1인분·혼밥 가능</span></div>
-            <div class="row"><b>아이 OK</b><span>아이 의자·아이 메뉴</span></div>
-            <div class="row"><b>가격대</b><span>1만 원 안쪽 등</span></div>
-            <div class="row dash"><b>⑨ 영어 메뉴</b><span>영어 메뉴 있음</span></div>
-          </div>
-          <div class="who"><span class="chip e">혼자 OK</span><span class="chip j">아이 OK</span></div>
-        </div></li>
-        <li class="dash"><div class="node dash"><span class="fn">④</span><h3>식당 확인 날짜</h3><p>휴무·영업시간 마지막 확인일</p></div></li>
-      </ul>
-    </section>
-
-    <!-- 탭 4: 내 여행 (있으면 좋음) -->
-    <section class="col dash" role="listitem">
-      <div class="node tab dash"><span class="ico" aria-hidden="true">🍊</span><h3>내 여행</h3><p>다닌 곳과 보상</p></div>
-      <ul class="kids">
-        <li class="dash"><div class="node dash"><span class="fn">⑩ 기록·도장</span><h3>도장과 사진</h3><p>코스 장소에 가면 도장 한 개, 사진 한 장</p></div></li>
-        <li class="dash"><div class="node dash"><span class="fn">⑩</span><h3>섬 지도</h3><p>다닌 만큼 안개가 걷힌다</p></div></li>
-        <li class="dash"><div class="node dash"><span class="fn">⑨ 영어 안내</span><h3>설정 · English</h3><p>장소 이름·버스·사장님 대화를 영어로</p></div></li>
-      </ul>
-    </section>
-  </div>
-
-  <section class="why">
-    <h2>왜 이렇게 구성했나</h2>
-    <ol>
-      <li><b>앱을 열면 바로 '오늘'.</b> 응답자 82%가 갈 곳을 현지에서 정하고, 두 핵심 페르소나 모두 아침 숙소나 계획이 틀어진 자리에서 앱을 엽니다. 그래서 메뉴를 깊게 쌓지 않고, 폰 아래 탭 하나에서 두 번 안에 답이 나오게 했습니다.</li>
-      <li><b>이동 수단은 처음 한 번만 묻고, 모든 화면이 그에 맞게 바뀝니다.</b> 그래서 정은(렌터카)에게는 주차가, 에밀리(버스)에게는 다음 버스와 방향이 보입니다. 주차 정보는 정은 그룹 한 곳에 몰린 불편이라 따로 메뉴를 만들지 않고 코스 상세와 지도에 붙였습니다.</li>
-      <li><b>식당만 탭을 따로 둡니다.</b> 에밀리 그룹의 가장 큰 불편(50%)이고 코스와 상관없이 "지금 먹을 곳"을 찾는 순간이 있기 때문입니다. 게임 보상인 '내 여행'은 인사이트 5대로 맨 끝 탭에 점선으로 두었습니다.</li>
-    </ol>
-  </section>
-  </section>
-
-  <!-- B안: 하루 노선도 -->
   <section class="plan" aria-labelledby="plan-b">
   <div class="plan-head">
-    <span class="tag">B안</span><h2 id="plan-b">순간별 화면 · 하루를 따라가는 노선도</h2>
+    <span class="tag">확정</span><h2 id="plan-b">순간별 화면 · 하루를 따라가는 노선도</h2>
     <p>탭 없이 '지금' 화면 하나. 시간과 위치를 보고 앱이 지금 필요한 정거장을 먼저 연다.</p>
   </div>
 
@@ -305,48 +158,11 @@
     <h2>왜 이렇게 구성했나</h2>
     <ol>
       <li><b>메뉴를 기능이 아니라 하루의 순간으로 나눴습니다.</b> 페르소나가 앱을 여는 순간이 아침 숙소, 이동 중, 밥때로 뚜렷해서, 그 순간에 맞는 정거장을 앱이 먼저 엽니다.</li>
-      <li><b>두 핵심 페르소나의 가장 큰 불편이 누르지 않아도 나옵니다.</b> 정은에게는 도착 전에 주차가, 에밀리에게는 밥때에 혼밥 식당이 첫 화면에 뜹니다. A안에서는 코스 상세 안쪽에 있던 정보입니다.</li>
+      <li><b>두 핵심 페르소나의 가장 큰 불편이 누르지 않아도 나옵니다.</b> 정은에게는 도착 전에 주차가, 에밀리에게는 밥때에 혼밥 식당이 첫 화면에 뜹니다. 기능별 탭으로 나눴다면 코스 상세 안쪽에 들어갈 정보입니다.</li>
       <li><b>하루를 따라가는 길 모양이라 '정복기' 게임과도 잘 맞습니다.</b> 하루 끝 정거장에서 도장과 섬 지도로 이어지고, 게임 보상은 인사이트 5대로 마지막에 점선으로 둡니다.</li>
     </ol>
-  </section>
-  </section>
-  </div>
-
-  <section class="compare" aria-labelledby="cmp">
-    <h2 id="cmp">두 구성 비교</h2>
-    <table>
-      <thead><tr><th></th><th>A안 · 기능별 탭 (나무)</th><th>B안 · 순간별 화면 (노선도)</th></tr></thead>
-      <tbody>
-        <tr><td>장점</td>
-          <td><ul>
-            <li>흔한 앱 구조라 처음 써도 바로 안다</li>
-            <li>식당·지도처럼 원하는 기능으로 언제든 바로 간다. 순서를 벗어난 즉흥 사용에 강하다</li>
-            <li>화면 4개 + 상세라 만들기 쉽고, 위치 판단 없이도 다 동작한다</li>
-          </ul></td>
-          <td><ul>
-            <li>앱이 지금 필요한 것을 먼저 보여 줘서 누르는 횟수가 0~1번이다</li>
-            <li>정은의 주차, 에밀리의 혼밥 식당 같은 가장 큰 불편이 첫 화면에 뜬다</li>
-            <li>여행 하루가 이야기처럼 이어져 게임(정복기)과 잘 섞인다</li>
-          </ul></td></tr>
-        <tr><td>단점</td>
-          <td><ul>
-            <li>지금 뭘 할지 사람이 직접 골라야 한다</li>
-            <li>주차·다음 버스가 오늘 → 코스 상세 안쪽(2~3번 누름)에 있다</li>
-            <li>계획이 틀어지는 순간을 앱이 먼저 알아채지 못한다</li>
-          </ul></td>
-          <td><ul>
-            <li>처음 보는 구조라 낯설고, 원하는 걸 찾기 어려울 수 있다 (☰ 전체 메뉴로 보완)</li>
-            <li>시간·위치 판단이 틀리면 엉뚱한 정거장이 열린다. 위치 권한과 판단 규칙이 필요해 만들기 어렵다</li>
-            <li>밥때가 아닌데 식당을 찾는 등 순서를 벗어난 사용이 한 번 더 번거롭다</li>
-          </ul></td></tr>
-        <tr><td>더 잘 맞는 사람</td>
-          <td>원하는 걸 직접 찾는 사람. 하늘(즉흥파), 서준(전날 밤에 미리 고름)</td>
-          <td>하루 흐름대로 다니는 사람. 정은(가족, 일정 큰 틀 있음), 에밀리(버스 시간에 맞춰 움직임)</td></tr>
-        <tr><td>만드는 난이도</td><td>낮음</td><td>중간~높음 (위치·시간에 따른 화면 전환)</td></tr>
-      </tbody>
-    </table>
-    <div class="pick"><b>추천:</b> 첫 버전(MVP)은 만들기 쉬운 <b>A안</b>으로 시작하고, A안의 '오늘' 탭 안에서만 B안처럼 시간에 따라 카드 순서를 바꿔 보세요. 예를 들어 밥때에는 식당 카드가, 이동 중에는 주차·버스 카드가 맨 위에 오게 합니다. 써 보고 반응이 좋으면 B안으로 넓힙니다.</div>
     <p class="note">근거 숫자는 AI를 사용한 가상의 응답 50건(시험 데이터)에서 나온 것입니다. · 기능 근거: <a href="기능후보.md">기능후보.md</a> · <a href="페르소나.md">페르소나.md</a> · <a href="report.html#insights-title">설문 리포트</a></p>
+  </section>
   </section>
 </main>
 </body>
