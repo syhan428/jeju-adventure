@@ -546,6 +546,7 @@ function questionCard(q) {
   const { counts, other } = tally(q);
   const cfg = CHART[q];
   const card = el('section', 'card');
+  card.id = `q${q}`;   // 기획서에서 report.html#q9 처럼 바로 연결
   card.append(el('h2', '', header[q]));
   const answered = data.filter((r) => String(r[q] ?? '').trim()).length;
   card.append(el('p', 'meta', cfg.multi
@@ -574,6 +575,7 @@ function questionCard(q) {
 function freeCard() {
   const { count, list } = freeText();
   const card = el('section', 'card long');
+  card.id = 'q10';
   card.append(el('h2', '', header[10]));
   card.append(el('p', 'meta', `주관식 · ${N}명 중 ${count}명 작성 · 비슷한 내용끼리 묶어 많이 나온 순서`));
   card.append(barList(list.map((g) => ({ label: g.name, n: g.total })), count, '작성자 대비'));
