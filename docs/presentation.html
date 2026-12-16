@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 어드벤쳐 (정복기) 발표 자료</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root {
+    --navy: #1b1f3b; --navy2: #252a52; --navy3: #2f3566; --cream: #f4e9d0; --dim: #aab0d6;
+    --accent: #ffcf4a; --orange: #ff9d2e; --sea: #56c6e2; --grass: #6db54e; --red: #e5534b; --pink: #ffb38a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0d1e; overflow: hidden; }
+  body { font-family: 'Galmuri11', 'Galmuri9', monospace; color: var(--cream); -webkit-font-smoothing: none; }
+  #deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+  .slide { position: absolute; inset: 0; padding: 56px 72px 64px; background: var(--navy); display: none; flex-direction: column; overflow: hidden;
+    box-shadow: 0 0 0 4px var(--cream), 0 0 0 8px var(--navy3); }
+  .slide.active { display: flex; animation: in .25s steps(4); }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .slide::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
+    background: repeating-linear-gradient(90deg, var(--sea) 0 16px, var(--grass) 16px 32px, var(--accent) 32px 48px, var(--orange) 48px 64px); }
+  .tag { font-family: 'Galmuri9', monospace; font-size: 15px; color: var(--sea); letter-spacing: 2px; margin-bottom: 6px; }
+  h1, h2, h3 { font-family: 'Galmuri14', 'Galmuri11', monospace; font-weight: normal; margin: 0; }
+  h2 { font-size: 38px; color: var(--accent); text-shadow: 3px 3px 0 #c2412d; margin-bottom: 26px; line-height: 1.3; }
+  h3 { font-size: 22px; color: var(--accent); margin-bottom: 10px; }
+  p { margin: 0 0 12px; font-size: 20px; line-height: 1.7; }
+  .lead { font-size: 25px; line-height: 1.7; }
+  .muted { color: var(--dim); }
+  .small { font-size: 15px; line-height: 1.6; }
+  .note { position: absolute; left: 72px; bottom: 26px; font-family: 'Galmuri9', monospace; font-size: 13px; color: var(--dim); }
+  ul { margin: 0; padding-left: 0; list-style: none; }
+  li { font-size: 20px; line-height: 1.65; margin-bottom: 10px; padding-left: 26px; position: relative; }
+  li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 10px; height: 10px; background: var(--orange); box-shadow: 2px 2px 0 #a8551a; }
+  b, strong { color: var(--accent); font-weight: normal; }
+  .grid { display: grid; gap: 20px; flex: 1; min-height: 0; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g5 { grid-template-columns: repeat(5, 1fr); }
+  .card { background: var(--navy2); border: 3px solid var(--navy3); padding: 18px 20px; box-shadow: 4px 4px 0 #0e1130; }
+  .card p, .card li { font-size: 17px; }
+  .card .num { font-family: 'Galmuri14', monospace; font-size: 34px; color: var(--orange); line-height: 1; margin-bottom: 8px; }
+  .card.hl { border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { border: 2px solid var(--navy3); padding: 9px 12px; text-align: left; vertical-align: top; line-height: 1.5; }
+  th { background: var(--navy3); color: var(--accent); font-weight: normal; font-family: 'Galmuri11', monospace; }
+  td.us { background: #2e3a2a; color: #e8f6d8; }
+  .chip { display: inline-block; padding: 2px 10px; margin: 0 6px 6px 0; font-size: 14px; background: var(--navy3); border: 2px solid var(--dim); }
+  .chip.y { border-color: var(--accent); color: var(--accent); }
+  .chip.s { border-color: var(--sea); color: var(--sea); }
+  .chip.o { border-color: var(--orange); color: var(--orange); }
+  .row { display: flex; gap: 28px; flex: 1; min-height: 0; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  /* 흐름도 */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .flow .st { background: var(--navy2); border: 3px solid var(--sea); padding: 12px 16px; font-size: 18px; text-align: center; box-shadow: 3px 3px 0 #0e1130; }
+  .flow .st small { display: block; font-size: 13px; color: var(--dim); margin-top: 4px; }
+  .flow .st.y { border-color: var(--accent); } .flow .st.o { border-color: var(--orange); } .flow .st.g { border-color: var(--grass); } .flow .st.r { border-color: var(--red); }
+  .flow .ar { color: var(--accent); font-size: 22px; }
+  .flow.tight { gap: 6px; } .flow.tight .st { padding: 9px 10px; font-size: 16px; } .flow.tight .ar { font-size: 16px; }
+  /* 타임라인 */
+  .tl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; }
+  .tl .day { background: var(--navy2); border-top: 6px solid var(--sea); padding: 16px 18px; }
+  .tl .day:nth-child(2) { border-color: var(--grass); } .tl .day:nth-child(3) { border-color: var(--orange); }
+  .tl .day h3 { font-size: 20px; }
+  .tl li { font-size: 15px; line-height: 1.5; margin-bottom: 7px; }
+  /* 표지 */
+  .cover { justify-content: center; align-items: center; text-align: center; background: linear-gradient(#5fb6ef 0 30%, #8bccf5 30% 46%, #2a8fc9 46% 58%, #55c0e0 58% 66%, #e8d49e 66% 100%); }
+  .cover .box { background: rgba(27,31,59,.92); border: 4px solid var(--cream); padding: 40px 70px; box-shadow: 8px 8px 0 rgba(0,0,0,.35); }
+  .cover h1 { font-size: 64px; color: var(--accent); text-shadow: 4px 4px 0 #c2412d; letter-spacing: 2px; }
+  .cover .sub { font-size: 24px; letter-spacing: 12px; margin: 6px 0 26px; }
+  .cover .meta { font-size: 17px; color: var(--dim); line-height: 1.8; }
+  /* 화면 넣기 */
+  .frame { border: 4px solid var(--cream); background: #0b0d1e; box-shadow: 6px 6px 0 #0e1130; position: relative; overflow: hidden; }
+  .frame iframe { border: 0; width: 100%; height: 100%; display: block; background: #0b0d1e; }
+  .frame .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 15px; }
+  .phone { width: 290px; height: 510px; border-radius: 24px; border-width: 10px; border-color: #3a3f6e; flex: none; }
+  .frame.scaled iframe { width: 200%; height: 200%; transform: scale(.5); transform-origin: 0 0; }
+  a { color: var(--sea); }
+  .linkbtn { display: inline-block; margin-top: 10px; padding: 6px 14px; background: var(--accent); color: var(--navy); text-decoration: none; font-size: 16px; box-shadow: 3px 3px 0 #a8551a; }
+  .swatch { display: flex; gap: 8px; margin-top: 8px; }
+  .swatch span { width: 54px; height: 54px; border: 3px solid #0e1130; display: flex; align-items: flex-end; justify-content: center; font-size: 10px; padding-bottom: 2px; color: #1b1f3b; }
+  .big-quote { font-family: 'Galmuri14', monospace; font-size: 30px; line-height: 1.6; color: var(--cream); border-left: 8px solid var(--accent); padding-left: 24px; margin-bottom: 24px; }
+  /* 화면 아래 조작 */
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 16px; z-index: 5; font-size: 14px; color: var(--dim); }
+  #ui button { font-family: inherit; font-size: 14px; background: var(--navy2); color: var(--cream); border: 2px solid var(--navy3); padding: 4px 12px; cursor: pointer; }
+  #ui button:hover { border-color: var(--accent); }
+  #bar { position: fixed; left: 0; top: 0; height: 5px; background: var(--accent); z-index: 5; transition: width .2s; }
+  #toc-pop { position: fixed; inset: 40px 20% 50px; background: var(--navy); border: 4px solid var(--cream); z-index: 6; padding: 20px 28px; overflow: auto; display: none; }
+  #toc-pop.open { display: block; }
+  #toc-pop a { display: block; color: var(--cream); text-decoration: none; padding: 5px 8px; font-size: 15px; }
+  #toc-pop a:hover, #toc-pop a.cur { background: var(--navy3); color: var(--accent); }
+  @media print { #ui, #bar { display: none; } }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="deck">
+
+<!-- 1 표지 -->
+<section class="slide cover" data-title="표지">
+  <div class="box">
+    <div class="tag" style="color:var(--orange)">제주 콘텐츠 AI 부트캠프 · 자율 주제</div>
+    <h1>제주 어드벤쳐</h1>
+    <div class="sub">- 정 복 기 -</div>
+    <div class="meta">함덕 바다에 떠밀려 온 주인공이 제주를 한 바퀴 정복하는<br>도트 모바일 웹 게임 · 기획과 프로토타입 중간 발표<br>1인 프로젝트 · 2026. 12. 14 ~ 12. 16</div>
+  </div>
+</section>
+
+<!-- 2 목차 -->
+<section class="slide" data-title="목차">
+  <div class="tag">CONTENTS</div>
+  <h2>오늘 이야기할 것</h2>
+  <div class="grid g3" style="flex:none">
+    <div class="card"><div class="num">01</div><h3>프로젝트 소개</h3><p class="muted">한 줄 소개, 3일 동안 만든 것</p></div>
+    <div class="card"><div class="num">02</div><h3>기획 배경</h3><p class="muted">문제, 비슷한 서비스, 차별점</p></div>
+    <div class="card"><div class="num">03</div><h3>사용자 조사</h3><p class="muted">설문, 인사이트, 페르소나, 기능 목록</p></div>
+    <div class="card"><div class="num">04</div><h3>방향 결정과 기초</h3><p class="muted">게임 중심, 레퍼런스, 아트, 화면 방향</p></div>
+    <div class="card"><div class="num">05</div><h3>게임 시스템과 이야기</h3><p class="muted">코어 루프, 탄막, 미니게임, 이세계물 시작</p></div>
+    <div class="card"><div class="num">06</div><h3>프로토타입 시연</h3><p class="muted">직접 플레이, 결과물 링크, 다음 할 일</p></div>
+  </div>
+</section>
+
+<!-- 3 한 줄 소개 -->
+<section class="slide" data-title="한 줄 소개">
+  <div class="tag">01 · 프로젝트 소개</div>
+  <h2>지친 회사원이 제주에 떨어져,<br>섬을 한 바퀴 '정복'한다</h2>
+  <div class="row">
+    <div class="col">
+      <p class="lead">바다, 오름, 숲, 올레길을 하나씩 정복할수록 지도에 길이 이어지고 안개가 걷히는 <b>도트 RPG</b>입니다.</p>
+      <ul>
+        <li>집에서 폰으로 누워서 하는 게임이 메인</li>
+        <li>실제로 그 장소에 가면 GPS 인증으로 별 도장과 보너스</li>
+        <li>동네 사장님들의 부탁(퀘스트)으로 제주를 알아 간다</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="grid g2" style="flex:none">
+        <div class="card"><div class="num">13</div><p>1장 명소 (함덕·구좌)</p></div>
+        <div class="card"><div class="num">4</div><p>1장 마을</p></div>
+        <div class="card"><div class="num">5</div><p>미니게임 틀</p></div>
+        <div class="card"><div class="num">~3h</div><p>1장 플레이 시간</p></div>
+      </div>
+      <p class="small muted" style="margin-top:16px">개발 조건: 1인, 1~2주, 빌드 도구 없이 HTML·CSS·JavaScript, 키가 필요 없는 무료 데이터만 사용</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 타임라인 -->
+<section class="slide" data-title="3일 동안 한 일">
+  <div class="tag">01 · 프로젝트 소개</div>
+  <h2>3일 동안 한 일 <span class="muted" style="font-size:20px;text-shadow:none">· GitHub 커밋 40개</span></h2>
+  <div class="tl">
+    <div class="day"><h3>12/14 · 첫 프로토타입</h3><ul>
+      <li>게임 v0.2: 도트 지도, 표류 프롤로그, 메인 퀘스트 4개</li>
+      <li>명소 13곳 탐험, 도감, GPS 현장 인증</li>
+      <li>실제 해안선으로 그린 섬 전체 + 마을 2단 지도 테스트</li>
+    </ul></div>
+    <div class="day"><h3>12/15 · 기획서와 설문</h3><ul>
+      <li>기획서, git 저장소와 GitHub 연결</li>
+      <li>사용자 니즈 설문지 10문항, 휴대폰 설문 사이트</li>
+      <li>구글폼 자동 생성 Apps Script, 설문 → 구글폼 자동 입력 크롬 확장</li>
+      <li>상세 기획 0: 페르소나 민지, 레퍼런스 게임 3개</li>
+    </ul></div>
+    <div class="day"><h3>12/16 · 상세 기획과 v0.3</h3><ul>
+      <li>설문 리포트(웹·Word·Excel), 인사이트 5개, 페르소나 4명</li>
+      <li>기능 목록, 메뉴 구조도, 화면 목록</li>
+      <li>무드보드, 아트 방향, 세로 화면 확정</li>
+      <li>상세 기획 1: 게임 시스템, 흑백 와이어프레임</li>
+      <li>게임 v0.3: 이세계물 시작, 제주열방대학 베이스</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 5 문제 -->
+<section class="slide" data-title="기획 배경">
+  <div class="tag">02 · 기획 배경</div>
+  <h2>제주는 넓은데, 가는 곳은 늘 비슷하다</h2>
+  <div class="grid g3" style="flex:none">
+    <div class="card"><div class="num">①</div><h3>쏠리는 방문</h3><p>오름 360여 개, 올레 20여 코스. 그런데 방문은 이름난 몇 곳에 몰리고 마을 옆 작은 오름과 숲길은 잘 모른다.</p></div>
+    <div class="card"><div class="num">②</div><h3>설렘이 없는 정보</h3><p>지도 앱과 관광 사이트는 정보를 줄 뿐, 가 보고 싶게 만드는 이야기와 재미가 없다.</p></div>
+    <div class="card"><div class="num">③</div><h3>다시 갈 이유가 없다</h3><p>한 번 다녀오면 끝. 다음 여행에서 새로운 곳을 찾아갈 동기가 약하다.</p></div>
+  </div>
+  <p class="lead" style="margin-top:30px">→ <b>집에서 게임으로 제주를 먼저 모험</b>하고, 그 설렘이 <b>실제 여행</b>으로 이어지게 하자.</p>
+  <div class="note">※ 오름·올레 수치와 방문 쏠림은 공식 통계로 출처 확인 예정</div>
+</section>
+
+<!-- 6 비교 -->
+<section class="slide" data-title="비슷한 서비스 비교">
+  <div class="tag">02 · 기획 배경</div>
+  <h2>비슷한 서비스와 비교</h2>
+  <table>
+    <tr><th>기준</th><th>관광 정보 앱<br><span class="small muted">예: 비짓제주</span></th><th>스탬프 투어<br><span class="small muted">예: 올레 패스포트</span></th><th>위치 기반 게임<br><span class="small muted">예: 포켓몬 GO</span></th><th>제주 어드벤쳐</th></tr>
+    <tr><td>지도</td><td>명소 위치</td><td>코스 지도</td><td>게임용 지도</td><td class="us">실제 해안선으로 그린 도트 지도, 탐험할수록 안개가 걷힘</td></tr>
+    <tr><td>방문 인증</td><td>없음</td><td>현장 도장</td><td>GPS</td><td class="us">GPS 현장 인증. 게임 진행과는 따로 주는 보상</td></tr>
+    <tr><td>게임·이야기</td><td>없음</td><td>도장 수집</td><td>수집·대결</td><td class="us">이세계물 스토리, 퀘스트, 탄막, 미니게임, 도감</td></tr>
+    <tr><td>집에서도 즐기나</td><td>정보 보기만</td><td>불가</td><td>대부분 불가</td><td class="us">게임은 어디서나 끝까지 가능</td></tr>
+  </table>
+  <p class="lead" style="margin-top:24px">차별점: <b>실제 지형 위의 RPG 월드맵</b> · <b>사장님과 쌓는 정</b> · <b>게임과 실제 여행이 같은 기록에 쌓인다</b></p>
+</section>
+
+<!-- 7 설문 도구 -->
+<section class="slide" data-title="사용자 조사 도구">
+  <div class="tag">03 · 사용자 조사</div>
+  <h2>설문을 위해 직접 만든 도구</h2>
+  <div class="grid g4" style="flex:none">
+    <div class="card"><h3>설문지</h3><p>여행 방식, 갈 곳 정하는 법, 불편한 점, 원하는 기능 등 <b>10문항</b>. 유도 질문과 이중 질문을 고쳐 다시 씀</p></div>
+    <div class="card"><h3>휴대폰 설문 사이트</h3><p>한 문항씩 넘기는 폰용 설문 페이지 <span class="small muted">survey.html</span></p><a class="linkbtn" href="survey.html" target="_blank">열어 보기</a></div>
+    <div class="card"><h3>구글폼 Apps Script</h3><p>설문지 내용으로 구글폼을 자동으로 만들고, 시험 응답 50개를 넣는 스크립트</p></div>
+    <div class="card"><h3>크롬 확장 v1.1.0</h3><p>엑셀 양식에 질문을 적어 올리면 구글폼 편집 화면에 자동 입력. 드롭다운, 버전 관리</p></div>
+  </div>
+  <p class="lead" style="margin-top:28px">설문 결과는 <b>웹 리포트 · Word · Excel(차트)</b> 세 가지로 정리했습니다.</p>
+  <a class="linkbtn" href="report.html" target="_blank" style="align-self:flex-start">설문 리포트 열기</a>
+  <div class="note">※ 지금 결과는 구조를 시험하려고 넣은 시험 응답 50개입니다. 실제 응답을 받으면 다시 확인합니다.</div>
+</section>
+
+<!-- 8 인사이트 -->
+<section class="slide" data-title="설문 인사이트 5가지">
+  <div class="tag">03 · 사용자 조사</div>
+  <h2>설문에서 나온 인사이트 5가지</h2>
+  <div class="grid g5" style="flex:none">
+    <div class="card"><div class="num">84%</div><h3 style="font-size:18px">날씨가 일정을 흔든다</h3><p class="small">날씨 때문에 일정을 바꾼 적 있음. 바라는 기능 1위도 날씨 코스(36%)</p></div>
+    <div class="card"><div class="num">82%</div><h3 style="font-size:18px">갈 곳은 현지에서 정한다</h3><p class="small">출발 전에 다 정하는 사람은 18%뿐</p></div>
+    <div class="card"><div class="num">60%</div><h3 style="font-size:18px">렌터카 없이 다닌다</h3><p class="small">버스·투어 버스·자전거. 주관식 불편 1위도 교통</p></div>
+    <div class="card"><div class="num">72%</div><h3 style="font-size:18px">믿고 고를 정보가 없다</h3><p class="small">정보 과다, 최신인지 모름, 광고 구별, 현지인 정보</p></div>
+    <div class="card hl"><div class="num">20%</div><h3 style="font-size:18px">게임만으로는 안 끌린다</h3><p class="small">"게임처럼 즐기기" 20%, 스탬프 14%. 실용 기능보다 낮다</p></div>
+  </div>
+  <p class="lead" style="margin-top:26px">다섯 번째 인사이트가 중요했습니다. <b>"그럼 이 프로젝트는 게임인가, 여행 도우미인가?"</b></p>
+  <div class="note">※ 시험 응답 50개 기준</div>
+</section>
+
+<!-- 9 페르소나 -->
+<section class="slide" data-title="응답자 그룹과 페르소나">
+  <div class="tag">03 · 사용자 조사</div>
+  <h2>응답자 그룹 4개와 페르소나</h2>
+  <div class="grid g4" style="flex:none">
+    <div class="card"><div class="num" style="font-size:26px">32%</div><h3 style="font-size:18px">에밀리, 29</h3><p class="small">차 없이 다니는 혼자·외국인. 버스 노선도와 한국어 메뉴판에서 막힌다</p></div>
+    <div class="card"><div class="num" style="font-size:26px">30%</div><h3 style="font-size:18px">이정은, 39</h3><p class="small">렌터카 가족. 바람 센 날 오름 포기, 주차장 20분 헤맴</p></div>
+    <div class="card"><div class="num" style="font-size:26px">20%</div><h3 style="font-size:18px">최서준, 27</h3><p class="small">핫플 커플. 웨이팅 1시간, 덜 붐비는 곳을 원함</p></div>
+    <div class="card"><div class="num" style="font-size:26px">18%</div><h3 style="font-size:18px">정하늘, 23</h3><p class="small">즉흥파 휴학생. 자전거, 빠듯한 예산, 바로 할 퀘스트</p></div>
+  </div>
+  <div class="card hl" style="margin-top:22px;flex:none;display:flex;gap:28px;align-items:center">
+    <div style="flex:none"><div class="tag" style="color:var(--accent)">게임 페르소나 (확정)</div><h3 style="font-size:26px;margin:0">민지, 27세</h3></div>
+    <p style="margin:0">서울 직장인. 퇴근 후 누워서 폰으로 30분~1시간 도트·스토리 게임을 한다. 제주 여행은 막연히 생각 중.<br><b>성공 장면</b>: 1장을 정복해 첫 안개를 걷고, "여기 진짜 가 보고 싶다"며 여행 날짜를 잡는다.</p>
+  </div>
+</section>
+
+<!-- 10 여행 도우미 갈래 -->
+<section class="slide" data-title="여행 도우미 갈래 탐색">
+  <div class="tag">03 · 사용자 조사</div>
+  <h2>설문 결과로 '여행 도우미' 갈래도 그려 봤다</h2>
+  <div class="row">
+    <div class="col">
+      <table>
+        <tr><th>단계</th><th>기능</th></tr>
+        <tr><td><b>꼭 필요</b></td><td>오늘의 코스(날씨), 이동 수단별 동선, 현지인·혼밥 식당, 주차 정보</td></tr>
+        <tr><td>있으면 좋음</td><td>계획 B(근처 대안), 골라 둔 장소와 확인 날짜, 영어 안내, 기록·도장</td></tr>
+        <tr><td class="muted">나중에</td><td class="muted">혼잡도, 아끼는 여행 모드</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:14px">메뉴 구조도는 기능별 탭 대신 <b>하루를 따라가는 노선도</b>(아침 → 이동 중 → 밥때)로 정했고, 첫 화면 5개와 외국인 막힘 점검까지 했습니다.</p>
+    </div>
+    <div class="col">
+      <div class="frame scaled" style="flex:1" data-src="flow.html"><div class="ph">메뉴 구조도 불러오는 중…</div></div>
+      <a class="linkbtn" href="flow.html" target="_blank" style="align-self:flex-start">메뉴 구조도 크게 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 11 방향 결정 -->
+<section class="slide" data-title="방향 결정: 게임 중심">
+  <div class="tag">04 · 방향 결정</div>
+  <h2>결정: 원래대로, 게임이 메인</h2>
+  <div class="big-quote">"제주에 오고 싶은 사람이,<br>집에서 길게 즐기는 게임"</div>
+  <div class="grid g3" style="flex:none">
+    <div class="card"><h3>왜 게임인가</h3><p>주 타깃은 아직 제주에 없는 사람. 현장에 가야만 진행되는 구조면 대부분 막힌다.</p></div>
+    <div class="card"><h3>여행 도우미는?</h3><p>날씨 코스·동선 기획은 문서로 남겨 두고, 이번 범위에서는 다루지 않는다.</p></div>
+    <div class="card"><h3>실제 방문은 보너스</h3><p>현장에 가면 귤 50개 + 별 도장, 현장 전용 이야기, 장비 외형. 힘은 세지지 않는다.</p></div>
+  </div>
+  <div class="note">설문 인사이트 5("게임만으로는 안 끌린다")는 여행 앱 사용자 기준. 이 게임은 '게임을 하는 사람'을 먼저 잡는다.</div>
+</section>
+
+<!-- 12 핵심 경험, 레퍼런스 -->
+<section class="slide" data-title="핵심 경험과 레퍼런스">
+  <div class="tag">04 · 상세 기획 0. 기초</div>
+  <h2>핵심 경험과 레퍼런스 게임</h2>
+  <div class="row">
+    <div class="col" style="flex:.8">
+      <h3>핵심 경험 3가지</h3>
+      <div class="card hl" style="margin-bottom:12px"><p><b>메인 · 섬 정복 모험</b><br>안개가 걷히고 길이 이어지며 지도가 내 것이 된다</p></div>
+      <div class="card" style="margin-bottom:12px"><p><b>보조 · 제주 수집(도감)</b><br>명소·풍경·음식이 하나씩 채워진다</p></div>
+      <div class="card"><p><b>보조 · 사장님 이야기</b><br>수다스러운 사장님과 정이 든다</p></div>
+    </div>
+    <div class="col">
+      <h3>도트 RPG 월드맵에서 가져온 아이디어</h3>
+      <table>
+        <tr><th>아이디어</th><th>출처</th><th>우리 게임에서</th></tr>
+        <tr><td>도감 2단계</td><td>포켓몬스터</td><td>게임에서 가면 그림이 열리고, 실제로 가면 별 도장</td></tr>
+        <tr><td>가 본 곳 바로 이동</td><td>포켓몬스터</td><td>정복한 명소는 눌러서 바로 이동</td></tr>
+        <tr><td>2단 지도</td><td>메이플스토리</td><td>섬 전체 → 마을 지도로 들어간다</td></tr>
+        <tr><td>막힌 길이 열림</td><td>스타듀 밸리</td><td>탐험할수록 목적지 사이에 길이 생긴다</td></tr>
+        <tr><td>새 마을 도착 연출</td><td>포켓몬·메이플</td><td>이름 팻말과 마을별 풍경</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 13 아트 -->
+<section class="slide" data-title="아트 방향과 무드보드">
+  <div class="tag">04 · 상세 기획 0. 기초</div>
+  <h2>아트: 도트로 완성하고, 반실사로 전환</h2>
+  <div class="row">
+    <div class="col" style="flex:.9">
+      <div class="flow tight" style="margin-bottom:18px">
+        <div class="st">1. 지금<small>도트 시안</small></div><span class="ar">▶</span>
+        <div class="st">2. 개발<small>도트로 1장</small></div><span class="ar">▶</span>
+        <div class="st y">3. 시험<small>초상화 1장</small></div><span class="ar">▶</span>
+        <div class="st o">4. 전환<small>반실사</small></div>
+      </div>
+      <p>바꿔 끼우기 쉽게 처음부터 지키는 규칙: <b>그림 이름표</b>, <b>비율로 정하는 위치</b>, <b>테마 분리</b>, <b>화면 폭 절반의 초상화 자리</b></p>
+      <h3 style="margin-top:6px">무드보드 v1 색</h3>
+      <div class="swatch">
+        <span style="background:#1b1f3b;color:#f4e9d0">남색</span><span style="background:#f4e9d0">크림</span><span style="background:#ffcf4a">노랑</span>
+        <span style="background:#ff9d2e">귤</span><span style="background:#56c6e2">바다</span><span style="background:#6db54e">풀</span>
+      </div>
+      <p class="small muted" style="margin-top:12px">글꼴: 갈무리 14 / 11 / 9. 모든 그림은 코드로 직접 그린 도트라 저작권 걱정이 없다.</p>
+    </div>
+    <div class="col">
+      <div class="frame scaled" style="flex:1" data-src="moodboard.html"><div class="ph">무드보드 불러오는 중…</div></div>
+      <a class="linkbtn" href="moodboard.html" target="_blank" style="align-self:flex-start">무드보드 크게 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 14 세로 -->
+<section class="slide" data-title="화면 방향: 세로">
+  <div class="tag">04 · 상세 기획 0. 기초</div>
+  <h2>화면 방향: 세로로 확정</h2>
+  <div class="row">
+    <div class="col" style="flex:1.4">
+      <table>
+        <tr><th>요소</th><th>세로 ✔</th><th>가로</th></tr>
+        <tr><td>손에 쥐는 방식</td><td class="us">한 손, 누워서도 편함</td><td>두 손, 돌려 잡아야 함</td></tr>
+        <tr><td>누른 곳으로 걷기</td><td class="us">엄지 하나로 충분</td><td>엄지가 안 닿는 곳이 생김</td></tr>
+        <tr><td>탄막</td><td class="us">세로 슈팅, 앞이 길게 보임</td><td>옆으로 흐르는 슈팅</td></tr>
+        <tr><td>대화 그림</td><td class="us">상반신 1명이 크게</td><td>인물 여럿과 넓은 배경</td></tr>
+        <tr><td>옆으로 긴 제주 지도</td><td>위쪽에 작게</td><td>화면에 꽉 참</td></tr>
+        <tr><td>노트북 발표</td><td>가운데 폰 모양</td><td>화면에 꽉 참</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <h3>세로의 약점은 이렇게 보완</h3>
+      <ul>
+        <li>섬 지도는 위쪽에 작게, 장을 고르면 그 지역으로 확대</li>
+        <li>대화는 한 번에 한 명을 크게</li>
+        <li>발표 때는 폰 화면 옆에 설명을 함께 띄운다</li>
+      </ul>
+      <p class="muted small" style="margin-top:12px">페르소나 민지가 <b>퇴근 후 누워서</b> 하는 장면이 기준이었다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 코어 루프 -->
+<section class="slide" data-title="코어 루프">
+  <div class="tag">05 · 상세 기획 1. 게임 시스템</div>
+  <h2>코어 루프: 명소 하나를 정복하는 8~12분</h2>
+  <div class="flow" style="justify-content:center;margin:10px 0 30px">
+    <div class="st y">퀘스트<small>사장님 부탁</small></div><span class="ar">▶</span>
+    <div class="st">걸어서 탐험<small>누른 곳으로 이동</small></div><span class="ar">▶</span>
+    <div class="st r">탄막<small>명소 가는 길</small></div><span class="ar">▶</span>
+    <div class="st g">미니게임<small>명소마다 다름</small></div><span class="ar">▶</span>
+    <div class="st o">정복<small>길이 이어짐</small></div><span class="ar">▶</span>
+    <div class="st y">보고<small>사장님께</small></div><span class="ar">▶</span>
+    <div class="st o">귤로 강화<small>장비 성장</small></div>
+  </div>
+  <div class="grid g3" style="flex:none">
+    <div class="card"><h3>작은 고리 · 몇 초</h3><p>피하고, 쏘고, 귤을 줍는다</p></div>
+    <div class="card"><h3>중간 고리 · 8~12분</h3><p>명소 1곳: 위의 흐름 한 바퀴</p></div>
+    <div class="card hl"><h3>큰 고리 · 2~3시간</h3><p>함덕 정복 → 나머지 마을 3곳이 자유 순서로 열림 → 4곳 정복 → 보스 → 안개가 걷히고 2장으로</p></div>
+  </div>
+</section>
+
+<!-- 16 탄막, 미니게임 -->
+<section class="slide" data-title="탄막과 미니게임">
+  <div class="tag">05 · 상세 기획 1. 게임 시스템</div>
+  <h2>전투는 탄막, 도전은 미니게임</h2>
+  <div class="row">
+    <div class="col">
+      <h3>세로 스크롤 탄막 (명소 가는 길)</h3>
+      <ul>
+        <li>화면 아무 곳이나 끌면 주인공이 따라온다. 공격은 자동</li>
+        <li>맞는 판정은 가운데 작은 점, 체력 3칸</li>
+        <li>길 60~90초 + 중간 보스 30초</li>
+        <li><b>무제한 재도전</b>, 지면 점점 쉬워진다: 2번 −20% 탄, 4번 −40% + 체력 1칸, 6번 이상 "사장님 도움 받기"</li>
+      </ul>
+      <p class="small muted">메이플식 사냥은 세로 폰 화면에서 어려워서 탄막으로 바꿨다.</p>
+    </div>
+    <div class="col">
+      <h3>미니게임 틀 5개 → 명소 13곳</h3>
+      <table>
+        <tr><th>틀</th><th>명소</th></tr>
+        <tr><td>길 찾기</td><td>만장굴, 비자림, 동백동산</td></tr>
+        <tr><td>오르기 타이밍</td><td>서우봉, 다랑쉬, 아끈다랑쉬, 용눈이</td></tr>
+        <tr><td>풍경 찾기</td><td>함덕, 월정리, 세화</td></tr>
+        <tr><td>파도 리듬</td><td>김녕해수욕장</td></tr>
+        <tr><td>리본 잇기</td><td>올레 19코스, 올레 20코스</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 17 귤, 보스 -->
+<section class="slide" data-title="성장과 보스">
+  <div class="tag">05 · 상세 기획 1. 게임 시스템</div>
+  <h2>귤로 성장하고, 제주 전설의 보스를 만난다</h2>
+  <div class="row">
+    <div class="col">
+      <h3>🍊 귤 얻는 곳 → 쓰는 곳</h3>
+      <table>
+        <tr><th>얻는 곳</th><th>양 (초안)</th></tr>
+        <tr><td>탄막에서 쓰러뜨린 적</td><td>한 판에 20~40개</td></tr>
+        <tr><td>미니게임 성공</td><td>30개 (별 3개면 50개)</td></tr>
+        <tr><td>메인 퀘스트 완료</td><td>100개</td></tr>
+        <tr><td>실제 방문 인증</td><td>50개 + 현장 전용 보상</td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">쓰는 곳: <b>무기</b>(1줄 → 3줄 → 부채꼴) · <b>체력</b>(3 → 5칸) · <b>보조 능력</b>(귤 끌어당기기, 무적 방패)</p>
+    </div>
+    <div class="col">
+      <h3>1장 보스 후보</h3>
+      <div class="card hl" style="margin-bottom:12px"><p><b>김녕 굴의 큰 뱀 (추천)</b><br>김녕사굴에 살며 제물을 받던 뱀을 관리가 물리쳤다는 전설. 몸통 마디가 따로 탄을 쏜다.</p></div>
+      <div class="card" style="margin-bottom:12px"><p class="small"><b>바람의 신령</b>: 싸우기보다 시험을 통과하는 형식</p></div>
+      <div class="card"><p class="small"><b>안개 도깨비</b>: 게임의 안개 설정과 바로 이어지는 창작 존재</p></div>
+      <p class="small muted" style="margin-top:10px">4·3과 다랑쉬굴은 적이나 보스 소재로 쓰지 않는다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 와이어프레임 -->
+<section class="slide" data-title="흑백 와이어프레임">
+  <div class="tag">05 · 상세 기획 1. 게임 시스템</div>
+  <h2>흑백 와이어프레임 v1</h2>
+  <div class="frame scaled" style="flex:1" data-src="wireframe-1-%EA%B2%8C%EC%9E%84%EC%8B%9C%EC%8A%A4%ED%85%9C.html"><div class="ph">와이어프레임 불러오는 중…</div></div>
+  <p class="small" style="margin-top:12px">① 탄막 ② 다랑쉬 오르기 미니게임 ③ 장비 강화 ④ 정복 결과. 누르는 버튼은 아래 1/3(엄지 영역), 보기만 하는 정보는 위쪽.
+    <a href="wireframe-1-%EA%B2%8C%EC%9E%84%EC%8B%9C%EC%8A%A4%ED%85%9C.html" target="_blank">크게 보기</a></p>
+</section>
+
+<!-- 19 이세계물 -->
+<section class="slide" data-title="이야기: 이세계물 시작">
+  <div class="tag">05 · 이야기</div>
+  <h2>이야기는 이세계물로 시작한다</h2>
+  <div class="flow" style="margin-bottom:26px">
+    <div class="st">서울의 밤<small>야근 후 퇴근길</small></div><span class="ar">▶</span>
+    <div class="st r">횡단보도<small>8톤 트럭, 경적</small></div><span class="ar">▶</span>
+    <div class="st" style="border-color:#fff">하얀 번쩍임<small>암전</small></div><span class="ar">▶</span>
+    <div class="st g">함덕 앞바다<small>표류, 눈을 뜬다</small></div><span class="ar">▶</span>
+    <div class="st y">사장님들<small>초보자 퀘스트</small></div><span class="ar">▶</span>
+    <div class="st o">제주열방대학<small>첫 번째 베이스</small></div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <p class="lead">"보고서 수정, 또 수정… 바다 보고 싶다."</p>
+      <p>사회에 지친 주인공은 민지 같은 플레이어 자신의 모습입니다. 사고 장면은 <b>빛과 소리로만</b> 표현하고 다치는 모습은 보여 주지 않습니다.</p>
+    </div>
+    <div class="col">
+      <h3>초보자 퀘스트 3개 (게임 기본 배우기)</h3>
+      <ul>
+        <li>바다부터 보고 와: 장소를 누르고 걸어가는 법</li>
+        <li>서우봉에서 내려다보기: 길이 이어지는 규칙, 도감</li>
+        <li>지낼 곳 찾아가기: 제주열방대학 도착</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 20 열방대학 -->
+<section class="slide" data-title="첫 번째 베이스: 제주열방대학">
+  <div class="tag">05 · 이야기</div>
+  <h2>첫 번째 베이스: 제주열방대학</h2>
+  <div class="row">
+    <div class="col">
+      <p class="lead">초보자 퀘스트를 마친 주인공이 지내게 되는 곳. 여러 나라 사람들이 모여 배우고 지내는 캠퍼스입니다.</p>
+      <ul>
+        <li>실제 위치: 제주시 조천읍 북흘로 135 (함덕 동쪽, 서우봉 너머)</li>
+        <li>게임 지도에 건물로 그려 넣었고, 서우봉에서 길이 이어진다</li>
+        <li>처음 도착하면 노을 지는 캠퍼스와 작은 방. "야근도 보고서도 없는 밤"</li>
+        <li>안의 시설은 앞으로 하나씩 추가 예정</li>
+      </ul>
+      <p class="small muted">위치 출처: uofnjeju.org, OpenStreetMap '열방대학' 버스정류장. 지도 좌표는 근사값</p>
+    </div>
+    <div class="col" style="flex:.9">
+      <canvas id="campus-pic" width="192" height="120" style="width:100%;image-rendering:pixelated;border:4px solid var(--cream);box-shadow:6px 6px 0 #0e1130"></canvas>
+      <canvas id="truck-pic" width="192" height="120" style="width:48%;margin-top:14px;image-rendering:pixelated;border:4px solid var(--cream)"></canvas>
+      <p class="small muted" style="margin-top:6px">게임 속 실제 장면 (코드로 그린 도트)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 시연 -->
+<section class="slide" data-title="프로토타입 시연">
+  <div class="tag">06 · 프로토타입</div>
+  <h2>직접 해 보기: 프로토타입 v0.3</h2>
+  <div class="row">
+    <div class="frame phone" data-src="../jeju-adventure/index.html"><div class="ph">게임 불러오는 중…</div></div>
+    <div class="col">
+      <h3>지금 플레이할 수 있는 것</h3>
+      <ul>
+        <li>이세계물 프롤로그 → 함덕 표류 → 사장님 만남</li>
+        <li>실제 해안선 위 도트 지도, 걸어서 이동하는 주인공</li>
+        <li>메인 퀘스트(초보자 3개 포함), 명소 13곳 탐험, 도감</li>
+        <li>제주열방대학 베이스, GPS 현장 인증(★ 도장 + 귤)</li>
+      </ul>
+      <h3 style="margin-top:8px">기술</h3>
+      <p class="small">HTML · CSS · JavaScript, Canvas 도트(그림 파일 없이 코드로 그림), localStorage 저장, 빌드 도구 없음</p>
+      <a class="linkbtn" href="../jeju-adventure/index.html" target="_blank" style="align-self:flex-start">새 창에서 게임 열기</a>
+      <p class="small muted" style="margin-top:8px">왼쪽 화면을 눌러 바로 플레이할 수 있어요. 이 화면에서는 키보드 방향키가 게임에 먹히지 않게 화면 밖을 눌러 주세요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 2단 지도 -->
+<section class="slide" data-title="2단 지도 테스트">
+  <div class="tag">06 · 프로토타입</div>
+  <h2>섬 전체 → 마을, 2단 지도 테스트</h2>
+  <div class="row">
+    <div class="frame" style="flex:1.6" data-src="../jeju-adventure/map-test.html"><div class="ph">지도 불러오는 중…</div></div>
+    <div class="col">
+      <ul>
+        <li>실제 제주 해안선 데이터로 그린 섬 전체 지도</li>
+        <li>열리지 않은 장은 안개. 해안선, 한라산 실루엣, 장 이름만</li>
+        <li>1장 마을 4곳(함덕, 김녕, 월정·세화, 구좌 오름군락)을 누르면 확대되어 들어간다</li>
+        <li>윤슬, 돛단배, 갈매기, 풍력발전기가 움직인다</li>
+      </ul>
+      <a class="linkbtn" href="../jeju-adventure/map-test.html" target="_blank" style="align-self:flex-start">새 창에서 지도 열기</a>
+      <p class="small muted" style="margin-top:8px">해안선: southkorea-maps (통계청 2013 경계 단순화)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 링크 -->
+<section class="slide" data-title="결과물 링크 모음">
+  <div class="tag">06 · 결과물</div>
+  <h2>결과물 한눈에 보기</h2>
+  <div class="grid g3" style="flex:none">
+    <div class="card hl"><h3>🎮 게임 v0.3</h3><p class="small">플레이 가능한 프로토타입</p><a class="linkbtn" href="../jeju-adventure/index.html" target="_blank">열기</a></div>
+    <div class="card"><h3>🗺 2단 지도 테스트</h3><p class="small">섬 전체·마을 지도</p><a class="linkbtn" href="../jeju-adventure/map-test.html" target="_blank">열기</a></div>
+    <div class="card"><h3>🎨 무드보드</h3><p class="small">도트 장면 4개, 색, 스타일 가이드</p><a class="linkbtn" href="moodboard.html" target="_blank">열기</a></div>
+    <div class="card"><h3>📐 와이어프레임</h3><p class="small">게임 시스템 화면 4개</p><a class="linkbtn" href="wireframe-1-%EA%B2%8C%EC%9E%84%EC%8B%9C%EC%8A%A4%ED%85%9C.html" target="_blank">열기</a></div>
+    <div class="card"><h3>📊 설문 리포트</h3><p class="small">인사이트 5개, 그룹 4개</p><a class="linkbtn" href="report.html" target="_blank">열기</a></div>
+    <div class="card"><h3>📱 설문 사이트 · 구조도</h3><p class="small">폰 설문, 여행 도우미 메뉴 구조도</p><a class="linkbtn" href="survey.html" target="_blank">설문</a> <a class="linkbtn" href="flow.html" target="_blank">구조도</a></div>
+  </div>
+  <p class="small muted" style="margin-top:20px">기획 문서(마크다운): 기획서, 상세 기획 0·1, 페르소나, 기능 목록, 화면 목록 → <a href="https://github.com/syhan428/jeju-adventure/tree/main/docs" target="_blank">GitHub docs 폴더</a></p>
+</section>
+
+<!-- 24 다음 -->
+<section class="slide" data-title="다음 할 일">
+  <div class="tag">06 · 앞으로</div>
+  <h2>다음 할 일</h2>
+  <div class="row">
+    <div class="col">
+      <h3>정해야 할 것</h3>
+      <ul>
+        <li>사장님들은 누구누구인가 (지금은 복진 사장님 1명)</li>
+        <li>제주열방대학 안에 무엇을 둘까</li>
+        <li>1장 보스 확정과 전설 내용 확인</li>
+        <li>탄막의 일반 적은 누구인가 (세계관과 연결)</li>
+        <li>귤 양, 강화 비용 수치</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>만들 것</h3>
+      <ul>
+        <li>상세 기획 2. 맵·명소 (명소 카드 글 13개 초안)</li>
+        <li>탄막 1판과 미니게임 틀 1개 먼저 만들어 보기</li>
+        <li>2단 지도를 게임 본편에 합치기</li>
+        <li>1장 도트 완성 → 반실사 전환 시험</li>
+        <li>실제 설문 응답 받아 리포트 다시 확인</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 25 끝 -->
+<section class="slide cover" data-title="감사합니다">
+  <div class="box">
+    <h1 style="font-size:54px">감사합니다</h1>
+    <div class="sub" style="letter-spacing:6px;margin-bottom:14px">제주 어드벤쳐 (정복기)</div>
+    <div class="meta">github.com/syhan428/jeju-adventure</div>
+  </div>
+</section>
+
+</div>
+
+<div id="ui">
+  <button id="prev">◀ 이전</button>
+  <span id="count">1 / 1</span>
+  <button id="next">다음 ▶</button>
+  <button id="toc-btn">목록</button>
+  <button id="fs">전체 화면</button>
+</div>
+<div id="toc-pop"></div>
+
+<script src="../jeju-adventure/art.js"></script>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const deck = document.getElementById('deck');
+  let cur = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1296, (window.innerHeight - 44) / 736);
+    deck.style.transform = `translate(-50%, calc(-50% - 18px)) scale(${s})`;
+  }
+  function loadFrames(sl) {
+    sl.querySelectorAll('.frame[data-src]').forEach((f) => {
+      if (f.querySelector('iframe')) return;
+      const i = document.createElement('iframe'); i.src = f.dataset.src; i.loading = 'lazy';
+      i.onload = () => { const ph = f.querySelector('.ph'); if (ph) ph.remove(); };
+      f.appendChild(i);
+    });
+  }
+  function unloadFrames(sl) { sl.querySelectorAll('.frame[data-src] iframe').forEach((i) => i.remove()); }
+  function show(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (slides[cur] && n !== cur) unloadFrames(slides[cur]);
+    slides.forEach((s, i) => s.classList.toggle('active', i === n));
+    cur = n; loadFrames(slides[cur]);
+    document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
+    document.getElementById('bar').style.width = ((cur + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (cur + 1));
+    [...document.querySelectorAll('#toc-pop a')].forEach((a, i) => a.classList.toggle('cur', i === cur));
+  }
+  // 목록
+  const toc = document.getElementById('toc-pop');
+  toc.innerHTML = '<h3>슬라이드 목록</h3>' + slides.map((s, i) => `<a href="#${i + 1}" data-i="${i}">${i + 1}. ${s.dataset.title}</a>`).join('');
+  toc.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); show(+a.dataset.i); toc.classList.remove('open'); });
+  document.getElementById('toc-btn').onclick = () => toc.classList.toggle('open');
+  document.getElementById('prev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = () => show(cur + 1);
+  document.getElementById('fs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); };
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'Escape') toc.classList.remove('open');
+  });
+  let sx = null;
+  deck.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  deck.addEventListener('touchend', (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+  window.addEventListener('resize', fit);
+  fit(); show(cur);
+
+  // 게임 장면 도트 그림 (게임과 같은 art.js 사용)
+  if (typeof ART !== 'undefined') {
+    const pics = [['campus-pic', { type: 'campus' }], ['truck-pic', { type: 'headlights' }]];
+    let t0 = performance.now();
+    (function loop(t) {
+      pics.forEach(([id, sc]) => { const c = document.getElementById(id); if (c && c.offsetParent) ART.drawScene(c.getContext('2d'), sc, t - t0); });
+      requestAnimationFrame(loop);
+    })(t0);
+  }
+})();
+</script>
+</body>
+</html>
