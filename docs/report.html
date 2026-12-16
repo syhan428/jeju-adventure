@@ -168,6 +168,15 @@
     padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
   }
   .pdf-btn:hover { filter: brightness(1.08); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: none; max-width: 60%; }
+  .dl-btn {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 2px;
+    background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 13px; font-size: 14px; font-weight: 600; text-decoration: none;
+  }
+  .dl-btn:hover { border-color: var(--series-1); color: var(--series-1); }
+  .dl-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  @media (max-width: 560px) { .head { flex-direction: column; } .actions { max-width: none; justify-content: flex-start; } }
   .pdf-btn:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
   /* 인쇄·PDF: A4, 밝은 색, 그래프와 카드는 페이지 사이에서 자르지 않음 */
@@ -183,7 +192,7 @@
     }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     main { max-width: none; }
-    .pdf-btn, .tip, details, footer { display: none !important; }
+    .actions, .pdf-btn, .dl-btn, .tip, details, footer { display: none !important; }
     .card, .insight, .group, .warn, .tiles, .seg, .legend { break-inside: avoid; page-break-inside: avoid; }
     .groups .seg, .groups .legend { break-after: avoid; }
     h1, h2, h3, .insights .meta, .groups > .meta { break-after: avoid; page-break-after: avoid; }
@@ -210,9 +219,17 @@
       <h1>제주 여행 경험 설문 리포트</h1>
       <p class="sub">원본: docs/설문결과.xlsx · 문항 10개</p>
     </div>
-    <button type="button" class="pdf-btn" onclick="window.print()" title="인쇄 화면에서 대상을 'PDF로 저장'으로 고르세요">
-      <span aria-hidden="true">⤓</span> PDF로 저장
-    </button>
+    <div class="actions">
+      <a class="dl-btn" href="report.docx" download="제주여행설문리포트.docx" title="분석·인사이트·그룹·문항별 숫자 표가 든 Word 문서">
+        <span aria-hidden="true">⤓</span> Word로 받기
+      </a>
+      <a class="dl-btn" href="report.xlsx" download="제주여행설문집계.xlsx" title="문항별 시트에 집계 표와 연결 차트가 든 Excel 파일">
+        <span aria-hidden="true">⤓</span> Excel로 받기
+      </a>
+      <button type="button" class="pdf-btn" onclick="window.print()" title="인쇄 화면에서 대상을 'PDF로 저장'으로 고르세요">
+        <span aria-hidden="true">⤓</span> PDF로 저장
+      </button>
+    </div>
   </div>
 
   <div class="warn" role="note">
