@@ -753,5 +753,40 @@ const ART = (() => {
     OWNER_BODY.forEach((row, y) => [...(f[row] || row)].forEach((ch, x) => { if (OC[ch]) P(ctx, x, y, OC[ch]); }));
   }
 
-  return { buildMap, drawMapLife, signpost, exclaim, hero, drawScene, sceneImage, drawOwner, plotLine, SW, SH };
+  // 흑돼지 샤브샤브 냄비 (48x36). 김이 모락모락 올라감
+  function drawShabu(ctx, t) {
+    ctx.clearRect(0, 0, 48, 36);
+    // 위에서 비스듬히 내려다본 냄비: 타원 테두리 안에 국물과 건더기가 보임
+    const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y * y) / (ry * ry))); R(ctx, cx - w, cy + y, w * 2, 1, col); } };
+    R(ctx, 6, 26, 36, 8, '#4a4e62'); ell(24, 26, 18, 6, '#4a4e62');           // 냄비 옆면
+    R(ctx, 6, 26, 36, 2, '#5b5e74');
+    R(ctx, 1, 18, 5, 3, '#3b3f5c'); R(ctx, 42, 18, 5, 3, '#3b3f5c');         // 손잡이
+    ell(24, 19, 20, 10, '#9aa0b4'); ell(24, 19, 18, 9, '#6b7088');            // 테두리
+    ell(24, 20, 17, 8, '#e3a35a'); ell(24, 19, 15, 6, '#efb870');            // 국물
+    // 흑돼지 (분홍 살 + 검은 껍질)
+    [[11, 15], [20, 13], [28, 16], [15, 21]].forEach(([x, y]) => { R(ctx, x, y, 9, 4, '#f2a9a0'); R(ctx, x, y, 9, 1, '#2a2230'); R(ctx, x + 2, y + 2, 4, 1, '#ffd2cc'); });
+    // 쑥갓 · 배추 · 버섯 · 대파
+    R(ctx, 30, 21, 6, 3, '#4fa36b'); R(ctx, 32, 20, 3, 1, '#6cc04a'); R(ctx, 9, 20, 4, 3, '#6cc04a');
+    R(ctx, 25, 21, 4, 2, '#f4ecd8'); R(ctx, 26, 23, 2, 1, '#d8cdb2');
+    R(ctx, 34, 15, 2, 2, '#f4f1ea'); R(ctx, 36, 17, 2, 2, '#9fd27a');
+    // 보글보글
+    if (Math.floor(t / 250) % 2) { P(ctx, 19, 19, '#fff6dc'); P(ctx, 33, 19, '#fff6dc'); P(ctx, 12, 18, '#fff6dc'); } else { P(ctx, 24, 17, '#fff6dc'); P(ctx, 29, 24, '#fff6dc'); P(ctx, 16, 25, '#fff6dc'); }
+    // 김
+    for (let i = 0; i < 6; i++) {
+      const ph = ((t / 900) + i / 6) % 1, x = 10 + i * 5 + Math.round(Math.sin(t / 400 + i * 2) * 1.5), y = 12 - Math.floor(ph * 11);
+      ctx.fillStyle = `rgba(255,255,255,${(0.8 * (1 - ph)).toFixed(2)})`; ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  // 바위 뒤 그림자 몬스터: 돌하르방을 닮은 검은 실루엣 + 빨간 눈 (14x18)
+  function drawShadowMonster(ctx) {
+    const rows = [
+      '....######....', '...########...', '...########...', '..##########..', '..#rr####rr#..', '..##########..',
+      '..####..####..', '...########...', '..##########..', '.############.', '.##.######.##.', '.##.######.##.',
+      '.############.', '..##########..', '..##########..', '..####..####..', '..####..####..', '.#####..#####.',
+    ];
+    ctx.clearRect(0, 0, 14, 18);
+    rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') P(ctx, x, y, '#14121e'); if (c === 'r') P(ctx, x, y, '#ff4d4d'); }));
+  }
+
+  return { buildMap, drawMapLife, signpost, exclaim, hero, drawScene, sceneImage, drawOwner, plotLine, drawShabu, drawShadowMonster, SW, SH };
 })();

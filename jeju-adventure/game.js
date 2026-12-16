@@ -3,7 +3,7 @@
   'use strict';
 
   const $ = (s) => document.querySelector(s);
-  const SAVE_KEY = 'jejuAdventure.v3';
+  const SAVE_KEY = 'jejuAdventure.v4'; // v4: 기본 훈련 퀘스트로 순서가 바뀌어 새로 시작
   const W = 480, H = 300;
   const BOUNDS = { lonMin: 126.62, lonMax: 126.88, latMin: 33.45, latMax: 33.585 };
   const spotById = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
@@ -21,6 +21,7 @@
     player: null,           // { x, y, at }
     tangerine: 0,
     daily: null,
+    playerName: '',         // 프롤로그에서 입력한 주인공 이름
   });
   let state = load();
   function load() {
@@ -54,7 +55,9 @@
   }
   const isExplored = (id) => id === 'base' || (id === 'uofn' ? !!state.homeFound : !!state.explored[id]);
   const neighbors = (id) => EDGES.filter((e) => e.includes(id)).map((e) => (e[0] === id ? e[1] : e[0]));
-  const isReachable = (id) => isExplored(id) || neighbors(id).some(isExplored);
+  // 제주열방대학은 사장님 기본 훈련을 다 마치고 전직 퀘스트를 받아야 길이 열림
+  const homeUnlocked = () => state.homeFound || state.quest.index >= MAIN_QUESTS.findIndex((q) => q.id === 'q-home');
+  const isReachable = (id) => (id === 'uofn' && !homeUnlocked() ? false : isExplored(id) || neighbors(id).some(isExplored));
   const fmtTime = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`;
   function toast(msg, ms = 2400) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
@@ -96,37 +99,75 @@
       while (notifs.children.length > 3) notifs.removeChild(notifs.firstChild);
     }
     const stage = $('.vn-scene');
-    stage.classList.remove('fx-shake', 'fx-flash', 'fx-buzz');
+    stage.classList.remove('fx-shake', 'fx-flash', 'fx-buzz', 'fx-shadow', 'fx-eat');
     if (L.fx) { void stage.offsetWidth; stage.classList.add('fx-' + L.fx); }
+    // 음식 그림 (흑돼지 샤브샤브)
+    const item = $('#vn-item');
+    item.hidden = L.show !== 'shabu';
+    $('#vn-input').hidden = true; vn.waitInput = false;
     const nameEl = $('#vn-name'), textEl = $('#vn-text');
     textEl.className = L.who === 'sys' ? 'sys' : L.who === 'nar' ? 'nar' : L.who === 'msg' ? 'msg' : '';
-    nameEl.textContent = L.who === 'owner' ? OWNER : L.who === 'me' ? '나' : L.who === 'msg' ? '📱 ' + (L.from || '메시지') : '';
+    nameEl.textContent = L.who === 'owner' ? OWNER : L.who === 'me' ? (state.playerName || '나') : L.who === 'msg' ? '📱 ' + (L.from || '메시지') : '';
     nameEl.className = 'nametag' + (L.who === 'me' ? ' me' : L.who === 'msg' ? ' msg' : '');
     const showOwner = L.who === 'owner';
     $('#vn-sprite').style.display = showOwner ? 'block' : 'none';
     if (showOwner) ART.drawOwner(vnSprite, L.face);
-    vn.full = L.text; vn.typing = true;
+    vn.full = fillText(L.text); vn.typing = true;
     let n = 0; textEl.textContent = '';
     clearInterval(vn.timer);
+    const done = () => { clearInterval(vn.timer); vn.typing = false; if (L.input === 'name') askName(); };
     vn.timer = setInterval(() => {
       n++; textEl.textContent = vn.full.slice(0, n);
-      if (n >= vn.full.length) { clearInterval(vn.timer); vn.typing = false; }
+      if (n >= vn.full.length) done();
     }, 26);
+    vn.finishTyping = done;
   }
+  // 대사 속 {이름}, {몬스터} 채우기
+  const fillText = (t) => t.replaceAll('{이름}', state.playerName || '용사').replaceAll('{몬스터}', typeof MONSTER_NAME !== 'undefined' ? MONSTER_NAME : '몬스터');
+  function askName() {
+    vn.waitInput = true;
+    const box = $('#vn-input'), inp = $('#vn-name-input');
+    box.hidden = false; inp.value = state.playerName || ''; setTimeout(() => inp.focus(), 50);
+  }
+  function submitName(e) {
+    e && e.preventDefault();
+    const v = $('#vn-name-input').value.trim().slice(0, 8);
+    if (!v) { toast('이름을 적어 주세요'); return; }
+    state.playerName = v; save();
+    $('#vn-input').hidden = true; vn.waitInput = false;
+    vn.i++; if (vn.i >= vn.lines.length) endScene(); else showLine();
+  }
+  $('#vn-input').addEventListener('submit', submitName);
+  $('#vn-input').addEventListener('click', (e) => e.stopPropagation());
+  // 샤브샤브 그림: 김이 모락모락 (보일 때만 그림)
+  const itemCtx = $('#vn-item-cv').getContext('2d');
+  (function itemLoop(t) { if (!$('#vn-item').hidden) ART.drawShabu(itemCtx, t); requestAnimationFrame(itemLoop); })(0);
+  // 바위 뒤 그림자 (돌하르방을 닮은 실루엣)
+  ART.drawShadowMonster($('#vn-shadow').getContext('2d'));
   function advance() {
-    if (vn.typing) { clearInterval(vn.timer); $('#vn-text').textContent = vn.full; vn.typing = false; return; }
+    if (vn.waitInput) return;
+    if (vn.typing) { $('#vn-text').textContent = vn.full; vn.finishTyping(); return; }
     vn.i++;
     if (vn.i >= vn.lines.length) endScene(); else showLine();
   }
   function endScene() {
     clearInterval(vn.timer);
     $('#vn').hidden = true;
+    $('#vn-item').hidden = true; $('#vn-input').hidden = true; vn.waitInput = false;
+    $('.vn-scene').classList.remove('fx-shadow', 'fx-eat');
     const cb = vn.onDone; vn.onDone = null;
     cb && cb();
   }
   $('#vn').addEventListener('click', (e) => { if (e.target.id !== 'vn-skip') advance(); });
-  $('#vn-skip').addEventListener('click', (e) => { e.stopPropagation(); endScene(); });
+  $('#vn-skip').addEventListener('click', (e) => {
+    e.stopPropagation();
+    // 이름을 아직 안 정했는데 건너뛰면, 이름 입력까지만 건너뜀
+    const ni = vn.lines.findIndex((l, i) => i >= vn.i && l.input === 'name');
+    if (ni >= 0 && !state.playerName) { vn.i = ni; showLine(); $('#vn-text').textContent = vn.full; vn.finishTyping(); return; }
+    endScene();
+  });
   document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
     if (!$('#vn').hidden && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); advance(); }
   });
 
@@ -291,7 +332,7 @@
         <p>${s.summary}</p>
         <p class="muted">안의 시설은 앞으로 하나씩 열려요. (위치: 조천읍 북흘로, 근사 좌표)</p>
         <div class="btn-row"><button class="pixel-btn primary" id="btn-go" ${open ? '' : 'disabled'}>
-          ${!open ? '🔒 서우봉을 먼저 탐험' : here ? '🏠 들어가서 쉬기' : state.homeFound ? '🚶 베이스로 돌아가기' : '🚶 찾아가기'}</button></div>`;
+          ${!open ? (homeUnlocked() ? '🔒 서우봉을 먼저 탐험' : '🔒 사장님 기본 훈련을 먼저 마치기') : here ? '🏠 들어가서 쉬기' : state.homeFound ? '🚶 베이스로 돌아가기' : '🚶 찾아가기'}</button></div>`;
     } else {
       const cat = CATEGORIES[s.cat], st = spotState(s.id);
       panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage(s.scene)}" alt="">

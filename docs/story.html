@@ -382,7 +382,7 @@
             ${l.who === '휴대폰 메시지' ? `<input class="from" data-lf="from" value="${esc(l.from || '')}" placeholder="보낸 사람">` : ''}
             <div class="opt">${ch.faces ? `<select data-lf="face" title="표정">${opt(ch.faces, l.face || '기본')}</select>` : ''}
               <select data-lf="bg" title="이 줄부터 배경 바꾸기">${opt(data.backgrounds, l.bg, '배경 그대로')}</select>
-              <select data-lf="fx" title="효과">${opt(['흔들림', '번쩍', '진동'], l.fx, '효과 없음')}</select></div></div>
+              <select data-lf="fx" title="효과">${opt(['흔들림', '번쩍', '진동', '그림자', '샤브샤브', '먹기', '이름 입력'], l.fx, '효과 없음')}</select></div></div>
           <div class="txw"><textarea data-lf="text" rows="1" title="클릭해서 바로 고칠 수 있어요">${esc(l.text)}</textarea>${wasHtml(l)}</div>
           <div class="ops"><button class="nb ${notesFor(st.id, it.id, k).length ? 'has' : ''}" data-lop="note" title="이 줄에 대한 제안">💡</button><span class="edit-only" style="display:flex;flex-direction:column"><button class="mini" data-lop="add" title="아래에 줄 추가">＋</button><button class="mini" data-lop="up">▲</button><button class="mini" data-lop="down">▼</button><button class="mini" data-lop="del">✕</button></span></div></div>`);
         h.push(notesFor(st.id, it.id, k).map((n) => noteBox(n, 'line')).join(''));

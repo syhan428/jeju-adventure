@@ -20,7 +20,7 @@
       <p class="subtitle">- 정 복 기 -</p>
       <button id="btn-start" class="pixel-btn primary">시작하기</button>
       <button id="btn-continue" class="pixel-btn" hidden>이어하기</button>
-      <p class="hint">PROTOTYPE v0.3</p>
+      <p class="hint">PROTOTYPE v0.4</p>
     </div>
   </section>
 
@@ -95,11 +95,14 @@
         <canvas id="vn-sprite" width="16" height="22"></canvas>
         <div id="vn-caption"></div>
         <div id="vn-notifs"></div>
+        <canvas id="vn-shadow" width="14" height="18"></canvas>
+        <div id="vn-item" hidden><canvas id="vn-item-cv" width="48" height="36"></canvas><span class="slurp">후루룩!</span><span class="heart">❤</span></div>
       </div>
       <div class="dialog">
         <div id="vn-name" class="nametag"></div>
         <p id="vn-text"></p>
         <span class="next">▼</span>
+        <form id="vn-input" hidden><label for="vn-name-input">주인공 이름</label><input id="vn-name-input" maxlength="8" autocomplete="off" placeholder="이름 (8자까지)"><button class="pixel-btn small" type="submit">확인</button></form>
       </div>
     </div>
   </section>

@@ -148,4 +148,25 @@ button { font-family: inherit; }
 .vn-scene.fx-buzz { animation: vn-buzz .3s steps(2) 2; }
 @keyframes vn-buzz { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
 .nametag.msg { background: #3b3f5c; }
+/* 바위 뒤 그림자 몬스터: 평소엔 숨어 있다가 fx-shadow 때 오른쪽으로 물러나며 사라짐 */
+#vn-shadow { position: absolute; left: 70%; bottom: 22%; height: 34%; aspect-ratio: 14 / 18; opacity: 0; pointer-events: none; image-rendering: pixelated; }
+.vn-scene.fx-shadow #vn-shadow { animation: shadow-away 2.4s steps(12) forwards; }
+@keyframes shadow-away { 0% { opacity: 0; transform: translateX(-30%); } 15% { opacity: .95; transform: translateX(-30%); } 45% { opacity: .95; transform: translateX(-30%); } 100% { opacity: 0; transform: translateX(80%); } }
+/* 흑돼지 샤브샤브 */
+#vn-item { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52%; padding: 4px 6px; background: rgba(27,31,59,.88); box-shadow: 0 0 0 2px var(--cream); pointer-events: none; }
+.dialog:has(#vn-input:not([hidden])) .next { display: none; }
+#vn-item canvas { width: 100%; display: block; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); animation: item-in .35s steps(4); }
+@keyframes item-in { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+#vn-item .slurp, #vn-item .heart { position: absolute; opacity: 0; color: #fff; text-shadow: 2px 2px 0 #c2412d; font-size: 16px; }
+#vn-item .slurp { left: -18%; top: -10%; } #vn-item .heart { right: -8%; top: 0; color: #ff6b6b; text-shadow: 2px 2px 0 #1b1f3b; font-size: 18px; }
+.vn-scene.fx-eat #vn-item canvas { animation: eat-bob .25s steps(2) 4; }
+.vn-scene.fx-eat #vn-item .slurp { animation: pop-up 1.4s steps(7) forwards; }
+.vn-scene.fx-eat #vn-item .heart { animation: pop-up 1.4s .5s steps(7) forwards; }
+@keyframes eat-bob { 50% { transform: translateY(3px) scale(1.04); } }
+@keyframes pop-up { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+/* 이름 입력 */
+#vn-input { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+#vn-input[hidden] { display: none; }
+#vn-input label { font-size: 12px; color: var(--accent); width: 100%; }
+#vn-input input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 6px 8px; background: #15183a; color: var(--cream); border: 2px solid var(--accent); }
 #vn-text.msg { color: #dfe6ff; }

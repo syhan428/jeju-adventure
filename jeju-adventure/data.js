@@ -162,11 +162,15 @@ const EDGES = [
 const OWNER = '복진 사장님';
 
 // 대사 형식: { who: 'owner' | 'me' | 'nar' | 'sys', face, bg, text }
-// bg: 아래 PROLOGUE 위 주석 참고
-// TODO: 용사 설정 상세 스토리는 추후 작성
+// 세계관: 제주 신화 속 악령들이 제주 땅을 더럽히고 있고, 원래 제주를 지키던 신들(무속의 우리 편)도 그 기운에 물들어 악해졌다.
+//         이세계에서 넘어온 용사가 악령을 물리치고, 물든 신들을 되찾는다. 제주열방대학은 이세계 용사들을 훈련시키는 곳.
+// 몬스터 이름 '부에르방' = 부에(제주 말로 '화') 난 하르방. 이름을 바꾸려면 아래 MONSTER_NAME만 바꾸면 됩니다.
+const MONSTER_NAME = '부에르방';
 // bg: city | crosswalk | headlights | white | black | beach | shop | campus | spot:<id>
-// fx: shake(화면 흔들림) | flash(하얗게 번쩍) | buzz(휴대폰 진동)
+// fx: shake(화면 흔들림) | flash(하얗게 번쩍) | buzz(휴대폰 진동) | shadow(바위 뒤 그림자가 물러남) | eat(먹는 효과)
 // who: 'msg' = 휴대폰 업무 메시지 알림 (from: 보낸 사람). 화면 위에 알림이 쌓이고, 배경이 바뀌면 사라짐
+// show: 'shabu' = 흑돼지 샤브샤브 그림을 띄움 / input: 'name' = 이 대사 뒤에 이름 입력 칸이 뜸
+// 대사 속 {이름}은 플레이어가 입력한 이름, {몬스터}는 MONSTER_NAME으로 바뀜
 const PROLOGUE = [
   { who: 'nar', bg: 'city', text: '밤 11시 40분. 도시는 아직 잠들지 못했고, 나도 그랬다.' },
   { who: 'nar', text: '가로등 불빛이 젖은 보도 위로 길게 번진다. 그 위를 걷는 내 그림자만 유난히 무겁다.' },
@@ -176,9 +180,9 @@ const PROLOGUE = [
   { who: 'msg', from: '거래처 실장님', fx: 'buzz', text: '대리님~ 견적서 수정본 오늘 중으로 가능할까요? ^^' },
   { who: 'nar', text: '화면 위로 알림이 쌓여 간다. 읽지 않은 업무 메시지 37개. 휴대폰을 쥔 손이 천천히 내려간다.' },
   { who: 'nar', bg: 'crosswalk', text: '빨간불 앞. 고개를 들자, 건너편 빌딩의 옥외 광고판이 파랗게 빛나고 있다.' },
-  { who: 'nar', text: '화면 가득 출렁이는 에메랄드빛 바다. 「여기, 숨 쉬러 오세요.」' },
-  { who: 'me',  text: '바다… 보고 싶다…' },
-  { who: 'nar', text: '광고 속 파도 소리에 이끌리듯, 신호가 바뀐 줄 알고 한 발을 내딛는 순간—' },
+  { who: 'nar', text: '화면 가득 출렁이는 에메랄드빛 바다. 「혼저옵서예, 제주 바당으로.」' },
+  { who: 'me',  text: '바다… 보고 싶다…. 마지막으로 바다를 본 게... 언제였지....' },
+  { who: 'nar', text: '광고 속 파도 소리에 이끌리듯, 한 발을 내딛는 순간—' },
   { who: 'sys', bg: 'headlights', fx: 'shake', text: '빠아아아앙—!!' },
   { who: 'nar', text: '눈앞을 가득 채운 8톤 트럭의 헤드라이트.' },
   { who: 'nar', bg: 'white', fx: 'flash', text: '…….' },
@@ -186,62 +190,86 @@ const PROLOGUE = [
   { who: 'nar', bg: 'black', text: '……쏴아아.' },
   { who: 'nar', bg: 'beach', text: '……쏴아아. 파도 소리.' },
   { who: 'nar', text: '차가운 물이 발목을 적신다. 눈을 뜨니 하얀 모래와 투명한 바다.' },
-  { who: 'me',  text: '여긴… 어디지? 분명 퇴근길 횡단보도였는데.' },
+  { who: 'me',  text: '여긴… 어디지? 분명 난 퇴근길에...' },
   { who: 'nar', text: '손등에 처음 보는 무늬가 희미하게 빛나고 있다.' },
-  { who: 'owner', face: 'surprise', text: '아이고! 거기 누게우꽈? 괜찮아요?!' },
-  { who: 'owner', face: 'basic', text: '바당에 떠밀려 왔수꽈? 일단 혼저 들어옵서. 몸부터 녹여야주!' },
-  { who: 'nar', bg: 'shop', text: '얼떨결에 따라 들어간 곳은 바닷가 앞 작은 가게, 제주복진.' },
-  { who: 'owner', face: 'smile', text: '따뜻한 거 한 그릇 먹으면 정신이 들 거라. 난 여기 사장이에요.' },
-  { who: 'owner', face: 'surprise', text: '어? 그 손등 무늬… 설마, 옛날 어른들이 말하던 그거?' },
-  { who: 'owner', face: 'basic', text: '바다에서 온 용사가 섬을 한 바퀴 다 돌면, 제주가 그 사람을 받아준다는 이야기가 있어요.' },
+  { who: 'owner', face: 'surprise', text: '아이고! 거기 누게우꽈? 괜찮수과?!' },
+  { who: 'nar', fx: 'shadow', text: '바위 뒤에서 돌하르방을 닮은 검은 그림자가 스르륵 물러난다.' },
+  { who: 'owner', face: 'surprise', text: '큰일 날 뻔했수다! 요새 바당가에 {몬스터}이 자꾸 나왕 사람을 공격햄수다. 저것한테 당하민 큰일 나마씸.' },
+  { who: 'owner', face: 'basic', text: '일단 혼저 들어옵서. 몸부터 녹여야주!' },
+  { who: 'nar', bg: 'shop', text: '얼떨결에 바닷가 앞 작은 가게로 따라 들어간다.' },
+  { who: 'owner', face: 'smile', text: '따뜻한 거 한 그릇 먹으민 정신이 들 거우다. 난 이디 제주복진 사장이우다.' },
+  { who: 'nar', show: 'shabu', text: '보글보글. 흑돼지가 듬뿍 올라간 샤브샤브 한 냄비가 눈앞에 놓였다.' },
+  { who: 'sys', show: 'shabu', fx: 'eat', text: '후루룩…! 🍲 흑돼지 샤브샤브를 먹었다. ❤ 체력이 모두 회복되었다!' },
+  { who: 'owner', face: 'smile', text: '정신 좀 돌아왔수과? 그쪽은 이름이 무시거우꽈?' },
+  { who: 'me',  input: 'name', text: '아, 네. 저는…' },
+  { who: 'me',  text: '{이름}입니다. 근데 대체 여기가 어디죠? 저는 분명 퇴근하고 있었는데…' },
+  { who: 'owner', face: 'basic', text: '이디는 제주우다. 신이 만팔천이나 산덴 허는 신비의 섬이주.' },
+  { who: 'owner', face: 'surprise', text: '요새 이세계에서 용사들이 이쪽으로 자주 넘어오는디… 그 손등 표식 보난, {이름}도 거기서 넘어온 용사인 거 닮수다.' },
   { who: 'me',  text: '용사요? 제가요…?' },
-  { who: 'owner', face: 'smile', text: '자세한 건 나도 잘 몰라요. 근데 어차피 섬을 나가려면 제주항이나 공항까지 가야 하잖아요?' },
-  { who: 'owner', face: 'smile', text: '이왕이면 제주 구석구석 다 정복하고 가요! 갈 데랑 먹을 거는 내가 매일 알려줄게!' },
+  { who: 'owner', face: 'basic', text: '경헌디 요새 제주가 큰일이우다. 옛 이야기 속 악령들이 깨어낭 제주 땅을 더럽히고 있수다.' },
+  { who: 'owner', face: 'surprise', text: '원래 제주를 지켜주던 신들까지 그 기운에 물들엉 사나워졌덴 허여마씸. 아까 그 {몬스터}고치록.' },
+  { who: 'me',  text: '악령이요...? 그냥 신화 아니었어요?' },
+  { who: 'owner', face: 'basic', text: '자세한 건 나도 잘 몰라마씸. 저디 제주열방대학이라고, 이세계 용사들 훈련시키는 디가 이수다.' },
+  { who: 'owner', face: 'smile', text: '경해도 맨몸으로 보낼 순 없주. 거기 가기 전에, 나가 기본 훈련부터 시켜주쿠다!' },
+  { who: 'owner', face: 'smile', text: '제주가 부른 용사님이난, 갈 디영 먹을 거는 나가 매일 알려주쿠다! 우리 제주 좀 살려줍서!' },
 ];
 
 // 메인 퀘스트: 탐험(give) → 장소 탐험 → 가게로 돌아와 보고(report)
+// 1장 앞부분 = 함덕 마을 기본 훈련 3개 → 전직 퀘스트(제주열방대학으로). 훈련을 다 마쳐야 열방대학 길이 열림
 const MAIN_QUESTS = [
-  { id: 'q1', spot: 'hamdeok', title: '[초보자] 바다부터 보고 와',
+  { id: 'q-walk', spot: 'hamdeok', title: '[기본 훈련 1] 걷기 훈련: 함덕 바당까지',
     give: [
-      { who: 'owner', face: 'basic', bg: 'shop', text: '첫 번째 부탁! 가게 바로 앞 함덕 바당부터 제대로 보고 와요.' },
-      { who: 'owner', face: 'smile', text: '물빛이 진짜 예뻐. 보고 오면 기운이 날 거라!' },
+      { who: 'owner', face: 'smile', bg: 'shop', text: '자, 첫 번째 훈련은 걷기우다! 가게 앞 함덕 바당까지 걸어갔다 옵서.' },
+      { who: 'owner', face: 'basic', text: '바당 기운도 받고 옵서. 물빛이 하영 고와마씸!' },
       { who: 'sys', text: '초보자 안내: 지도에서 느낌표(!)가 뜬 곳을 누르고 「가보기」를 누르면 걸어가요.' },
     ],
     report: [
-      { who: 'owner', face: 'smile', bg: 'shop', text: '어때요, 함덕 바당? 이 맛에 여기 사는 거라.' },
+      { who: 'owner', face: 'smile', bg: 'shop', text: '잘 걸었수다! 함덕 바당 곱지예? 이 맛에 이디 사는 거우다.' },
     ] },
-  { id: 'q2', spot: 'seoubong', title: '[초보자] 서우봉에서 내려다보기',
+  { id: 'q-climb', spot: 'seoubong', title: '[기본 훈련 2] 체력 훈련: 서우봉 오르기',
     give: [
-      { who: 'owner', face: 'basic', text: '다음은 바다 옆 언덕, 서우봉! 위에서 보면 함덕이 한눈에 들어와요.' },
+      { who: 'owner', face: 'basic', text: '두 번째는 체력 훈련! 바당 옆 언덕, 서우봉 꼭대기까지 올라갔다 옵서.' },
+      { who: 'owner', face: 'smile', text: '위에서 보민 함덕이 한눈에 다 보여마씸.' },
       { who: 'sys', text: '초보자 안내: 탐험한 곳끼리는 길이 이어지고, 이어진 곳만 갈 수 있어요. 다녀온 곳은 「도감」 탭에 기록돼요.' },
     ],
     report: [
-      { who: 'owner', face: 'smile', bg: 'shop', text: '서우봉 올라갔다 왔구나! 다리 안 아파요? 하하.' },
+      { who: 'owner', face: 'smile', bg: 'shop', text: '서우봉 올라갔다 왔수과? 다리 안 아프우꽈? 하하, 체력 좋수다!' },
     ] },
-  { id: 'q-home', spot: 'uofn', title: '[초보자] 지낼 곳 찾아가기',
+  { id: 'q-path', spot: 'olle19', title: '[기본 훈련 3] 길 찾기 훈련: 올레 리본 따라가기',
     give: [
-      { who: 'owner', face: 'basic', text: '근데 용사님, 오늘 밤 잘 데는 있어요? 없지요?' },
-      { who: 'owner', face: 'smile', text: '서우봉 넘어 동쪽에 제주열방대학이라고 있어요. 여러 나라 사람들이 모여서 배우고 지내는 데라.' },
-      { who: 'owner', face: 'smile', text: '내가 연락해 둘 테니까 거기 가서 지내요. 앞으로 거기가 용사님 집이주!' },
+      { who: 'owner', face: 'basic', text: '세 번째는 길 찾기 훈련! 올레길엔 파란 리본이영 주황 리본이 달려 있수다.' },
+      { who: 'owner', face: 'smile', text: '그 리본만 따라가민 길 잃을 일 없수다. 올레 19코스 한번 걸어봅서.' },
     ],
     report: [
-      { who: 'owner', face: 'smile', bg: 'shop', text: '열방대학 가 봤어요? 사람들 좋지요? 이제 집도 생겼으니 마음 놓고 다녀요.' },
+      { who: 'owner', face: 'surprise', bg: 'shop', text: '리본 잘 따라갔수과? 이제 함덕 마을은 다 꿰었수다!' },
+      { who: 'owner', face: 'basic', text: '경헌디… 걸으멍 돌담 새로 기웃거리는 {몬스터} 못 봤수과? 점점 마을 쪽으로 내려왐수다.' },
+      { who: 'sys', text: '🎖 함덕 마을 기본 훈련 완료! 칭호 「초보 용사」를 얻었다.' },
     ] },
-  { id: 'q3', spot: 'dongbaek', title: '숲의 숨소리',
+  { id: 'q-home', spot: 'uofn', title: '[전직 퀘스트] 제주열방대학으로',
     give: [
-      { who: 'owner', face: 'basic', text: '바다만 있는 게 아니에요. 선흘에 동백동산이라는 숲이 있는데, 곶자왈이라고 들어봤수꽈?' },
-      { who: 'owner', face: 'smile', text: '숲속에 습지도 있어요. 조용히 걸어보고 와요.' },
+      { who: 'owner', face: 'smile', text: '이제 기본은 다 됐수다. 정식 용사 훈련은 제주열방대학에서 받읍서.' },
+      { who: 'owner', face: 'basic', text: '서우봉 넘엉 동쪽으로 가민 이수다. 나가 연락해 둘 테니 걱정 맙서.' },
+      { who: 'owner', face: 'smile', text: '앞으로 거기가 {이름} 용사님 집이우다! 경해도 밥 먹으레는 꼭 들릅서예.' },
+      { who: 'sys', text: '서우봉에서 제주열방대학으로 가는 길이 열렸다!' },
     ],
     report: [
-      { who: 'owner', face: 'smile', bg: 'shop', text: '숲 냄새 좋지요? 제주는 바다랑 숲이 같이 있어서 좋아.' },
+      { who: 'owner', face: 'smile', bg: 'shop', text: '열방대학 가 봤수과? 사람들 좋지예? 이제 집도 생겼으니 맘 놓고 댕깁서.' },
     ] },
-  { id: 'q4', spot: 'gimnyeong', title: '김녕 바당까지',
+  { id: 'q-forest', spot: 'dongbaek', title: '숲의 숨소리',
     give: [
-      { who: 'owner', face: 'basic', text: '이번엔 동쪽으로 조금 더! 김녕 바다까지 가봐요.' },
-      { who: 'owner', face: 'smile', text: '거기까지 가면 함덕 동네는 다 돌아본 셈이라.' },
+      { who: 'owner', face: 'basic', text: '바당만 있는 게 아니우다. 선흘에 동백동산이라는 숲이 있는디, 곶자왈이라고 들어봤수꽈?' },
+      { who: 'owner', face: 'smile', text: '숲속에 습지도 이수다. 조용히 걸어보고 옵서.' },
     ],
     report: [
-      { who: 'owner', face: 'surprise', bg: 'shop', text: '김녕까지 다녀왔어요?! 벌써 이 동네 사람 다 됐네!' },
+      { who: 'owner', face: 'smile', bg: 'shop', text: '숲 냄새 좋지예? 제주는 바당이영 숲이 같이 있어서 좋수다.' },
+    ] },
+  { id: 'q-gimnyeong', spot: 'gimnyeong', title: '김녕 바당까지',
+    give: [
+      { who: 'owner', face: 'basic', text: '이번엔 동쪽으로 조금 더! 김녕 바당까지 가봅서.' },
+      { who: 'owner', face: 'smile', text: '거기까지 가민 함덕 동네는 다 돌아본 셈이우다.' },
+    ],
+    report: [
+      { who: 'owner', face: 'surprise', bg: 'shop', text: '김녕까지 다녀왔수과?! 벌써 이 동네 사람 다 됐수다!' },
     ] },
 ];
 
@@ -249,7 +277,7 @@ const MAIN_QUESTS = [
 const HOME_ARRIVE = [
   { who: 'nar', bg: 'campus', text: '서우봉을 넘어 조금 걸으니, 낮은 건물들이 모여 있는 넓은 캠퍼스가 나왔다.' },
   { who: 'nar', text: '처음 보는 얼굴들이 지나가며 웃는 얼굴로 인사를 건넨다. 여러 나라 말이 섞여 들린다.' },
-  { who: 'me',  text: '여기가 제주열방대학… 사장님이 연락해 두셨다고 했지.' },
+  { who: 'me',  text: '여기가 제주열방대학… 이세계 용사들을 훈련시키는 곳이라고 했지.' },
   { who: 'nar', text: '안내받은 작은 방. 창밖으로 귤빛 노을이 번진다.' },
   { who: 'me',  text: '야근도, 보고서도 없는 밤이라니. 오늘은 그냥… 푹 자고 싶다.' },
   { who: 'sys', text: '🏠 첫 번째 베이스 「제주열방대학」을 찾았다! (안의 시설은 앞으로 하나씩 열려요)' },
@@ -261,9 +289,9 @@ const HOME_REVISIT = [
 ];
 
 const CHAPTER_CLEAR = [
-  { who: 'owner', face: 'smile', bg: 'shop', text: '이제 함덕 근처는 다 꿰고 있네요. 대단하다!' },
-  { who: 'owner', face: 'basic', text: '다음은 성산 쪽이에요. 섬을 한 바퀴 돌아야 공항이랑 제주항에 닿을 수 있으니까.' },
-  { who: 'owner', face: 'smile', text: '그래도 매일 아침엔 들러요. 오늘 어디 가고 뭐 먹을지 내가 골라줄게!' },
+  { who: 'owner', face: 'smile', bg: 'shop', text: '이제 함덕 근처는 다 꿰었수다. 대단하우다!' },
+  { who: 'owner', face: 'basic', text: '경헌디 악령들은 섬 곳곳에 이수다. 성산 쪽에서도 이상한 소문이 들려마씸.' },
+  { who: 'owner', face: 'smile', text: '그래도 매일 아침엔 들릅서. 오늘 어디 가고 뭐 먹을지 나가 골라주쿠다!' },
   { who: 'sys', text: '1장 「표류, 함덕」 클리어! 동쪽 지역은 계속 자유롭게 탐험할 수 있어요.' },
 ];
 
