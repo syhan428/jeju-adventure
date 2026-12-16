@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 어드벤쳐 와이어프레임 1. 게임 시스템</title>
+<meta name="claude:search" content="제주 어드벤쳐 게임의 흑백 와이어프레임 시안. 세로 스크롤 탄막 전투, 오름 오르기 미니게임, 귤 장비 강화, 명소 정복 결과 화면 4개의 배치와 설명.">
+<style>
+  :root { --ink: #222; --mid: #777; --soft: #bbb; --line: #d6d6d6; --bg: #f3f3f3; --card: #fff; --fill: #e6e6e6; --fill2: #cfcfcf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif; line-height: 1.6; }
+  main { max-width: 1320px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .meta { color: var(--mid); font-size: 13px; margin: 0 0 12px; }
+  .lead { max-width: 760px; font-size: 14px; margin: 0 0 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--mid); margin: 0 0 28px; }
+  .legend span::before { content: ''; display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--ink); }
+  .legend .l-btn::before { background: var(--ink); }
+  .legend .l-img::before { background: repeating-linear-gradient(45deg, var(--fill), var(--fill) 3px, #fff 3px, #fff 6px); }
+  .legend .l-thumb::before { background: rgba(0,0,0,.06); border-style: dashed; }
+  .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+  .screen h2 { font-size: 15px; margin: 0 0 10px; }
+  .screen h2 small { color: var(--mid); font-weight: normal; font-size: 12px; margin-left: 6px; }
+  .phone { position: relative; width: 300px; height: 616px; background: var(--card); border: 2px solid var(--ink); border-radius: 26px; overflow: hidden; margin: 0 auto 14px; font-size: 11px; }
+  .phone::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 33%; background: rgba(0,0,0,.035); border-top: 1px dashed var(--soft); pointer-events: none; }
+  .status { height: 22px; display: flex; justify-content: space-between; padding: 4px 18px 0; font-size: 9px; color: var(--mid); }
+  .box { position: absolute; border: 1.5px solid var(--ink); background: #fff; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .img { background: repeating-linear-gradient(45deg, var(--fill), var(--fill) 4px, #fff 4px, #fff 8px); border-color: var(--mid); color: var(--mid); }
+  .btn { background: var(--ink); color: #fff; font-weight: 700; border-radius: 6px; }
+  .btn.ghost { background: #fff; color: var(--ink); }
+  .pill { border-radius: 999px; }
+  .num { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: var(--ink); border: 1.5px solid var(--ink); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 3; }
+  .dot { position: absolute; border-radius: 50%; background: var(--ink); }
+  .notes { font-size: 12.5px; padding-left: 0; list-style: none; margin: 0; }
+  .notes li { display: grid; grid-template-columns: 22px 1fr; gap: 4px; margin-bottom: 6px; }
+  .notes b.n { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ink); font-size: 10px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .flow { margin-top: 40px; background: var(--card); border: 1.5px solid var(--line); padding: 18px 20px; }
+  .flow h2 { font-size: 15px; margin: 0 0 10px; }
+  .flow ol { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  .flow li { border: 1.5px solid var(--ink); padding: 4px 10px; background: #fff; }
+  .flow li.here { background: var(--ink); color: #fff; }
+  .flow li.arrow { border: none; background: none; padding: 4px 0; color: var(--mid); }
+  .rules { margin-top: 20px; font-size: 13px; }
+  .rules li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>와이어프레임 1. 게임 시스템</h1>
+  <p class="meta">흑백 시안 v1 · 2026-12-16 · 상세 기획 1. 게임 시스템</p>
+  <p class="lead">명소 한 곳을 정복하는 한 바퀴에서 새로 생기는 화면 4개의 배치예요. 색과 그림은 정하지 않고, 무엇이 어디에 있는지만 봐요. 기준 화면은 세로 폰(360×740)이에요.</p>
+  <div class="legend"><span class="l-btn">누르는 버튼</span><span class="l-img">그림이 들어갈 자리</span><span class="l-thumb">엄지가 닿는 아래 1/3 영역</span></div>
+
+  <section class="screens">
+
+    <!-- 1. 탄막 -->
+    <article class="screen">
+      <h2>① 탄막 전투 <small>함덕해수욕장 → 서우봉 가는 길</small></h2>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="box" style="left:26px;top:28px;width:60px;height:22px;border:none;justify-content:flex-start;gap:4px">♥ ♥ ♡</div>
+        <div class="num" style="left:4px;top:24px">1</div>
+        <div class="box pill" style="left:92px;top:33px;width:122px;height:10px;background:linear-gradient(90deg,var(--ink) 55%,#fff 55%)"></div>
+        <div class="box" style="left:216px;top:28px;width:20px;height:20px;border-radius:4px;font-size:9px">보스</div>
+        <div class="num" style="left:142px;top:44px">2</div>
+        <div class="box" style="left:240px;top:28px;width:48px;height:20px;border:none;font-weight:700">귤 128</div>
+        <div class="num" style="left:238px;top:48px">3</div>
+        <div class="box" style="left:262px;top:56px;width:26px;height:22px;border-radius:4px">❚❚</div>
+        <div class="num" style="left:240px;top:70px">4</div>
+        <div class="box img" style="left:0;top:86px;width:300px;height:530px;border:none;align-items:flex-start;padding-top:8px;font-size:10px">배경: 그 길의 실제 풍경이 위에서 아래로 흐름</div>
+        <div class="box pill" style="left:60px;top:130px;width:34px;height:26px;background:var(--fill2)">적</div>
+        <div class="box pill" style="left:180px;top:160px;width:34px;height:26px;background:var(--fill2)">적</div>
+        <div class="box pill" style="left:120px;top:220px;width:34px;height:26px;background:var(--fill2)">적</div>
+        <div class="dot" style="left:90px;top:200px;width:6px;height:6px"></div><div class="dot" style="left:110px;top:240px;width:6px;height:6px"></div><div class="dot" style="left:170px;top:270px;width:6px;height:6px"></div><div class="dot" style="left:200px;top:210px;width:6px;height:6px"></div><div class="dot" style="left:140px;top:300px;width:6px;height:6px"></div><div class="dot" style="left:70px;top:330px;width:6px;height:6px"></div>
+        <div class="box" style="left:196px;top:300px;width:26px;height:18px;border-radius:4px;font-size:9px;background:#fff">귤</div>
+        <div class="dot" style="left:147px;top:350px;width:2px;height:18px;border-radius:1px"></div><div class="dot" style="left:155px;top:340px;width:2px;height:18px;border-radius:1px"></div>
+        <div class="box" style="left:134px;top:380px;width:32px;height:36px;border-radius:6px;background:#fff;align-items:flex-start;padding-top:2px;font-size:10px">나</div>
+        <div class="dot" style="left:147px;top:400px;width:6px;height:6px;background:#fff;border:2px solid var(--ink)"></div>
+        <div class="num" style="left:170px;top:378px">5</div>
+        <div class="box pill" style="left:124px;top:440px;width:52px;height:52px;border-style:dashed;background:transparent;color:var(--mid);font-size:9px">손가락</div>
+        <div class="num" style="left:180px;top:446px">6</div>
+        <div class="box" style="left:40px;top:560px;width:220px;height:26px;border:none;background:transparent;color:var(--mid)">화면 아무 곳이나 끌어서 이동</div>
+      </div>
+      <ul class="notes">
+        <li><b class="n">1</b>체력 3칸. 강화하면 최대 5칸.</li>
+        <li><b class="n">2</b>길 진행 막대. 끝에 중간 보스 표시. 60~90초에 다 참.</li>
+        <li><b class="n">3</b>이번 판에 주운 귤.</li>
+        <li><b class="n">4</b>일시정지. 누르면 "계속 / 다시 / 지도로".</li>
+        <li><b class="n">5</b>주인공. 맞는 판정은 가운데 작은 점만. 자동 발사.</li>
+        <li><b class="n">6</b>손가락은 주인공보다 아래에 둬서 가리지 않게 함. 엄지 영역 안.</li>
+      </ul>
+    </article>
+
+    <!-- 2. 미니게임 -->
+    <article class="screen">
+      <h2>② 명소 미니게임 <small>오르기 타이밍 · 다랑쉬오름</small></h2>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="box" style="left:12px;top:28px;width:170px;height:24px;border:none;justify-content:flex-start;font-size:13px;font-weight:700">다랑쉬오름 오르기</div>
+        <div class="num" style="left:184px;top:30px">1</div>
+        <div class="box" style="left:226px;top:28px;width:62px;height:24px;border-radius:4px">00:48</div>
+        <div class="box img" style="left:12px;top:62px;width:276px;height:300px">오름 비탈 그림</div>
+        <div class="box" style="left:24px;top:80px;width:14px;height:264px;background:linear-gradient(0deg,var(--ink) 40%,#fff 40%);border-radius:7px"></div>
+        <div class="box" style="left:42px;top:76px;width:40px;height:16px;border:none;background:transparent;font-size:9px">정상</div>
+        <div class="num" style="left:16px;top:350px">2</div>
+        <div class="box" style="left:150px;top:250px;width:24px;height:30px;border-radius:5px">나</div>
+        <div class="box" style="left:24px;top:376px;width:252px;height:26px;border:none;justify-content:flex-start;font-size:11px">바람</div>
+        <div class="box pill" style="left:24px;top:400px;width:252px;height:18px;background:linear-gradient(90deg,#fff 42%,var(--fill2) 42%,var(--fill2) 58%,#fff 58%)"></div>
+        <div class="box" style="left:96px;top:394px;width:4px;height:30px;background:var(--ink);border:none"></div>
+        <div class="box" style="left:120px;top:422px;width:60px;height:16px;border:none;background:transparent;font-size:9px;color:var(--mid)">바람이 멎는 칸</div>
+        <div class="num" style="left:278px;top:398px">3</div>
+        <div class="box" style="left:24px;top:446px;width:120px;height:20px;border:none;justify-content:flex-start;color:var(--mid)">실수 ● ● ○</div>
+        <div class="num" style="left:132px;top:446px">4</div>
+        <div class="box btn" style="left:40px;top:500px;width:220px;height:64px;font-size:16px;border-radius:32px">한 걸음</div>
+        <div class="num" style="left:262px;top:498px">5</div>
+      </div>
+      <ul class="notes">
+        <li><b class="n">1</b>명소 이름과 미니게임 틀. 위쪽은 보기만 하는 정보.</li>
+        <li><b class="n">2</b>높이 막대. 정상에 닿으면 성공.</li>
+        <li><b class="n">3</b>바람 막대. 바늘이 가운데 칸에 있을 때 눌러야 한 걸음 오름.</li>
+        <li><b class="n">4</b>실수 3번이면 처음부터. 연속 실패 시 탄막과 같은 도움 규칙.</li>
+        <li><b class="n">5</b>크게 하나뿐인 버튼. 엄지 영역 가운데. 다른 틀도 조작 버튼은 이 자리.</li>
+      </ul>
+    </article>
+
+    <!-- 3. 강화 -->
+    <article class="screen">
+      <h2>③ 장비 강화 <small>사장님 가게에서</small></h2>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="box" style="left:12px;top:28px;width:26px;height:24px;border-radius:4px">←</div>
+        <div class="box" style="left:46px;top:28px;width:120px;height:24px;border:none;justify-content:flex-start;font-size:13px;font-weight:700">장비 강화</div>
+        <div class="box pill" style="left:196px;top:28px;width:92px;height:24px;font-weight:700">귤 1,240</div>
+        <div class="num" style="left:180px;top:30px">1</div>
+        <div class="box" style="left:12px;top:62px;width:92px;height:30px;background:var(--ink);color:#fff;font-weight:700">무기</div>
+        <div class="box" style="left:104px;top:62px;width:92px;height:30px">체력</div>
+        <div class="box" style="left:196px;top:62px;width:92px;height:30px">보조</div>
+        <div class="num" style="left:280px;top:58px">2</div>
+        <div class="box img" style="left:12px;top:102px;width:276px;height:150px">탄 모양 미리보기 (지금 → 강화 후)</div>
+        <div class="num" style="left:4px;top:98px">3</div>
+        <div class="box" style="left:12px;top:262px;width:276px;height:24px;border:none;justify-content:flex-start;font-weight:700;font-size:12px">귤 새총 · Lv 2 → 3</div>
+        <div class="box" style="left:12px;top:288px;width:150px;height:18px;border:none;justify-content:flex-start;gap:4px">■ ■ □ □ □</div>
+        <div class="box" style="left:12px;top:310px;width:276px;height:44px;border:none;justify-content:flex-start;text-align:left;color:var(--mid)">탄 1줄 → 2줄<br>위력 10 → 12</div>
+        <div class="num" style="left:264px;top:290px">4</div>
+        <div class="box ghost btn" style="left:12px;top:366px;width:276px;height:34px;font-weight:400">외형 바꾸기 (현장 보상 2개 보유)</div>
+        <div class="num" style="left:272px;top:362px">5</div>
+        <div class="box" style="left:12px;top:412px;width:276px;height:22px;border:none;justify-content:flex-start;color:var(--mid)">다른 무기: 돌하르방 망치 (2장에서 열림)</div>
+        <div class="box btn" style="left:24px;top:500px;width:252px;height:56px;font-size:15px">강화하기 · 귤 300</div>
+        <div class="num" style="left:268px;top:496px">6</div>
+      </div>
+      <ul class="notes">
+        <li><b class="n">1</b>가진 귤. 강화 화면에서 가장 먼저 보이는 숫자.</li>
+        <li><b class="n">2</b>무기·체력·보조 세 갈래 탭.</li>
+        <li><b class="n">3</b>강화 전후 탄 모양을 움직이는 그림으로 비교.</li>
+        <li><b class="n">4</b>현재 단계(5단계 중)와 바뀌는 수치.</li>
+        <li><b class="n">5</b>현장 방문으로 얻은 외형. 능력은 그대로, 모양만 바뀜.</li>
+        <li><b class="n">6</b>강화 버튼은 엄지 영역. 귤이 모자라면 회색과 "귤 N개 더 필요".</li>
+      </ul>
+    </article>
+
+    <!-- 4. 정복 결과 -->
+    <article class="screen">
+      <h2>④ 정복 결과 <small>서우봉 정복</small></h2>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>▮▮▮</span></div>
+        <div class="box" style="left:12px;top:32px;width:276px;height:40px;border:none;font-size:20px;font-weight:800">서우봉 정복!</div>
+        <div class="box" style="left:90px;top:74px;width:120px;height:26px;border:none;font-size:20px;letter-spacing:6px">★★☆</div>
+        <div class="num" style="left:214px;top:76px">1</div>
+        <div class="box" style="left:12px;top:110px;width:134px;height:58px;flex-direction:column;border-radius:6px"><b style="font-size:16px">귤 +62</b><span style="color:var(--mid)">탄막 32 · 미니 30</span></div>
+        <div class="box img" style="left:154px;top:110px;width:134px;height:58px;border-radius:6px">새 도감 카드</div>
+        <div class="num" style="left:280px;top:106px">2</div>
+        <div class="box img" style="left:12px;top:178px;width:276px;height:84px;border-radius:6px">마을 지도: 서우봉까지 길이 이어지는 연출</div>
+        <div class="num" style="left:4px;top:174px">3</div>
+        <div class="box img" style="left:0;top:276px;width:150px;height:200px;border:none;border-right:1.5px solid var(--mid);border-top:1.5px solid var(--mid)">사장님 상반신 초상화</div>
+        <div class="num" style="left:136px;top:280px">4</div>
+        <div class="box" style="left:150px;top:300px;width:142px;height:150px;border-radius:8px;align-items:flex-start;justify-content:flex-start;text-align:left;padding:8px;font-size:11px;flex-direction:column"><b>사장님</b><span>올라가 보난 바다 다 보이지 예? 다음은 동백동산 가 보카?</span></div>
+        <div class="box btn" style="left:24px;top:496px;width:252px;height:50px;font-size:15px">사장님에게 보고</div>
+        <div class="box btn ghost" style="left:24px;top:554px;width:122px;height:38px;font-weight:400">다시 도전</div>
+        <div class="box btn ghost" style="left:154px;top:554px;width:122px;height:38px;font-weight:400">지도 보기</div>
+        <div class="num" style="left:268px;top:492px">5</div>
+      </div>
+      <ul class="notes">
+        <li><b class="n">1</b>별 1~3개. 맞은 횟수와 미니게임 실수로 매김.</li>
+        <li><b class="n">2</b>받은 귤과 새로 열린 도감 카드.</li>
+        <li><b class="n">3</b>정복감의 핵심 순간. 마을 지도에 길이 이어지는 짧은 연출.</li>
+        <li><b class="n">4</b>넓은 초상화 자리(화면 폭의 절반). 도트 → 반실사 전환 때 그림만 바꿔 끼움.</li>
+        <li><b class="n">5</b>다음 행동 버튼 셋. 기본은 "사장님에게 보고"로 한 바퀴를 닫음.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="flow">
+    <h2>화면 흐름 (명소 1곳)</h2>
+    <ol>
+      <li>사장님 퀘스트</li><li class="arrow">→</li><li>마을 지도 걷기</li><li class="arrow">→</li><li class="here">① 탄막</li><li class="arrow">→</li><li class="here">② 미니게임</li><li class="arrow">→</li><li class="here">④ 정복 결과</li><li class="arrow">→</li><li>사장님 보고</li><li class="arrow">→</li><li class="here">③ 강화</li>
+    </ol>
+    <ul class="rules">
+      <li>누르는 버튼은 모두 아래 1/3(엄지 영역)에, 보기만 하는 정보는 위쪽에 둔다.</li>
+      <li>위치는 화면 비율로 잡는다(전환 대비 구조). 이 시안의 칸 크기는 360×740 기준 예시다.</li>
+      <li>사장님이 나오는 화면은 상반신 초상화 자리를 화면 폭의 절반으로 잡는다.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
