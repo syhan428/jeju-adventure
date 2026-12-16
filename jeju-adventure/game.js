@@ -703,10 +703,7 @@
   });
 
   // ---------- 시작 ----------
-  const titleCtx = $('#title-bg').getContext('2d');
-  const titleScene = { type: 'beach', hill: true, emerald: true };
   function loop(t) {
-    if ($('#title-screen').classList.contains('active')) ART.drawScene(titleCtx, titleScene, t);
     if (!$('#vn').hidden) ART.drawScene(vnBg, vn.scene, t);
     else if ($('#game-screen').classList.contains('active') && $('#tab-map').classList.contains('active')) drawMap(t);
     requestAnimationFrame(loop);
@@ -721,10 +718,22 @@
     renderAll();
   }
 
-  if (state.started) $('#btn-continue').hidden = false;
-  $('#btn-continue').addEventListener('click', enterGame);
+  // 게임 시작: 기록이 있으면 이어서, 없으면 새로 시작
+  $('#btn-play').addEventListener('click', () => { if (state.started) enterGame(); else startNewGame(); });
+  $('#btn-settings').addEventListener('click', () => { $('#title-panel').hidden = false; });
+  $('#btn-panel-close').addEventListener('click', () => { $('#title-panel').hidden = true; });
+  let toastTimer = 0;
+  $('#btn-quit').addEventListener('click', () => {
+    const el = $('#title-toast');
+    el.textContent = '브라우저 탭을 닫으면 종료돼요. 기록은 자동 저장!';
+    el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+  });
   $('#btn-start').addEventListener('click', () => {
     if (state.started && !confirm('새로 시작하면 기존 기록이 지워져요. 계속할까요?')) return;
+    $('#title-panel').hidden = true;
+    startNewGame();
+  });
+  function startNewGame() {
     state = freshState();
     save();
     enterGame();
@@ -733,6 +742,6 @@
       state.started = true; save();
       const p = pos(q.spot); centerOn(p.x, p.y); selectSpot(q.spot);
     });
-  });
+  }
   requestAnimationFrame(loop);
 })();

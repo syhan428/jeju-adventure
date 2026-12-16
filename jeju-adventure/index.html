@@ -14,14 +14,21 @@
 
   <!-- 타이틀 -->
   <section id="title-screen" class="screen active">
-    <canvas id="title-bg" width="192" height="120"></canvas>
-    <div class="title-box">
-      <h1>제주 어드벤쳐</h1>
-      <p class="subtitle">- 정 복 기 -</p>
-      <button id="btn-start" class="pixel-btn primary">시작하기</button>
-      <button id="btn-continue" class="pixel-btn" hidden>이어하기</button>
-      <p class="hint">PROTOTYPE v0.4</p>
+    <div id="title-art">
+      <img src="img/title.webp" alt="제주 대모험 - 열방을 즐기고, 열방을 즐기게 하자">
+      <button id="btn-play" class="title-hit" aria-label="게임 시작"></button>
+      <button id="btn-settings" class="title-hit small s1" aria-label="설정"></button>
+      <button id="btn-quit" class="title-hit small s2" aria-label="종료"></button>
     </div>
+    <p class="title-ver">PROTOTYPE v0.5</p>
+    <div id="title-panel" hidden>
+      <div class="panel-box">
+        <h2>설정</h2>
+        <button id="btn-start" class="pixel-btn">처음부터 새로 시작</button>
+        <button id="btn-panel-close" class="pixel-btn primary">닫기</button>
+      </div>
+    </div>
+    <p id="title-toast" hidden></p>
   </section>
 
   <!-- 메인 게임 -->

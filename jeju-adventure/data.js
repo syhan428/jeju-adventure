@@ -164,8 +164,8 @@ const OWNER = '복진 사장님';
 // 대사 형식: { who: 'owner' | 'me' | 'nar' | 'sys', face, bg, text }
 // 세계관: 제주 신화 속 악령들이 제주 땅을 더럽히고 있고, 원래 제주를 지키던 신들(무속의 우리 편)도 그 기운에 물들어 악해졌다.
 //         이세계에서 넘어온 용사가 악령을 물리치고, 물든 신들을 되찾는다. 제주열방대학은 이세계 용사들을 훈련시키는 곳.
-// 몬스터 이름 '부에르방' = 부에(제주 말로 '화') 난 하르방. 이름을 바꾸려면 아래 MONSTER_NAME만 바꾸면 됩니다.
-const MONSTER_NAME = '부에르방';
+// 몬스터 이름 '슈바르방' = 돌하르방을 닮은 첫 몬스터. 이름을 바꾸려면 아래 MONSTER_NAME만 바꾸면 됩니다.
+const MONSTER_NAME = '슈바르방';
 // bg: city | crosswalk | headlights | white | black | beach | shop | campus | spot:<id>
 // fx: shake(화면 흔들림) | flash(하얗게 번쩍) | buzz(휴대폰 진동) | shadow(바위 뒤 그림자가 물러남) | eat(먹는 효과)
 // who: 'msg' = 휴대폰 업무 메시지 알림 (from: 보낸 사람). 화면 위에 알림이 쌓이고, 배경이 바뀌면 사라짐

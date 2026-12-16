@@ -35,12 +35,27 @@ button { font-family: inherit; }
 .pixel-btn.danger { background: #6b2430; }
 .pixel-btn.small { padding: 5px 9px; font-size: 11px; margin: 5px; }
 
-/* 타이틀 */
-#title-screen { position: relative; justify-content: center; align-items: center; }
-#title-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.title-box { position: relative; text-align: center; background: rgba(27, 31, 59, .85); padding: 28px 24px 18px; box-shadow: 0 0 0 4px var(--cream), 0 0 0 8px var(--navy); }
-.title-box h1 { font-family: 'Galmuri14', 'Galmuri11', monospace; font-size: 30px; margin: 0; color: var(--accent); text-shadow: 3px 3px 0 #c2412d; letter-spacing: 2px; }
-.subtitle { margin: 8px 0 18px; letter-spacing: 6px; }
+/* 타이틀: 그림 한 장(2:3)을 화면에 꽉 채우고, 그림 속 버튼 자리에 진짜 버튼을 얹음 */
+#title-screen { position: relative; container-type: size; background: #3a8ee0; }
+#title-art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 2 / 3; width: max(100cqw, 66.667cqh); }
+#title-art img { width: 100%; height: 100%; display: block; image-rendering: pixelated; animation: title-in .6s ease-out; }
+@keyframes title-in { from { transform: scale(1.04); } to { transform: none; } }
+.title-hit { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#btn-play { left: 30.6%; top: 84.2%; width: 38.6%; height: 5.8%; border-radius: 6px; overflow: hidden; animation: play-glow 1.6s ease-in-out infinite; }
+#btn-play::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); animation: play-sweep 2.8s ease-in-out infinite; }
+@keyframes play-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,90,0); } 50% { box-shadow: 0 0 10px 3px rgba(255,214,90,.75); } }
+@keyframes play-sweep { 0% { left: -40%; } 55%, 100% { left: 120%; } }
+.title-hit.small { left: 41%; width: 18%; height: 3.2%; border-radius: 4px; }
+.title-hit.s1 { top: 90.5%; } .title-hit.s2 { top: 93.8%; }
+.title-hit:hover, .title-hit:focus-visible { background: rgba(255,255,255,.14); outline: none; }
+.title-hit:active { background: rgba(255,255,255,.28); transform: translateY(1px); }
+.title-ver { position: absolute; right: 6px; bottom: 4px; margin: 0; font-size: 9px; color: rgba(255,255,255,.75); text-shadow: 1px 1px 0 #000; pointer-events: none; }
+#title-panel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,12,30,.55); z-index: 5; }
+#title-panel[hidden] { display: none; }
+#title-panel .panel-box { display: flex; flex-direction: column; gap: 10px; min-width: 220px; text-align: center; background: rgba(27,31,59,.95); padding: 18px 20px; box-shadow: 0 0 0 4px var(--cream), 0 0 0 8px var(--navy); }
+#title-panel h2 { margin: 0 0 4px; font-size: 18px; color: var(--accent); }
+#title-toast { position: absolute; left: 50%; top: 30%; pointer-events: none; transform: translateX(-50%); margin: 0; padding: 8px 12px; background: rgba(27,31,59,.92); color: var(--cream); font-size: 12px; white-space: nowrap; box-shadow: 0 0 0 2px var(--cream); z-index: 6; }
+#title-toast[hidden] { display: none; }
 .hint { font-size: 10px; color: var(--dim); margin: 14px 0 0; }
 
 /* 상단 */
