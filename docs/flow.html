@@ -83,6 +83,56 @@
   .pill { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; background: var(--surface-2); }
   .pill.dash { border-style: dashed; background: transparent; }
 
+
+  /* 이용 흐름도 */
+  :root { --risk: #c4262e; --risk-bg: #fdecec; --ok: #1f7a4d; }
+  @media (prefers-color-scheme: dark) { :root { --risk: #ff7b72; --risk-bg: #3a1d1f; --ok: #5fd39a; } }
+  .journey { margin-top: 28px; }
+  .scene { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .scene span { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
+  .jlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .jlegend i { font-style: normal; display: inline-block; min-width: 24px; text-align: center; margin-right: 4px; border-radius: 5px; padding: 0 5px; }
+  .jlegend .k-screen { border: 2px solid var(--line); background: var(--surface); }
+  .jlegend .k-choice { border: 2px solid var(--accent); color: var(--accent); font-weight: 800; }
+  .jlegend .k-risk { border: 2px solid var(--risk); background: var(--risk-bg); color: var(--risk); font-weight: 800; }
+
+  .flow { display: flex; flex-direction: column; align-items: center; }
+  .step { width: min(560px, 100%); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; position: relative; }
+  .step .t { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .step h4 { margin: 1px 0 2px; font-size: 15px; }
+  .step p { margin: 0; font-size: 13px; color: var(--muted); }
+  .step .scr { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); }
+  .step.choice { border-color: var(--accent); border-width: 2px; border-style: solid; background: var(--surface); }
+  .step.choice::before { content: "◆ 선택"; position: absolute; top: -10px; left: 12px; font-size: 11px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 999px; padding: 0 8px; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .opt { font-size: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 1px 8px; background: var(--surface-2); }
+  .opt.go { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .step.risk { border-color: var(--risk); border-width: 3px; }
+  .riskbox { margin-top: 8px; background: var(--risk-bg); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: var(--text); }
+  .riskbox b.r { color: var(--risk); }
+  .riskbox .fix { display: block; margin-top: 3px; color: var(--ok); font-weight: 600; }
+  .arrow { width: 2px; height: 26px; background: var(--line); position: relative; }
+  .arrow::after { content: ""; position: absolute; bottom: -1px; left: -5px; border: 6px solid transparent; border-top: 8px solid var(--line); border-bottom: 0; }
+  .arrow.lbl::before { content: attr(data-l); position: absolute; left: 10px; top: 4px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .loop { width: min(560px, 100%); font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; position: relative; padding-top: 22px; }
+  .split::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; border-top: 2px solid var(--line); }
+  .lane { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .lane::before { content: ""; position: absolute; top: -22px; left: 50%; width: 2px; height: 22px; background: var(--line); }
+  .lane-name { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+  .fill { flex: 1; width: 2px; background: var(--line); }
+  .merge { width: 100%; height: 24px; position: relative; }
+  .merge::before { content: ""; position: absolute; bottom: 0; left: 25%; right: 25%; border-bottom: 2px solid var(--line); }
+  .merge::after { content: ""; position: absolute; top: 0; bottom: 0; left: 25%; right: 25%; border-left: 2px solid var(--line); border-right: 2px solid var(--line); }
+  .step.end { border-color: var(--ok); border-width: 3px; text-align: center; }
+  .step.end h4 { color: var(--ok); }
+  .risklist { margin-top: 20px; }
+  .risklist h3 { font-size: 15px; margin: 0 0 8px; }
+  .risklist table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .risklist th, .risklist td { text-align: left; vertical-align: top; padding: 7px 8px; border-top: 1px solid var(--border); }
+  .risklist thead th { background: var(--surface-2); border-top: none; }
+  .risklist td:first-child { color: var(--risk); font-weight: 800; white-space: nowrap; }
+  @media (max-width: 640px) { .split { grid-template-columns: 1fr; } .split::before, .merge { display: none; } .lane::before { display: none; } }
 </style>
 </head>
 <body>
@@ -163,6 +213,116 @@
     </ol>
     <p class="note">근거 숫자는 AI를 사용한 가상의 응답 50건(시험 데이터)에서 나온 것입니다. · 기능 근거: <a href="기능후보.md">기능후보.md</a> · <a href="페르소나.md">페르소나.md</a> · <a href="report.html#insights-title">설문 리포트</a></p>
   </section>
+  </section>
+
+  <!-- 이용 흐름도 -->
+  <section class="plan journey" aria-labelledby="journey-title">
+  <div class="plan-head">
+    <span class="tag">이용 흐름</span><h2 id="journey-title">둘째 날 아침, 비가 온다 · 앱을 열어 오늘 일정을 정할 때까지</h2>
+    <p>위 메뉴 구성(하루 노선도)에서 '아침 · 숙소에서' 정거장을 쓰는 흐름. 공통 단계 뒤에 렌터카(정은)와 버스(에밀리)로 갈라졌다가 다시 만난다.</p>
+  </div>
+  <div class="scene"><span>🕢 오전 7:30</span><span>🏨 숙소</span><span>🌧️ 비, 바람 강함 · 오후 3시쯤 갬</span><span>어제 앱에서 '오름 + 해변' 코스를 골라 둠</span></div>
+  <div class="jlegend">
+    <span><i class="k-screen">▭</i>화면</span>
+    <span><i class="k-choice">◆</i>사용자가 고르는 지점</span>
+    <span><i class="k-risk">!</i>헤맬 만한 지점 (빨간색)</span>
+    <span><span class="chip j">정은</span> 렌터카 + 아이 둘</span>
+    <span><span class="chip e">에밀리</span> 버스 · 한국어 못 읽음</span>
+  </div>
+
+  <div class="flow">
+    <div class="step">
+      <span class="t">① 7:30</span><h4>앱 열기 → '지금' 화면</h4>
+      <p>아침 시간이라 <b>🌅 아침 · 숙소에서</b> 정거장이 자동으로 열린다</p>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="step risk">
+      <span class="t">② 화면</span> <span class="scr">아침 정거장 · 날씨 한 줄</span><h4>"비 오고 바람 세요. 오름은 오늘 쉬어요" (사장님)</h4>
+      <p>날씨 때문에 어제 고른 코스 대신 실내 코스 3곳이 올라와 있다</p>
+      <div class="riskbox"><b class="r">! 헤맴 1 · 내 계획이 사라졌다?</b> 어제 고른 오름·해변 코스가 말없이 바뀌어 "내가 고른 건 어디 갔지?" 하고 찾는다.
+        <span class="fix">→ 고칠 점: "비 때문에 바꿨어요 · 원래 계획 보기" 줄을 맨 위에 둔다</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="step choice">
+      <span class="t">③ 선택</span> <span class="scr">오늘의 코스 3곳 ①</span><h4>추천 코스가 마음에 드나요?</h4>
+      <div class="opts"><span class="opt go">이 코스 보기</span><span class="opt">다른 코스</span><span class="opt">원래 계획 그대로</span><span class="opt">오후 3시 뒤 야외 섞기</span></div>
+    </div>
+    <div class="loop">'다른 코스'를 누르면 ↩ 조건(실내만 · 아이와 함께 · 가까운 곳)을 바꿔 ③으로 돌아온다</div>
+    <div class="arrow lbl" data-l="이 코스 보기"></div>
+
+    <div class="step">
+      <span class="t">④ 화면</span> <span class="scr">코스 상세 · 오늘 동선 ②</span><h4>장소 3곳의 순서와 이동 시간</h4>
+      <p>처음 한 번 고른 이동 수단으로 동선이 짜여 있다. 여기서부터 두 사람의 화면이 달라진다</p>
+    </div>
+
+    <div class="split">
+      <div class="lane">
+        <div class="lane-name"><span class="chip j">정은</span> 렌터카 + 아이</div>
+        <div class="step risk">
+          <span class="t">⑤-정은 화면</span><h4>실내 장소: 아쿠아리움 → 실내 체험관 → 카페</h4>
+          <p>장소마다 '아이 OK' 표시가 있다</p>
+          <div class="riskbox"><b class="r">! 헤맴 2 · 주차가 안 보인다</b> 주차 정보는 '이동 중' 정거장(도착 전)에만 뜨도록 정해서, 아침에 고를 때는 비 오는 날 붐비는 실내 명소의 주차를 알 수 없다.
+            <span class="fix">→ 고칠 점: 코스 카드에 🅿️ 여유/붐빔 아이콘을 미리 붙인다 ⑦</span></div>
+        </div>
+        <div class="arrow"></div>
+        <div class="step choice">
+          <span class="t">⑥-정은 선택</span><h4>아이와 갈 만한가?</h4>
+          <div class="opts"><span class="opt go">좋아요</span><span class="opt">장소 하나 바꾸기</span></div>
+        </div>
+        <div class="fill"></div>
+      </div>
+
+      <div class="lane">
+        <div class="lane-name"><span class="chip e">에밀리</span> 버스 · 혼자</div>
+        <div class="step risk">
+          <span class="t">⑤-에밀리 화면</span><h4>박물관 → 실내 시장 → 카페 (버스 2번)</h4>
+          <p>정류장까지 걷는 거리(비 맞는 거리)가 표시된다</p>
+          <div class="riskbox"><b class="r">! 헤맴 3 · 버스 시간이 어디 있지?</b> 다음 버스는 '이동 중' 정거장에 있어서 옆으로 넘겨야 보인다. 넘기는 동작을 모르면 못 찾는다.
+            <span class="fix">→ 고칠 점: 코스 상세에 "첫 버스 7:52 · 정류장까지 4분"을 바로 보여 준다</span></div>
+          <div class="riskbox"><b class="r">! 헤맴 4 · 한국어뿐</b> 영어 안내는 '있으면 좋음'이라, 첫 버전에서는 사장님 한마디와 장소 이름부터 읽지 못한다.
+            <span class="fix">→ 고칠 점: 날씨 한 줄, 장소 이름, 버스 방향만이라도 첫 버전부터 영어로 ⑨</span></div>
+        </div>
+        <div class="arrow"></div>
+        <div class="step choice">
+          <span class="t">⑥-에밀리 선택</span><h4>버스로 갈 만한가?</h4>
+          <div class="opts"><span class="opt go">좋아요</span><span class="opt">걷는 거리 짧은 코스로</span></div>
+        </div>
+        <div class="fill"></div>
+      </div>
+    </div>
+    <div class="merge"></div>
+    <div class="arrow"></div>
+
+    <div class="step choice risk">
+      <span class="t">⑦ 선택</span> <span class="scr">코스 상세 아래</span><h4>'이걸로 출발' 누르기</h4>
+      <div class="opts"><span class="opt go">이걸로 출발</span><span class="opt">나중에 정하기</span></div>
+      <div class="riskbox"><b class="r">! 헤맴 5 · 정한 줄 알았는데</b> 코스를 다 봤으니 정했다고 생각하고 앱을 닫는다. 다시 열면 아직 고르지 않은 상태라 처음부터 본다.
+        <span class="fix">→ 고칠 점: 마지막으로 본 코스를 자동으로 '오늘 코스'로 저장하고, 출발 버튼은 길 안내 시작으로만 쓴다</span></div>
+    </div>
+    <div class="arrow"></div>
+
+    <div class="step end">
+      <span class="t">⑧ 약 3분 · 누르는 횟수 3~4번</span><h4>✓ 오늘 일정 확정</h4>
+      <p>'지금' 화면이 <b>🚌 🚗 이동 중</b> 정거장으로 넘어가 첫 장소 길 안내를 시작한다</p>
+    </div>
+  </div>
+
+  <div class="risklist">
+    <h3>헤맬 만한 지점 5곳 정리</h3>
+    <table>
+      <thead><tr><th>지점</th><th>누가</th><th>왜 헤매나</th><th>고칠 점</th></tr></thead>
+      <tbody>
+        <tr><td>1 계획이 바뀜</td><td>둘 다</td><td>날씨 때문에 어제 코스가 말없이 바뀜</td><td>"비 때문에 바꿨어요 · 원래 계획 보기"</td></tr>
+        <tr><td>2 주차 안 보임</td><td>정은</td><td>주차가 '도착 전'에만 뜨게 정해 둠</td><td>코스 카드에 🅿️ 아이콘 미리 표시</td></tr>
+        <tr><td>3 버스 시간 숨음</td><td>에밀리</td><td>옆으로 넘겨야 '이동 중' 정거장이 보임</td><td>코스 상세에 첫 버스 시간 바로 표시</td></tr>
+        <tr><td>4 한국어뿐</td><td>에밀리</td><td>영어 안내가 '있으면 좋음'에 있음</td><td>날씨·장소 이름·버스 방향은 첫 버전부터 영어</td></tr>
+        <tr><td>5 확정 안 됨</td><td>둘 다</td><td>'이걸로 출발'을 눌러야 저장됨</td><td>마지막으로 본 코스를 자동 저장</td></tr>
+      </tbody>
+    </table>
+    <p class="note">헤맴 2·3은 하루 노선도 구성의 약점(정보가 순간별 정거장에 나뉘어 있음)에서 나왔고, 헤맴 4는 '영어 안내'를 '있으면 좋음'으로 둔 데서 나왔습니다. 첫 버전을 만들기 전에 메뉴 구성과 기능 목록에 반영할지 정해야 합니다.</p>
+  </div>
   </section>
 </main>
 </body>
