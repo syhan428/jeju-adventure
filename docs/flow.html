@@ -80,6 +80,21 @@
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .nowbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; background: var(--bg); border: 2px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; }
   .nowbar b { font-size: 15px; }
+  :root { --add: #0f7a6c; --add-bg: #e3f5f2; }
+  @media (prefers-color-scheme: dark) { :root { --add: #4fd1bd; --add-bg: #13302c; } }
+  .addtag { display: inline-block; font-size: 11px; font-weight: 800; color: var(--add); background: var(--add-bg); border-radius: 999px; padding: 0 8px; margin-right: 4px; }
+  .node.add { border-color: var(--add); border-width: 2px; }
+  .always { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 12px; margin-bottom: 18px; }
+  .always-title { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+  .stuck { margin-top: 26px; }
+  .stuck h3 { font-size: 15px; margin: 0 0 4px; }
+  .stuck > p { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .stuck table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .stuck th, .stuck td { text-align: left; vertical-align: top; padding: 7px 8px; border-top: 1px solid var(--border); }
+  .stuck thead th { background: var(--surface-2); border-top: none; }
+  .lv { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+  .lv.block { color: #fff; background: var(--risk); }
+  .lv.slow { color: var(--risk); border: 1.5px solid var(--risk); }
   .pill { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; background: var(--surface-2); }
   .pill.dash { border-style: dashed; background: transparent; }
 
@@ -146,6 +161,7 @@
     <span><span class="chip e">에밀리</span> 차 없이 다니는 혼자·외국인 (32%)</span>
     <span><span class="chip j">정은</span> 차로 다니는 가족·중장년 (30%)</span>
     <span>기능 번호(①②⑤⑦…)는 기능목록의 번호</span>
+    <span><span class="addtag">＋ 외국인</span> 외국인 여행자 점검으로 새로 넣은 메뉴</span>
   </div>
 
   <section class="plan" aria-labelledby="plan-b">
@@ -160,6 +176,14 @@
     <span class="pill">옆으로 넘겨 다른 정거장</span>
     <span class="pill">☰ 전체 메뉴 (바로 가기)</span>
     <span class="pill">처음 한 번: 이동 수단·아이 동반 ②</span>
+  </div>
+
+  <div class="always">
+    <div class="always-title">처음 한 번 · 그리고 어느 정거장에서나 ☰</div>
+    <div class="cards">
+      <div class="node add"><span class="addtag">＋ 외국인</span><span class="fn">⑨ 영어 안내</span><h3>🌐 언어 고르기 · Language</h3><p>앱을 처음 열면 <b>가장 먼저</b> 나오는 화면. 한국어 / English / 中文 / 日本語. 이동 수단 묻기보다 앞에 둔다. ☰에서 언제든 바꾼다</p><div class="who"><span class="chip e">에밀리</span></div></div>
+      <div class="node add"><span class="addtag">＋ 외국인</span><span class="fn">☰ 전체 메뉴</span><h3>🆘 도움 · Help</h3><p>관광 안내 전화 1330(외국어 상담) 바로 걸기, 숙소 주소를 한국어로 크게 보기</p><div class="who"><span class="chip e">에밀리</span></div></div>
+    </div>
   </div>
 
   <div class="route">
@@ -181,6 +205,8 @@
         <div class="node"><span class="fn">⑦ 주차 정보</span><h3>도착 전 주차</h3><p>주차장 유무·붐비는 시간이 먼저 뜬다 <span class="when">(렌터카일 때)</span></p><div class="who"><span class="chip j">정은 1순위 불편</span></div></div>
         <div class="node"><span class="fn">② 버스</span><h3>다음 버스·방향</h3><p>정류장, 다음 차 시간, 타는 쪽 <span class="when">(버스일 때)</span></p><div class="who"><span class="chip e">에밀리</span></div></div>
         <div class="node dash"><span class="fn">③ 계획 B</span><h3>계획이 틀어졌어요</h3><p>비·바람·웨이팅·주차 만석 → 근처 대안 3곳</p></div>
+        <div class="node add"><span class="addtag">＋ 외국인</span><span class="fn">② 버스</span><h3>🚌 버스 타는 법</h3><p>처음 버스를 탈 때 한 번: 앞문으로 타기, 내릴 정류장 알림, 내리는 벨. 정류장 이름은 한글·영어를 같이</p><div class="who"><span class="chip e">에밀리</span></div></div>
+        <div class="node add"><span class="addtag">＋ 외국인</span><span class="fn">⑨ 영어 안내</span><h3>📱 보여 주기 카드</h3><p>가려는 곳의 한국어 이름·주소를 화면 가득 크게. 버스 기사·택시·가게 직원에게 그대로 보여 준다</p><div class="who"><span class="chip e">에밀리</span></div></div>
       </div>
     </div>
 
@@ -199,7 +225,7 @@
       <div class="stop-head"><h3>🌙 하루 끝 · 숙소로</h3><span class="time">오늘을 정리하고 내일 보기</span></div>
       <div class="cards">
         <div class="node dash"><span class="fn">⑩ 기록·도장</span><h3>오늘의 도장과 사진</h3><p>다닌 곳만큼 섬 지도의 안개가 걷힌다</p></div>
-        <div class="node dash"><span class="fn">⑨ 영어 안내</span><h3>설정 · English</h3><p>☰ 전체 메뉴 안에</p></div>
+        <div class="node dash"><span class="fn">⑨ 영어 안내</span><h3>사장님 대화 · 장소 이야기 영어로</h3><p>언어 고르기(맨 위)를 넘어서는 긴 글 번역</p></div>
       </div>
     </div>
   </div>
@@ -322,6 +348,23 @@
       </tbody>
     </table>
     <p class="note">헤맴 2·3은 하루 노선도 구성의 약점(정보가 순간별 정거장에 나뉘어 있음)에서 나왔고, 헤맴 4는 '영어 안내'를 '있으면 좋음'으로 둔 데서 나왔습니다. 첫 버전을 만들기 전에 메뉴 구성과 기능 목록에 반영할지 정해야 합니다.</p>
+  </div>
+
+  <div class="stuck">
+    <h3>외국인 여행자(에밀리)가 이 흐름을 따라가면 막히는 곳</h3>
+    <p>에밀리는 한국어를 인사 정도만 하고, 버스로 혼자 다닙니다. <span class="lv block">막힘</span> 은 더 나아가지 못하는 곳, <span class="lv slow">늦어짐</span> 은 추측하거나 다른 앱을 켜야 하는 곳입니다. 오른쪽 칸이 위 메뉴 구성에 새로 넣은 메뉴(<span class="addtag">＋ 외국인</span>)입니다.</p>
+    <table>
+      <thead><tr><th>단계</th><th>정도</th><th>에밀리가 겪는 일</th><th>새로 넣은 메뉴</th></tr></thead>
+      <tbody>
+        <tr><td>처음 실행</td><td><span class="lv block">막힘</span></td><td>첫 화면 "어떻게 다니세요?"부터 한국어라 버튼 뜻을 몰라 앱을 닫는다. 흐름도 ①에 들어가지도 못한다</td><td>🌐 언어 고르기를 맨 처음에</td></tr>
+        <tr><td>② 날씨 한 줄</td><td><span class="lv slow">늦어짐</span></td><td>사장님 한마디가 한국어(제주 말투)라 코스가 왜 실내로 바뀌었는지 모른다. 헤맴 1이 더 심해진다</td><td>🌐 언어 고르기 + 날씨는 아이콘을 먼저</td></tr>
+        <tr><td>③ 코스 고르기</td><td><span class="lv slow">늦어짐</span></td><td>'다른 코스', '원래 계획 그대로' 같은 선택지를 번역 앱으로 찍어 보며 고른다</td><td>🌐 언어 고르기</td></tr>
+        <tr><td>⑤ 장소 확인</td><td><span class="lv slow">늦어짐</span></td><td>장소 이름이 한글뿐이라 길 표지판이나 지도 앱 이름과 맞춰 볼 수 없다</td><td>장소 이름 한글·영어 같이 쓰기 + 📱 보여 주기 카드</td></tr>
+        <tr><td>⑤ 버스 확인</td><td><span class="lv block">막힘</span></td><td>정류장 이름과 방향을 못 읽고, 타는 법과 내리는 곳 알리는 법을 몰라 비 오는 정류장에서 멈춘다. 일정을 정해도 출발을 못 한다</td><td>🚌 버스 타는 법 + 📱 보여 주기 카드</td></tr>
+        <tr><td>⑦ 이후 출발</td><td><span class="lv slow">늦어짐</span></td><td>길을 잃거나 버스를 잘못 타도 물어볼 곳이 없다</td><td>🆘 도움 (1330 외국어 관광 안내)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">'막힘' 두 곳 중 처음 실행은 언어 고르기 하나로 풀립니다. 그래서 '있으면 좋음'에 있던 ⑨ 영어 안내 중 <b>언어 고르기, 날씨 한 줄, 장소 이름, 버스 정류장</b>만큼은 첫 버전에 넣어야 에밀리 그룹(32%) 중 외국인(7명)이 앱을 쓸 수 있습니다. 기능목록.md는 아직 고치지 않았습니다.</p>
   </div>
   </section>
 </main>
