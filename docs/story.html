@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 어드벤쳐 · 스토리 보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root { --bg: #0e1024; --navy: #1b1f3b; --panel: #232750; --panel2: #2b3060; --line: #3a3f6e; --cream: #f4e9d0; --dim: #a9a6c9; --accent: #ffcf4a;
+          --game: #6cc04a; --draft: #56c6e2; --todo: #e5534b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--cream); font-family: 'Galmuri11', monospace; -webkit-font-smoothing: none; font-size: 13px; line-height: 1.55; }
+  button, select, input, textarea { font-family: inherit; font-size: 12px; color: var(--cream); }
+  button { background: var(--panel2); border: 0; box-shadow: 0 0 0 2px var(--line); padding: 5px 10px; cursor: pointer; }
+  button:hover { box-shadow: 0 0 0 2px var(--accent); color: var(--accent); }
+  button.pri { background: var(--accent); color: var(--navy); box-shadow: 2px 2px 0 #a8551a; }
+  button.on { background: var(--todo); color: #fff; }
+  button.mini { padding: 1px 6px; font-size: 11px; box-shadow: none; background: transparent; color: var(--dim); }
+  button.mini:hover { color: var(--accent); }
+  select, input, textarea { background: #15183a; border: 2px solid var(--line); padding: 3px 5px; }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  header { position: sticky; top: 0; z-index: 10; background: rgba(14,16,36,.96); border-bottom: 2px solid var(--line); padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  h1 { font-family: 'Galmuri14', monospace; font-size: 18px; color: var(--accent); text-shadow: 2px 2px 0 #c2412d; margin: 0; font-weight: normal; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
+  #saved { color: var(--dim); font-size: 11px; min-width: 120px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 14px 18px 80px; }
+  h2 { font-family: 'Galmuri14', monospace; font-size: 15px; color: var(--accent); margin: 18px 0 8px; font-weight: normal; }
+  .muted { color: var(--dim); }
+  .help { background: var(--panel); border-left: 4px solid var(--accent); padding: 8px 12px; font-size: 12px; margin: 6px 0 4px; }
+  .help b { color: var(--accent); font-weight: normal; }
+  #banner { display: none; background: #3a2730; border-left: 4px solid var(--todo); padding: 8px 12px; margin: 8px 0; font-size: 12px; }
+  /* 요약 숫자 */
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .stats div { background: var(--panel); padding: 5px 12px; font-size: 11px; color: var(--dim); }
+  .stats b { font-size: 16px; color: var(--cream); font-weight: normal; margin-left: 4px; font-family: 'Galmuri14'; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--dim); margin: 4px 0 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+  /* 한눈에 보기 */
+  .lane { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+  .lane-name { font-size: 12px; color: var(--accent); padding-top: 8px; }
+  .lane-name small { display: block; color: var(--dim); font-size: 10px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+  .arrow { color: var(--accent); align-self: center; font-size: 14px; }
+  .card { width: 178px; background: var(--panel); border: 2px solid var(--line); padding: 7px 9px; cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 3px; }
+  .card:hover { border-color: var(--dim); }
+  .card.sel { border-color: var(--accent); background: var(--panel2); box-shadow: 0 0 0 2px var(--accent); }
+  .card .no { position: absolute; top: -8px; left: -6px; background: var(--accent); color: var(--navy); font-size: 10px; padding: 0 5px; }
+  .card .t { font-size: 12px; color: var(--cream); line-height: 1.35; }
+  .card .pl { font-size: 10px; color: var(--dim); }
+  .card .tl { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+  .card .tl span { font-size: 10px; line-height: 14px; min-width: 14px; height: 14px; text-align: center; }
+  .card .tl .sc { width: 10px; min-width: 10px; height: 10px; margin-top: 2px; }
+  .card .ft { display: flex; gap: 4px; flex-wrap: wrap; margin-top: auto; padding-top: 3px; }
+  .chip { font-size: 10px; padding: 0 5px; color: var(--navy); }
+  .chip.game { background: var(--game); } .chip.draft { background: var(--draft); } .chip.todo { background: var(--todo); color: #fff; }
+  .chip.gray { background: var(--line); color: var(--cream); }
+  .addcard { width: 60px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--line); color: var(--dim); cursor: pointer; font-size: 11px; text-align: center; }
+  .addcard:hover { color: var(--accent); border-color: var(--accent); }
+  /* 상세 */
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; margin-top: 8px; }
+  @media (max-width: 980px) { .detail { grid-template-columns: 1fr; } .pv-col { order: -1; } .pv { position: static !important; } }
+  .stephead { background: var(--panel); border: 2px solid var(--accent); padding: 10px 12px; display: grid; gap: 6px; }
+  .stephead .r { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .stephead input.title { font-size: 15px; flex: 1; min-width: 200px; font-family: 'Galmuri14'; }
+  .stephead textarea { width: 100%; resize: vertical; min-height: 40px; }
+  .items { display: flex; flex-direction: column; gap: 0; margin-top: 10px; position: relative; }
+  .items::before { content: ''; position: absolute; left: 13px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .it { position: relative; padding-left: 32px; margin-bottom: 8px; }
+  .it::before { content: attr(data-ic); position: absolute; left: 3px; top: 6px; width: 22px; height: 22px; background: var(--navy); border: 2px solid var(--line); text-align: center; line-height: 18px; font-size: 12px; }
+  .play { background: #1b1e3e; border: 2px dashed var(--line); padding: 5px 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .play input { flex: 1; min-width: 180px; }
+  .play.impl-구현됨 { border-color: var(--game); } .play.impl-시안 { border-color: var(--draft); }
+  .scene { background: var(--panel); border: 2px solid var(--line); }
+  .scene.cur { border-color: var(--accent); }
+  .shead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 8px; background: var(--panel2); }
+  .shead .id { font-size: 10px; color: var(--navy); background: var(--cream); padding: 0 5px; }
+  .shead input.st { flex: 1; min-width: 160px; font-size: 13px; }
+  .lines { padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .ln { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 6px; align-items: start; padding: 3px 4px; border-left: 4px solid transparent; }
+  .ln.cur { background: #2f3468; }
+  .ln.todo textarea { border-color: var(--todo); background: #2a1a26; }
+  .ln .who { display: flex; flex-direction: column; gap: 3px; }
+  .ln .who select { width: 100%; }
+  .ln textarea { width: 100%; resize: none; overflow: hidden; min-height: 28px; line-height: 1.55; font-size: 13px; }
+  .ln .opt { display: none; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
+  .ln:hover .opt, .ln:focus-within .opt, .ln.has-opt .opt { display: flex; }
+  .ln .opt select { font-size: 10px; padding: 1px 2px; }
+  .ln .ops { display: flex; flex-direction: column; }
+  .ln.nar textarea { font-style: italic; color: #cfd3f7; }
+  .ln.sys textarea { color: var(--accent); }
+  .adds { display: flex; gap: 6px; padding-left: 32px; margin-top: 4px; }
+  .collapsed .lines, .collapsed .sfoot { display: none; }
+  .sfoot { padding: 0 8px 8px; display: flex; gap: 6px; }
+  /* 미리보기 */
+  .pv { position: sticky; top: 70px; background: var(--navy); border: 2px solid var(--cream); }
+  .pv .cap { display: flex; justify-content: space-between; padding: 5px 8px; font-size: 11px; background: #14173a; color: var(--accent); }
+  .pv .stage { position: relative; }
+  .pv canvas.bgc { width: 100%; display: block; image-rendering: pixelated; aspect-ratio: 192 / 120; }
+  .pv canvas.por { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 80%; image-rendering: pixelated; }
+  .pv .place { position: absolute; left: 6px; top: 6px; background: rgba(27,31,59,.85); font-size: 10px; padding: 1px 6px; color: var(--accent); }
+  .pv .box { margin: 10px; border: 2px solid var(--cream); background: var(--panel); padding: 8px 10px; min-height: 104px; cursor: pointer; }
+  .pv .nm { display: inline-block; font-size: 11px; padding: 0 8px; color: var(--navy); margin-bottom: 5px; }
+  .pv .tx { font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .pv .tx.nar { font-style: italic; color: #cfd3f7; } .pv .tx.sys { color: var(--accent); text-align: center; }
+  .pv .ctl { display: flex; gap: 6px; padding: 0 10px 10px; align-items: center; }
+  .pv .ctl span { margin-left: auto; color: var(--dim); font-size: 11px; }
+  .shake { animation: shake .45s steps(2) 2; }
+  @keyframes shake { 25% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-3px, -1px); } }
+  .flash::after { content: ''; position: absolute; inset: 0; background: #fff; animation: flash 1.1s ease-out forwards; pointer-events: none; }
+  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+  .hide-done .ln:not(.todo), .hide-done .play { display: none; }
+  .hide-done .scene:not(.has-todo) { display: none; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--navy); padding: 6px 14px; display: none; z-index: 20; }
+</style>
+</head>
+<body>
+<header>
+  <h1>제주 어드벤쳐 · 스토리 보드</h1>
+  <div class="tools">
+    <span id="saved"></span>
+    <button id="b-todo" title="작성 필요한 줄만 보기">작성 필요만</button>
+    <button id="b-undo">↶ 되돌리기</button>
+    <button id="b-copy" class="pri" title="고친 대사를 마크다운으로 복사. 채팅에 붙여넣으면 게임에 반영해 드려요">📋 수정본 복사</button>
+    <button id="b-js" title="story-data.js 파일로 저장">⬇ 파일로 저장</button>
+    <button id="b-md">⬇ 마크다운</button>
+    <button id="b-reset" title="내가 고친 것을 버리고 저장소 원본으로">원본으로</button>
+  </div>
+</header>
+<div class="wrap">
+  <div id="banner"></div>
+  <div class="help">
+    <b>보는 법</b> 위 카드가 게임 진행 순서예요. 카드를 누르면 아래에 그 단계의 대사(💬)와 플레이(🎯 탄막, 🎮 미니게임 등)가 순서대로 나와요. 오른쪽 화면에서 대사를 게임처럼 넘겨 볼 수 있어요.<br>
+    <b>고치는 법</b> 대사 칸을 그냥 고치면 이 브라우저에 자동 저장돼요. 화자·표정·배경·효과는 왼쪽 선택 칸으로 바꾸고, ＋로 줄을 넣고, ▲▼로 순서를, ✕로 삭제해요. 빨간 칸은 【작성 필요】예요.<br>
+    <b>보내는 법</b> 다 고치면 <b>📋 수정본 복사</b>를 눌러 채팅에 붙여넣어 주세요. 그 내용대로 게임에 넣을게요. (또는 ⬇ 파일로 저장한 story-data.js를 docs 폴더에 덮어써도 돼요)
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--game)"></i>게임에 있음</span>
+    <span><i class="dot" style="background:var(--draft)"></i>초안 (게임에 아직 없음)</span>
+    <span><i class="dot" style="background:var(--todo)"></i>작성 필요</span>
+    <span>💬 대사 장면 · 🚶 이동 · 🔍 탐험 · 🎯 탄막 · 🎮 미니게임 · 🎁 보상 · 📱 메뉴</span>
+    <span>플레이 칸 테두리: <span style="color:var(--game)">실선 초록 = 구현됨</span> · <span style="color:var(--draft)">파랑 = 시안</span> · 점선 = 계획</span>
+  </div>
+
+  <h2>한눈에 보기: 게임 진행</h2>
+  <div id="overview"></div>
+
+  <h2 id="detail-title">단계 상세</h2>
+  <div class="detail">
+    <div id="editor"></div>
+    <div class="pv-col">
+      <div class="pv" id="pv">
+        <div class="cap"><span id="pv-scene">미리보기</span><span id="pv-count"></span></div>
+        <div class="stage" id="pv-stage">
+          <canvas class="bgc" id="pv-bg" width="192" height="120"></canvas>
+          <canvas class="por" id="pv-por" width="16" height="22"></canvas>
+          <span class="place" id="pv-place"></span>
+        </div>
+        <div class="box" id="pv-box"><span class="nm" id="pv-name"></span><div class="tx" id="pv-text">장면의 ▶를 누르거나 대사 줄을 누르면 여기서 보여요.</div></div>
+        <div class="ctl"><button id="pv-first">⏮</button><button id="pv-prev">◀</button><button id="pv-next" class="pri">다음 ▶</button><span>화면을 눌러도 넘어가요</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="../jeju-adventure/data.js"></script>
+<script src="../jeju-adventure/art.js"></script>
+<script src="story-data.js"></script>
+<script>
+(() => {
+  const KEY = 'jejuStory.edit.v1';
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let data, selStep, pv = { step: null, item: null, i: 0 };
+
+  // ---------- 불러오기 / 저장 ----------
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })();
+  if (saved && saved.data) {
+    data = saved.data;
+    if (saved.base !== STORY.version) {
+      const b = $('#banner'); b.style.display = 'block';
+      b.innerHTML = '저장소의 원본 스토리가 바뀌었어요. 지금 보이는 건 이 브라우저에 저장된 내 수정본이에요. <button id="b-load-new">새 원본 불러오기</button>';
+      $('#b-load-new').onclick = () => { if (confirm('내 수정본을 버리고 새 원본을 불러올까요?')) { data = clone(STORY); persist(); b.style.display = 'none'; renderAll(); } };
+    }
+  } else data = clone(STORY);
+  selStep = (saved && saved.sel) || data.steps[0].id;
+  const history = [];
+  let saveTimer = null, histTimer = null, lastSnap = JSON.stringify(data);
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify({ base: STORY.version, data, sel: selStep }));
+    const d = new Date(); $('#saved').textContent = `✓ 자동 저장 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+  }
+  function changed(structural) {
+    clearTimeout(histTimer);
+    const push = () => { history.push(lastSnap); if (history.length > 80) history.shift(); lastSnap = JSON.stringify(data); };
+    if (structural) push(); else histTimer = setTimeout(push, 600);
+    clearTimeout(saveTimer); saveTimer = setTimeout(persist, 300);
+    renderOverview(); renderStats();
+    if (structural) renderEditor();
+  }
+  $('#b-undo').onclick = () => { if (!history.length) return toast('더 되돌릴 게 없어요'); data = JSON.parse(history.pop()); lastSnap = JSON.stringify(data); persist(); renderAll(); };
+  $('#b-reset').onclick = () => { if (!confirm('이 브라우저에서 고친 내용을 모두 버리고 저장소 원본으로 돌아갈까요?')) return; history.push(JSON.stringify(data)); data = clone(STORY); lastSnap = JSON.stringify(data); persist(); renderAll(); };
+  $('#b-todo').onclick = (e) => { e.target.classList.toggle('on'); $('#editor').classList.toggle('hide-done'); };
+
+  // ---------- 계산 ----------
+  const TODO = /【작성 필요/;
+  const isTodo = (l) => TODO.test(l.text);
+  const sceneStatus = (sc, step) => (sc.lines.some(isTodo) ? 'todo' : sc.status || step.status);
+  const KIND_IC = { 이동: '🚶', 탐험: '🔍', 탄막: '🎯', 미니게임: '🎮', 보상: '🎁', 메뉴: '📱' };
+  const STATUS_LABEL = { game: '게임에 있음', draft: '초안', todo: '작성 필요' };
+  const charOf = (name) => data.characters.find((c) => c.name === name) || { name, color: '#cccccc' };
+  function stepCounts(st) {
+    let scenes = 0, lines = 0, todo = 0, game = 0;
+    st.items.forEach((it) => { if (it.type !== 'scene') return; scenes++; lines += it.lines.length; todo += it.lines.filter(isTodo).length; if (sceneStatus(it, st) === 'game') game += it.lines.length; });
+    return { scenes, lines, todo, game };
+  }
+
+  // ---------- 요약 ----------
+  function renderStats() {
+    let s = 0, l = 0, t = 0, g = 0, plays = 0;
+    data.steps.filter((st) => st.lane !== 'archive').forEach((st) => { const c = stepCounts(st); s += c.scenes; l += c.lines; t += c.todo; g += c.game; plays += st.items.filter((i) => i.type === 'play').length; });
+    $('#stats').innerHTML = `<div>단계<b>${data.steps.filter((x) => x.lane !== 'archive').length}</b></div><div>대사 장면<b>${s}</b></div><div>대사 줄<b>${l}</b></div><div>플레이 구간<b>${plays}</b></div>
+      <div>게임에 들어간 대사<b>${l ? Math.round(g / l * 100) : 0}%</b></div><div style="color:#ff9b93">작성 필요<b style="color:#ff9b93">${t}</b></div>`;
+  }
+
+  // ---------- 한눈에 보기 ----------
+  const LANES = [
+    { id: 'main', name: '메인 이야기', sub: '순서대로 진행' },
+    { id: 'sub', name: '서브 퀘스트', sub: '조건이 되면 언제든' },
+    { id: 'common', name: '공통 · 반복', sub: '상황마다 나옴' },
+    { id: 'archive', name: '보관함', sub: '안 쓰는 대사' },
+  ];
+  function card(st, n) {
+    const c = stepCounts(st);
+    const tl = st.items.map((it) => it.type === 'scene'
+      ? `<span class="sc" title="${esc(it.title)}" style="background:var(--${sceneStatus(it, st)})"></span>`
+      : `<span title="${esc(it.text)} (${it.impl})" style="opacity:${it.impl === '계획' ? 0.55 : 1}">${KIND_IC[it.kind] || '•'}</span>`).join('');
+    const after = st.after ? `<div class="pl">↳ 「${esc((data.steps.find((x) => x.id === st.after) || {}).title || st.after)}」 이후</div>` : '';
+    return `<div class="card ${st.id === selStep ? 'sel' : ''}" data-step="${st.id}">${n ? `<span class="no">${n}</span>` : ''}
+      <div class="t">${esc(st.title)}</div><div class="pl">📍 ${esc(st.place)}</div>${after}<div class="tl">${tl}</div>
+      <div class="ft"><span class="chip ${st.status}">${STATUS_LABEL[st.status]}</span><span class="chip gray">💬${c.scenes} · ${c.lines}줄</span>${c.todo ? `<span class="chip todo">작성 필요 ${c.todo}</span>` : ''}</div></div>`;
+  }
+  function renderOverview() {
+    $('#overview').innerHTML = LANES.map((ln) => {
+      const steps = data.steps.filter((s) => s.lane === ln.id);
+      const body = steps.map((s, i) => card(s, ln.id === 'main' ? i + 1 : 0) + (ln.id === 'main' && i < steps.length - 1 ? '<span class="arrow">▶</span>' : '')).join('');
+      return `<div class="lane"><div class="lane-name">${ln.name}<small>${ln.sub}</small></div><div class="cards">${body}<div class="addcard" data-add-step="${ln.id}">＋<br>단계</div></div></div>`;
+    }).join('');
+    document.querySelectorAll('.card').forEach((el) => el.onclick = () => { selStep = el.dataset.step; persist(); renderOverview(); renderEditor(); $('#detail-title').scrollIntoView({ behavior: 'smooth' }); });
+    document.querySelectorAll('[data-add-step]').forEach((el) => el.onclick = () => {
+      const lane = el.dataset.addStep, id = 'N' + Date.now().toString(36).slice(-5).toUpperCase();
+      data.steps.push({ id, lane, title: '새 단계', place: '', status: 'draft', summary: '', items: [{ type: 'scene', id: id + '-1', title: '새 장면', bg: '캠퍼스', lines: [{ who: '나레이션', text: '' }] }] });
+      selStep = id; changed(true);
+    });
+  }
+
+  // ---------- 단계 편집 ----------
+  const opt = (arr, cur, blank) => (blank !== undefined ? `<option value="">${blank}</option>` : '') + arr.map((v) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  function renderEditor() {
+    const st = data.steps.find((s) => s.id === selStep) || data.steps[0]; selStep = st.id;
+    const laneSteps = data.steps.filter((s) => s.lane === st.lane), li = laneSteps.indexOf(st);
+    const h = [];
+    h.push(`<div class="stephead">
+      <div class="r"><span class="chip ${st.status}">${STATUS_LABEL[st.status]}</span><input class="title" data-f="title" value="${esc(st.title)}">
+        <button class="mini" data-step-mv="-1" ${li ? '' : 'disabled'}>◀ 앞으로</button><button class="mini" data-step-mv="1" ${li < laneSteps.length - 1 ? '' : 'disabled'}>뒤로 ▶</button>
+        <button class="mini" id="b-copy-step">📋 이 단계만 복사</button><button class="mini" id="b-del-step">✕ 단계 삭제</button></div>
+      <div class="r"><span class="muted">📍 장소</span><input data-f="place" value="${esc(st.place)}" style="flex:1">
+        <span class="muted">상태</span><select data-f="status">${['game', 'draft'].map((v) => `<option value="${v}" ${st.status === v ? 'selected' : ''}>${STATUS_LABEL[v]}</option>`).join('')}</select>
+        <span class="muted">줄</span><select data-f="lane">${LANES.map((l) => `<option value="${l.id}" ${st.lane === l.id ? 'selected' : ''}>${l.name}</option>`).join('')}</select></div>
+      <textarea data-f="summary" placeholder="이 단계에서 일어나는 일 요약">${esc(st.summary)}</textarea></div>`);
+    h.push('<div class="items">');
+    st.items.forEach((it, ii) => {
+      const mv = `<button class="mini" data-mv="${ii}:-1" title="위로">▲</button><button class="mini" data-mv="${ii}:1" title="아래로">▼</button><button class="mini" data-del="${ii}" title="삭제">✕</button>`;
+      if (it.type === 'play') {
+        h.push(`<div class="it" data-ic="${KIND_IC[it.kind] || '•'}"><div class="play impl-${it.impl}">
+          <select data-pi="${ii}" data-pf="kind">${opt(Object.keys(KIND_IC), it.kind)}</select>
+          <input data-pi="${ii}" data-pf="text" value="${esc(it.text)}">
+          <select data-pi="${ii}" data-pf="impl">${opt(['구현됨', '시안', '계획'], it.impl)}</select>${mv}</div></div>`);
+        return;
+      }
+      const ss = sceneStatus(it, st), cur = pv.step === st.id && pv.item === ii;
+      h.push(`<div class="it" data-ic="💬"><div class="scene ${cur ? 'cur' : ''} ${it.lines.some(isTodo) ? 'has-todo' : ''} ${it._c ? 'collapsed' : ''}">
+        <div class="shead"><span class="id">${esc(it.id)}</span><input class="st" data-si="${ii}" data-sf="title" value="${esc(it.title)}">
+          <span class="muted">배경</span><select data-si="${ii}" data-sf="bg">${opt(data.backgrounds, it.bg)}</select>
+          <select data-si="${ii}" data-sf="status" title="장면 상태"><option value="" ${!it.status ? 'selected' : ''}>단계 따름</option><option value="game" ${it.status === 'game' ? 'selected' : ''}>게임에 있음</option><option value="draft" ${it.status === 'draft' ? 'selected' : ''}>초안</option></select>
+          <span class="chip ${ss}">${STATUS_LABEL[ss]}</span>
+          <button data-play="${ii}" title="이 장면 미리보기">▶ 보기</button><button class="mini" data-fold="${ii}">${it._c ? '펼치기' : '접기'}</button>${mv}</div>
+        <div class="lines">`);
+      it.lines.forEach((l, k) => {
+        const ch = charOf(l.who), cls = l.who === '나레이션' ? 'nar' : l.who === '시스템' ? 'sys' : '';
+        const lcur = cur && pv.i === k;
+        h.push(`<div class="ln ${cls} ${l.bg || l.fx || l.face ? 'has-opt' : ''} ${isTodo(l) ? 'todo' : ''} ${lcur ? 'cur' : ''}" style="border-left-color:${ch.color}" data-ln="${ii}:${k}">
+          <div class="who"><select data-lf="who" style="color:${ch.color}">${opt(data.characters.map((c) => c.name), l.who)}<option value="__new">＋ 새 인물…</option></select>
+            <div class="opt">${ch.faces ? `<select data-lf="face" title="표정">${opt(ch.faces, l.face || '기본')}</select>` : ''}
+              <select data-lf="bg" title="이 줄부터 배경 바꾸기">${opt(data.backgrounds, l.bg, '배경 그대로')}</select>
+              <select data-lf="fx" title="효과">${opt(['흔들림', '번쩍'], l.fx, '효과 없음')}</select></div></div>
+          <textarea data-lf="text" rows="1">${esc(l.text)}</textarea>
+          <div class="ops"><button class="mini" data-lop="add" title="아래에 줄 추가">＋</button><button class="mini" data-lop="up">▲</button><button class="mini" data-lop="down">▼</button><button class="mini" data-lop="del">✕</button></div></div>`);
+      });
+      h.push(`</div><div class="sfoot"><button class="mini" data-addline="${ii}">＋ 대사 줄 추가</button></div></div></div>`);
+    });
+    h.push('</div><div class="adds"><button data-additem="scene">＋ 대사 장면</button><button data-additem="play">＋ 플레이 구간</button></div>');
+    const ed = $('#editor'); ed.innerHTML = h.join('');
+    ed.querySelectorAll('textarea[data-lf]').forEach(autoH);
+    bindEditor(st);
+  }
+  function autoH(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; }
+  function bindEditor(st) {
+    const ed = $('#editor');
+    ed.querySelectorAll('[data-f]').forEach((el) => el.oninput = el.onchange = () => { st[el.dataset.f] = el.value; changed(el.tagName === 'SELECT'); });
+    ed.querySelectorAll('[data-pi]').forEach((el) => el.oninput = el.onchange = () => { st.items[+el.dataset.pi][el.dataset.pf] = el.value; changed(el.tagName === 'SELECT'); });
+    ed.querySelectorAll('[data-si]').forEach((el) => el.oninput = el.onchange = () => {
+      const it = st.items[+el.dataset.si]; if (el.dataset.sf === 'status' && !el.value) delete it.status; else it[el.dataset.sf] = el.value;
+      changed(el.tagName === 'SELECT');
+    });
+    ed.querySelectorAll('.ln').forEach((row) => {
+      const [ii, k] = row.dataset.ln.split(':').map(Number), sc = st.items[ii], l = sc.lines[k];
+      row.querySelectorAll('[data-lf]').forEach((el) => {
+        el.oninput = el.onchange = () => {
+          const f = el.dataset.lf;
+          if (f === 'who' && el.value === '__new') {
+            const n = prompt('새 인물 이름'); if (!n) { el.value = l.who; return; }
+            if (!data.characters.some((c) => c.name === n)) data.characters.push({ name: n, color: `hsl(${Math.floor(Math.random() * 360)},60%,65%)`, faces: ['기본', '웃음', '놀람'] });
+            l.who = n; changed(true); return;
+          }
+          if (f === 'text') { l.text = el.value; autoH(el); row.classList.toggle('todo', isTodo(l)); if (pv.step === st.id && pv.item === ii && pv.i === k) showPv(); changed(false); return; }
+          if (!el.value || (f === 'face' && el.value === '기본')) delete l[f]; else l[f] = el.value;
+          if (f === 'who') { const ch = charOf(l.who); if (!ch.faces) delete l.face; }
+          changed(true);
+        };
+      });
+      const toPv = () => { if (pv.step === st.id && pv.item === ii && pv.i === k) return; pv = { step: st.id, item: ii, i: k }; markCur(); showPv(); };
+      row.querySelector('textarea').addEventListener('focus', toPv); row.addEventListener('mousedown', toPv);
+      row.querySelectorAll('[data-lop]').forEach((b) => b.onclick = () => {
+        const op = b.dataset.lop;
+        if (op === 'add') sc.lines.splice(k + 1, 0, { who: l.who, text: '' });
+        if (op === 'del') { if (sc.lines.length === 1) return toast('장면에 대사가 하나는 있어야 해요. 장면을 지우려면 위쪽 ✕'); sc.lines.splice(k, 1); }
+        if (op === 'up' && k > 0) [sc.lines[k - 1], sc.lines[k]] = [sc.lines[k], sc.lines[k - 1]];
+        if (op === 'down' && k < sc.lines.length - 1) [sc.lines[k + 1], sc.lines[k]] = [sc.lines[k], sc.lines[k + 1]];
+        changed(true);
+        if (op === 'add') setTimeout(() => { const t = document.querySelector(`[data-ln="${ii}:${k + 1}"] textarea`); t && t.focus(); }, 0);
+      });
+    });
+    ed.querySelectorAll('[data-addline]').forEach((b) => b.onclick = () => { const sc = st.items[+b.dataset.addline]; const last = sc.lines[sc.lines.length - 1]; sc.lines.push({ who: last ? last.who : '나레이션', text: '' }); changed(true); });
+    ed.querySelectorAll('[data-mv]').forEach((b) => b.onclick = () => { const [i, d] = b.dataset.mv.split(':').map(Number), j = i + d; if (j < 0 || j >= st.items.length) return; [st.items[i], st.items[j]] = [st.items[j], st.items[i]]; changed(true); });
+    ed.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { const it = st.items[+b.dataset.del]; if (!confirm(`「${it.title || it.text}」을(를) 지울까요? (↶ 되돌리기로 살릴 수 있어요)`)) return; st.items.splice(+b.dataset.del, 1); changed(true); });
+    ed.querySelectorAll('[data-fold]').forEach((b) => b.onclick = () => { const it = st.items[+b.dataset.fold]; it._c = !it._c; renderEditor(); });
+    ed.querySelectorAll('[data-play]').forEach((b) => b.onclick = () => { pv = { step: st.id, item: +b.dataset.play, i: 0 }; markCur(); showPv(); });
+    ed.querySelectorAll('[data-additem]').forEach((b) => b.onclick = () => {
+      if (b.dataset.additem === 'scene') { const n = st.items.filter((i) => i.type === 'scene').length + 1; st.items.push({ type: 'scene', id: `${st.id}-${n}`, title: '새 장면', bg: (st.items.find((i) => i.bg) || {}).bg || '캠퍼스', lines: [{ who: '나레이션', text: '' }] }); }
+      else st.items.push({ type: 'play', kind: '탐험', impl: '계획', text: '플레이어가 하는 일' });
+      changed(true);
+    });
+    ed.querySelectorAll('[data-step-mv]').forEach((b) => b.onclick = () => {
+      const lane = data.steps.filter((s) => s.lane === st.lane), i = lane.indexOf(st), j = i + Number(b.dataset.stepMv); if (j < 0 || j >= lane.length) return;
+      const a = data.steps.indexOf(lane[i]), c = data.steps.indexOf(lane[j]); [data.steps[a], data.steps[c]] = [data.steps[c], data.steps[a]]; changed(true);
+    });
+    $('#b-del-step').onclick = () => { if (!confirm(`단계 「${st.title}」 전체를 지울까요? (↶ 되돌리기로 살릴 수 있어요)`)) return; data.steps.splice(data.steps.indexOf(st), 1); selStep = data.steps[0].id; changed(true); };
+    $('#b-copy-step').onclick = () => copyText(toMarkdown([st]), '이 단계를 복사했어요. 채팅에 붙여넣어 주세요');
+  }
+  function markCur() {
+    document.querySelectorAll('.ln.cur, .scene.cur').forEach((e) => e.classList.remove('cur'));
+    if (pv.step !== selStep) return;
+    const r = document.querySelector(`[data-ln="${pv.item}:${pv.i}"]`); if (r) { r.classList.add('cur'); r.closest('.scene').classList.add('cur'); }
+  }
+
+  // ---------- 미리보기 (게임 그림 그대로) ----------
+  const bgc = $('#pv-bg').getContext('2d'), por = $('#pv-por').getContext('2d');
+  const BG = { 퇴근길: { type: 'city' }, 횡단보도: { type: 'crosswalk' }, 트럭: { type: 'headlights' }, '하얀 화면': { type: 'white' }, '검은 화면': { type: 'black' },
+    바닷가: { type: 'beach', hill: true, emerald: true }, 가게: { type: 'shop' }, 캠퍼스: { type: 'campus' } };
+  const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const CUSTOM = {
+    운영처(c) {
+      R(c, 0, 0, 192, 120, '#d9cbb0'); for (let x = 0; x < 192; x += 16) R(c, x, 0, 1, 76, '#cbbb9d');
+      R(c, 14, 12, 54, 34, '#f4ecd8'); R(c, 17, 15, 48, 18, '#bfe6fb'); R(c, 17, 33, 48, 10, '#56c6e2'); R(c, 40, 15, 2, 28, '#f4ecd8');
+      R(c, 128, 10, 44, 28, '#5b3a24'); R(c, 131, 13, 38, 22, '#c9a06a'); for (let i = 0; i < 6; i++) R(c, 134 + (i % 3) * 12, 16 + Math.floor(i / 3) * 9, 8, 6, ['#fff6dc', '#ffe08a', '#d6ecff'][i % 3]);
+      R(c, 0, 76, 192, 44, '#8a5a3b'); R(c, 0, 76, 192, 3, '#a9714b'); R(c, 10, 88, 172, 10, '#6b4a2f'); R(c, 10, 86, 172, 3, '#a9714b'); R(c, 120, 81, 10, 3, '#ffcf4a');
+    },
+    마이룸(c) {
+      R(c, 0, 0, 192, 120, '#e8dcc0'); R(c, 0, 78, 192, 42, '#c9a06a'); for (let x = 0; x < 192; x += 14) R(c, x, 78, 1, 42, '#b48a55');
+      R(c, 70, 10, 52, 34, '#f4ecd8'); R(c, 73, 13, 46, 16, '#9fd8f2'); R(c, 73, 29, 46, 12, '#2a8fc9'); R(c, 95, 13, 2, 28, '#f4ecd8');
+      R(c, 10, 52, 50, 40, '#5b3a24'); R(c, 12, 54, 46, 24, '#56c6e2'); R(c, 12, 54, 14, 10, '#ffffff');
+      R(c, 140, 48, 40, 8, '#8a5a3b'); R(c, 150, 36, 18, 12, '#3b3f5c'); R(c, 152, 38, 14, 8, '#7fc8f8'); R(c, 140, 56, 3, 30, '#6b4a2f'); R(c, 177, 56, 3, 30, '#6b4a2f');
+      R(c, 132, 12, 34, 18, '#a9714b'); R(c, 135, 15, 8, 6, '#fff6dc'); R(c, 146, 16, 8, 8, '#ffe08a');
+    },
+  };
+  const BODY = ['....hhhhhhhh....', '...hhhhhhhhhh...', '..hhhhhhhhhhhh..', '..hhsssssssshh..', '..hssssssssssh..', 'EYES', '..ssssssssssss..', 'MOUTH', '...ssssssssss...', '....ssssssss....', '.....ssssss.....',
+    '...ccccccccccc..', '..ccaaaaaaaaacc.', '.cccaaaaTTaaccc.', '.cccaaaaTTaaccc.', '.ssaaaaaaaaaass.', '...aaaaaaaaaa...', '...aaaaaaaaaa...', '...aaaaaaaaaa...', '...aaaaaaaaaa...', '....dd....dd....', '...ddd....ddd...'];
+  const FACE = { 기본: ['..ssEEssssEEss..', '..sssssMMsssss..'], 웃음: ['..ssEEssssEEss..', '..ssssMMMMssss..'], 놀람: ['..sEEEssssEEEs..', '..ssssssOOssss..'] };
+  const PAL = { '이용원 간사': { h: '#2a2230', c: '#f4f1ea', a: '#4fa36b', T: '#ffcf4a' }, '박석건 대표': { h: '#4a4450', c: '#e8e4da', a: '#2f3f6e', T: '#e8e4da' } };
+  function drawPerson(name, face) {
+    por.clearRect(0, 0, 16, 22);
+    if (name === '복진 사장님') { ART.drawOwner(por, { 웃음: 'smile', 놀람: 'surprise' }[face] || 'basic'); return true; }
+    const pal = PAL[name] || (charOf(name).faces ? { h: '#3a2a22', c: '#f4f1ea', a: '#777aa0', T: '#cccccc' } : null);
+    if (!pal) return false;
+    const f = FACE[face] || FACE.기본, all = Object.assign({ s: '#f2c49b', E: '#1b1f3b', M: '#b5483c', O: '#5a1f1a', d: '#3b3b4f' }, pal);
+    BODY.forEach((row, y) => { const r = row === 'EYES' ? f[0] : row === 'MOUTH' ? f[1] : row; [...r].forEach((ch, x) => { if (all[ch]) { por.fillStyle = all[ch]; por.fillRect(x, y, 1, 1); } }); });
+    return true;
+  }
+  let pvBg = '';
+  function curItem() { const st = data.steps.find((s) => s.id === pv.step); return st && st.items[pv.item] && st.items[pv.item].type === 'scene' ? { st, sc: st.items[pv.item] } : null; }
+  function showPv() {
+    const c = curItem(); if (!c) return;
+    const { sc } = c; pv.i = Math.max(0, Math.min(sc.lines.length - 1, pv.i));
+    let bg = sc.bg; for (let k = 0; k <= pv.i; k++) if (sc.lines[k].bg) bg = sc.lines[k].bg;
+    pvBg = bg;
+    const l = sc.lines[pv.i], ch = charOf(l.who);
+    $('#pv-scene').textContent = `${sc.id} ${sc.title}`;
+    $('#pv-count').textContent = `${pv.i + 1} / ${sc.lines.length}`;
+    $('#pv-place').textContent = ['하얀 화면', '검은 화면', '트럭'].includes(bg) ? '' : '📍 ' + bg;
+    const nm = $('#pv-name'), tx = $('#pv-text');
+    const speaker = !['나레이션', '시스템'].includes(l.who);
+    nm.style.display = speaker ? 'inline-block' : 'none'; nm.textContent = l.who; nm.style.background = ch.color;
+    tx.className = 'tx' + (l.who === '나레이션' ? ' nar' : l.who === '시스템' ? ' sys' : '');
+    tx.textContent = l.text || '(빈 대사)';
+    $('#pv-por').style.display = drawPerson(l.who, l.face) ? 'block' : 'none';
+    const stage = $('#pv-stage'); stage.classList.remove('shake', 'flash'); void stage.offsetWidth;
+    if (l.fx === '흔들림') stage.classList.add('shake'); if (l.fx === '번쩍') stage.classList.add('flash');
+    markCur();
+  }
+  function step(d) { const c = curItem(); if (!c) return; const n = pv.i + d; if (n < 0 || n >= c.sc.lines.length) { if (d > 0) toast('장면 끝'); return; } pv.i = n; showPv(); }
+  $('#pv-next').onclick = () => step(1); $('#pv-prev').onclick = () => step(-1); $('#pv-first').onclick = () => { pv.i = 0; showPv(); };
+  $('#pv-box').onclick = () => step(1);
+  function loop(t) {
+    if (pvBg) {
+      bgc.imageSmoothingEnabled = false;
+      if (BG[pvBg]) ART.drawScene(bgc, BG[pvBg], t);
+      else if (CUSTOM[pvBg]) CUSTOM[pvBg](bgc);
+      else { const s = SPOTS.find((x) => x.name === pvBg); if (s) ART.drawScene(bgc, s.scene, t); else { R(bgc, 0, 0, 192, 120, '#14173a'); } }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---------- 내보내기 ----------
+  function toMarkdown(steps) {
+    const out = [];
+    steps.forEach((st) => {
+      const lane = LANES.find((l) => l.id === st.lane);
+      out.push(`## ${st.id} ${st.title}`, `- 줄: ${lane ? lane.name : st.lane} · 장소: ${st.place} · 상태: ${STATUS_LABEL[st.status]}`, st.summary ? `- 요약: ${st.summary}` : '', '');
+      st.items.forEach((it) => {
+        if (it.type === 'play') { out.push(`> ${KIND_IC[it.kind] || ''} ${it.kind} (${it.impl}): ${it.text}`, ''); return; }
+        out.push(`### ${it.id} ${it.title} · 배경: ${it.bg}${it.status ? ' · ' + STATUS_LABEL[it.status] : ''}`);
+        it.lines.forEach((l) => out.push(`- ${l.bg ? `[배경: ${l.bg}] ` : ''}${l.fx ? `[효과: ${l.fx}] ` : ''}${l.who}${l.face ? `(${l.face})` : ''}: ${l.text}`));
+        out.push('');
+      });
+    });
+    return out.join('\n');
+  }
+  function fullMarkdown() {
+    const d = new Date().toISOString().slice(0, 10);
+    const head = ['# 제주 어드벤쳐 대화 스크립트', '', `스토리 보드(docs/story.html)에서 내보낸 사본입니다 (${d}). 고칠 때는 스토리 보드에서 고치는 것이 편합니다.`, '',
+      '형식: `- [배경: 그림] [효과: 흔들림] 화자(표정): 대사` · `> 🎮 플레이 (구현됨/시안/계획): 설명` · 【작성 필요】는 아직 비어 있는 칸', ''];
+    const parts = LANES.map((ln) => { const st = data.steps.filter((s) => s.lane === ln.id); return st.length ? `# ${ln.name}\n\n${toMarkdown(st)}` : ''; });
+    return head.join('\n') + '\n' + parts.join('\n');
+  }
+  function copyText(s, msg) { navigator.clipboard.writeText(s).then(() => toast(msg), () => { const t = document.createElement('textarea'); t.value = s; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast(msg); }); }
+  function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+  const cleanData = () => JSON.parse(JSON.stringify(data, (k, v) => (k === '_c' ? undefined : v)));
+  function toJs() {
+    const d = cleanData(); d.version = new Date().toISOString().slice(0, 10) + '-edit';
+    return '// 제주 어드벤쳐 스토리 데이터 (스토리 보드 story.html의 원본)\n// story.html에서 [파일로 저장]으로 만든 파일입니다.\nconst STORY = ' + JSON.stringify(d, null, 2) + ';\n';
+  }
+  $('#b-copy').onclick = () => copyText(fullMarkdown(), '전체 수정본을 복사했어요. 채팅에 붙여넣어 주세요');
+  $('#b-md').onclick = () => download('대화스크립트.md', fullMarkdown(), 'text/markdown');
+  $('#b-js').onclick = () => download('story-data.js', toJs(), 'text/javascript');
+  window.__story = { fullMarkdown, get data() { return data; } };
+
+  function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2200); }
+  function renderAll() { renderStats(); renderOverview(); renderEditor(); }
+  renderAll();
+  // 첫 장면을 미리보기에
+  const st0 = data.steps.find((s) => s.id === selStep); const i0 = st0 ? st0.items.findIndex((i) => i.type === 'scene') : -1;
+  if (i0 >= 0) { pv = { step: st0.id, item: i0, i: 0 }; showPv(); }
+})();
+</script>
+</body>
+</html>
