@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 어드벤쳐 무드보드 v1</title>
+<meta name="claude:search" content="제주 어드벤쳐 도트 게임의 무드보드 시안. 바다, 오름과 숲, 마을, 사장님 가게 네 장면을 픽셀 아트로 직접 그려 색, 분위기 키워드, 글꼴, 도트 규칙을 정리한 페이지.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  :root { --navy: #1b1f3b; --panel: #262a4f; --line: #3a3f6e; --cream: #f4e9d0; --dim: #a9a6c9; --accent: #ffcf4a; --orange: #ff9d2e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--navy); color: var(--cream); font-family: 'Galmuri11', 'Galmuri9', monospace; -webkit-font-smoothing: none; line-height: 1.7; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-family: 'Galmuri14', 'Galmuri11', monospace; font-size: 28px; color: var(--accent); text-shadow: 3px 3px 0 #c2412d; margin: 0 0 4px; letter-spacing: 1px; }
+  .meta { color: var(--dim); font-size: 12px; margin: 0 0 16px; }
+  .lead { font-size: 14px; max-width: 720px; margin: 0 0 28px; }
+  h2 { font-family: 'Galmuri14', 'Galmuri11', monospace; font-size: 18px; color: var(--accent); margin: 40px 0 14px; }
+  .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 20px; }
+  .board { background: var(--panel); padding: 14px; box-shadow: 0 0 0 2px var(--line); }
+  .board h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; }
+  .board h3 small { color: var(--dim); font-size: 11px; font-weight: normal; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
+  .chips { margin: 10px 0 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--navy); color: var(--cream); font-size: 11px; padding: 1px 7px; box-shadow: 0 0 0 1px var(--line); }
+  .swatches { display: flex; gap: 4px; margin: 8px 0; }
+  .sw { flex: 1; font-size: 10px; color: var(--dim); text-align: center; }
+  .sw i { display: block; height: 22px; margin-bottom: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.35) inset; }
+  .board p { font-size: 12px; margin: 6px 0 0; color: #d9d6f0; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .rule { background: var(--panel); padding: 14px; box-shadow: 0 0 0 2px var(--line); font-size: 13px; }
+  .rule h3 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+  .rule ul { margin: 0; padding-left: 18px; }
+  .type-sample .t14 { font-family: 'Galmuri14', monospace; font-size: 22px; color: var(--accent); }
+  .type-sample .t11 { font-family: 'Galmuri11', monospace; font-size: 14px; }
+  .type-sample .t9 { font-family: 'Galmuri9', monospace; font-size: 11px; color: var(--dim); }
+  .bigsw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .bigsw div { font-size: 11px; }
+  .bigsw i { display: block; height: 30px; box-shadow: 0 0 0 1px rgba(0,0,0,.35) inset; }
+  .dialog { margin-top: 10px; background: var(--navy); padding: 8px 10px; box-shadow: 0 0 0 2px var(--cream); font-size: 12px; }
+  .dialog b { color: var(--accent); }
+  .avoid li { color: #ffb4a8; }
+  .avoid li span { color: #d9d6f0; }
+  footer { margin-top: 40px; color: var(--dim); font-size: 11px; }
+  @media (max-width: 520px) { .boards { grid-template-columns: 1fr; } h1 { font-size: 22px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>제주 어드벤쳐 무드보드</h1>
+  <p class="meta">시안 v1 · 2026-12-16 · 상세 기획 0. 기초</p>
+  <p class="lead">게임의 분위기를 네 장면으로 정했어요. 사진이나 다른 게임 캡처 대신 도트로 직접 그려서, 그대로 게임 그림의 출발점으로 쓸 수 있어요. 각 장면 아래에 그 장면의 색과 분위기 키워드를 적었어요.</p>
+
+  <h2>장면 보드</h2>
+  <section class="boards">
+    <article class="board" data-scene="sea">
+      <h3>바다 <small>함덕·김녕 해변, 한낮</small></h3>
+      <canvas width="160" height="96"></canvas>
+      <div class="chips"><span class="chip">에메랄드 물빛</span><span class="chip">반짝임</span><span class="chip">시원한 바람</span><span class="chip">검은 현무암</span></div>
+      <div class="swatches"></div>
+      <p>얕은 바다는 밝은 에메랄드, 먼바다는 진한 파랑으로 띠를 나눠요. 검은 현무암과 흰 풍력발전기가 제주 바다라는 걸 바로 알려 줘요.</p>
+    </article>
+    <article class="board" data-scene="oreum">
+      <h3>오름·숲 <small>다랑쉬오름·비자림, 해 질 녘</small></h3>
+      <canvas width="160" height="96"></canvas>
+      <div class="chips"><span class="chip">둥근 언덕</span><span class="chip">짙은 초록</span><span class="chip">노을</span><span class="chip">동백</span></div>
+      <div class="swatches"></div>
+      <p>오름은 꼭대기가 움푹한 둥근 언덕으로, 겹쳐 놓아 깊이를 줘요. 앞쪽의 짙은 숲과 빨간 동백꽃이 따뜻한 노을과 대비돼요.</p>
+    </article>
+    <article class="board" data-scene="village">
+      <h3>마을 <small>돌담·귤밭·낮은 집, 오후</small></h3>
+      <canvas width="160" height="96"></canvas>
+      <div class="chips"><span class="chip">아늑함</span><span class="chip">따뜻한 오렌지</span><span class="chip">돌담</span><span class="chip">올레길</span></div>
+      <div class="swatches"></div>
+      <p>구멍 숭숭한 돌담이 밭을 나누고, 귤나무의 주황 점이 마을의 포인트 색이에요. 지붕은 몇 가지 색을 섞어 동네가 단조롭지 않게 해요.</p>
+    </article>
+    <article class="board" data-scene="shop">
+      <h3>사장님 가게 <small>동네 국숫집, 저녁</small></h3>
+      <canvas width="160" height="96"></canvas>
+      <div class="chips"><span class="chip">수다스러움</span><span class="chip">정 많은 동네 가게</span><span class="chip">따뜻한 불빛</span><span class="chip">김 나는 국수</span></div>
+      <div class="swatches"></div>
+      <p>푸른 저녁 거리 속에 가게 창만 노랗게 빛나서, 들어가고 싶은 곳이 돼요. 사장님은 동의를 받기 전까지 실루엣으로 두고, 간판도 임시 이름을 써요.</p>
+      <div class="dialog"><b>사장님</b> 어서 옵서! 오늘은 바람 쎄난 고기국수 한 그릇 먹엉 가라게~</div>
+    </article>
+  </section>
+
+  <h2>공통 규칙 (스타일 가이드 초안)</h2>
+  <section class="rules">
+    <div class="rule">
+      <h3>기본 색</h3>
+      <div class="bigsw">
+        <div><i style="background:#1b1f3b"></i>남색 #1b1f3b<br>바탕·외곽선</div>
+        <div><i style="background:#f4e9d0"></i>크림 #f4e9d0<br>글자</div>
+        <div><i style="background:#ffcf4a"></i>노랑 #ffcf4a<br>강조·제목</div>
+        <div><i style="background:#ff9d2e"></i>귤 #ff9d2e<br>보상·귤</div>
+        <div><i style="background:#56c6e2"></i>바다 #56c6e2<br>지도·바다</div>
+        <div><i style="background:#6db54e"></i>풀 #6db54e<br>지도·숲</div>
+      </div>
+    </div>
+    <div class="rule type-sample">
+      <h3>글꼴 (갈무리)</h3>
+      <div class="t14">갈무리14 · 제목</div>
+      <div class="t11">갈무리11 · 대사와 본문. 함덕 바다가 반짝여요.</div>
+      <div class="t9">갈무리9 · 작은 설명과 라벨</div>
+    </div>
+    <div class="rule">
+      <h3>도트 규칙</h3>
+      <ul>
+        <li>장면 기본 크기는 160×96 도트, 화면에서는 정수 배로 키워요.</li>
+        <li>한 장면에 쓰는 색은 16색 안팎으로 제한해요.</li>
+        <li>빛은 왼쪽 위에서 오고, 그림자는 오른쪽 아래에 한 단계 진한 색으로 넣어요.</li>
+        <li>글자와 테두리는 흐리게 처리하지 않아요(안티에일리어싱 끔).</li>
+      </ul>
+    </div>
+    <div class="rule avoid">
+      <h3>피할 분위기</h3>
+      <ul>
+        <li>네온·형광색 <span>— 제주의 자연색과 어긋나요</span></li>
+        <li>관광 홍보물 느낌 <span>— 페르소나가 싫어하는 광고 같은 정보</span></li>
+        <li>실사 사진 합성 <span>— 도트 그림과 섞이면 어색해요</span></li>
+        <li>어둡고 무서운 톤 <span>— 아늑한 모험이 목표예요</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>모든 장면은 이 페이지의 코드로 직접 그렸어요. 게임 프로토타입(jeju-adventure)의 색을 바탕으로 했어요.</footer>
+</main>
+
+<script>
+(() => {
+  const W = 160, H = 96;
+  const PAL = {
+    sea:     ['#bde3f9', '#2a86c4', '#56c6e2', '#7fe0d6', '#f1dfa6', '#34333b', '#f2f6f8'],
+    oreum:   ['#f7a76c', '#fcdba4', '#8ed36a', '#4b8f3a', '#22552f', '#d94f4f', '#5b3a6e'],
+    village: ['#a3d8f7', '#77727e', '#4b4852', '#ff9d2e', '#2f7039', '#e0763a', '#3f7fc9'],
+    shop:    ['#2b2f55', '#3a3f6e', '#ffcf4a', '#fff3c4', '#5b3a24', '#e5534b', '#f4e9d0'],
+  };
+  const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
+  function make(ctx) {
+    const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const P = (x, y, c) => R(x, y, 1, 1, c);
+    const disc = (cx, cy, r, c, ry = r) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(r * Math.sqrt(1 - (y * y) / (ry * ry + 0.01))); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
+    const bands = (y0, y1, cols) => { const n = cols.length, h = (y1 - y0) / n; cols.forEach((c, i) => R(0, y0 + i * h, W, Math.ceil(h) + 1, c)); };
+    const sprite = (x, y, rows, map) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (map[ch]) P(x + i, y + j, map[ch]); }));
+    return { R, P, disc, bands, sprite };
+  }
+
+  const scenes = {
+    sea(ctx, t) {
+      const { R, P, disc, bands, sprite } = make(ctx);
+      bands(0, 40, ['#5fb6ef', '#74c1f2', '#8bccf5', '#a3d8f7', '#bde3f9']);
+      [[20, 10, 22], [96, 16, 28], [130, 6, 16]].forEach(([x, y, w]) => { R(x, y + 3, w, 4, '#fff'); R(x + 3, y, w - 8, 4, '#fff'); R(x + 1, y + 7, w - 2, 1, '#d9ecf7'); });
+      // 먼 섬과 풍력발전기
+      disc(138, 41, 18, '#7aa6c2', 4); R(0, 40, W, 2, '#7aa6c2');
+      for (let i = 0; i < 5; i++) { const x = 104 + i * 11, y = 38 - (i % 2) * 2; R(x, y - 14, 1, 14, '#f2f6f8'); const a = t / 400 + i; for (let k = 0; k < 3; k++) { const ang = a + k * 2.094; for (let r = 1; r < 5; r++) P(x + Math.round(Math.cos(ang) * r), y - 14 + Math.round(Math.sin(ang) * r), '#ffffff'); } }
+      bands(42, 70, ['#1f74b3', '#2a8fc9', '#3aa8d8', '#56c6e2', '#7fe0d6', '#98e8da']);
+      // 반짝임
+      for (let i = 0; i < 26; i++) { const x = Math.floor(hash(i, 1, 7) * W), y = 44 + Math.floor(hash(i, 2, 7) * 24); if ((Math.floor(t / 350) + i) % 4 === 0) { P(x, y, '#ffffff'); P(x + 1, y, '#e9fbff'); } }
+      // 파도 거품
+      for (let x = 0; x < W; x++) { const y = 70 + Math.round(Math.sin(x / 7 + t / 600)); P(x, y, '#e9fbff'); if (x % 3) P(x, y + 1, '#e9fbff'); }
+      R(0, 72, W, 24, '#f1dfa6'); R(0, 72, W, 2, '#e3cd92');
+      for (let i = 0; i < 30; i++) P(Math.floor(hash(i, 3, 9) * W), 75 + Math.floor(hash(i, 4, 9) * 20), '#dcc487');
+      // 현무암
+      [[8, 70, 10], [22, 73, 6], [128, 71, 12], [146, 74, 8]].forEach(([x, y, r]) => { disc(x, y, r, '#34333b', Math.ceil(r / 2)); disc(x - 2, y - 1, Math.ceil(r / 2), '#55545c', Math.ceil(r / 4)); P(x + 2, y, '#1e1d24'); P(x - 3, y + 1, '#1e1d24'); });
+      // 갈매기
+      [[40, 22], [56, 18], [70, 26]].forEach(([x, y], i) => { const f = Math.floor(t / 300 + i) % 2; sprite(x, y, f ? ['w w', ' w '] : [' w ', 'w w'], { w: '#ffffff' }); });
+      // 돛단배
+      const bx = (40 + t / 120) % 200 - 20; sprite(Math.round(bx), 52, ['  w  ', ' ww  ', 'rrrrr', ' rrr '], { w: '#ffffff', r: '#e5534b' });
+    },
+    oreum(ctx, t) {
+      const { R, P, disc, bands } = make(ctx);
+      bands(0, 56, ['#e5856a', '#f09a6c', '#f7a76c', '#f9b97a', '#fbcb8c', '#fcdba4', '#fde8bf']);
+      disc(118, 40, 9, '#fff1c9'); disc(118, 40, 7, '#fff8e2');
+      for (let i = 0; i < 3; i++) { const x = ((i * 53 + t / 90) % 190) - 20; R(x, 10 + i * 7, 18, 2, '#fde8bf'); R(x + 4, 9 + i * 7, 8, 1, '#fde8bf'); }
+      // 먼 오름 (보랏빛) → 가까운 오름 (초록)
+      const hill = (cx, base, rx, ry, c, crater) => { disc(cx, base, rx, c, ry); R(cx - rx - 1, base, rx * 2 + 3, 96 - base, c); if (crater) { R(cx - 4, base - ry, 9, 2, crater); } };
+      hill(30, 58, 34, 14, '#9b7aa8'); hill(140, 60, 30, 12, '#9b7aa8');
+      hill(96, 62, 38, 20, '#6db54e', '#4b8f3a'); disc(86, 52, 16, '#8ed36a', 8);
+      hill(20, 70, 30, 12, '#5fa544', '#4b8f3a');
+      // 억새 결
+      for (let i = 0; i < 40; i++) { const x = Math.floor(hash(i, 5, 3) * W), y = 62 + Math.floor(hash(i, 6, 3) * 14); P(x, y, '#b4ea8f'); }
+      // 앞쪽 숲(비자림)
+      R(0, 82, W, 14, '#22552f');
+      for (let i = 0; i < 16; i++) { const x = i * 11 - 4, r = 6 + (i % 3); disc(x, 80 - (i % 2) * 3, r, '#2f7039', r - 1); disc(x - 2, 78 - (i % 2) * 3, r - 3, '#4b9445', r - 4); }
+      // 동백꽃
+      for (let i = 0; i < 18; i++) { const x = Math.floor(hash(i, 7, 5) * W), y = 76 + Math.floor(hash(i, 8, 5) * 16); P(x, y, '#d94f4f'); P(x + 1, y, '#e5534b'); P(x, y - 1, '#ffcf4a'); }
+    },
+    village(ctx, t) {
+      const { R, P, disc, bands, sprite } = make(ctx);
+      bands(0, 34, ['#74c1f2', '#8bccf5', '#a3d8f7', '#bde3f9']);
+      disc(30, 34, 40, '#5fa544', 12); disc(130, 36, 36, '#6db54e', 10);
+      R(0, 34, W, 62, '#7cc45a');
+      // 집들
+      const house = (x, y, w, roof, roofD) => { R(x, y, w, 12, '#f4ecd8'); R(x + w - 2, y, 2, 12, '#ddd2b8'); for (let j = 0; j < 6; j++) R(x - 2 + j, y - 1 - j, w + 4 - j * 2, 1, j < 1 ? roofD : roof); R(x + 3, y + 5, 3, 7, '#5b3a24'); R(x + w - 8, y + 4, 4, 3, '#7fc8f8'); };
+      house(18, 42, 22, '#e0763a', '#b85a26'); house(56, 40, 20, '#3f7fc9', '#2e5f99'); house(112, 43, 24, '#d94f4f', '#a83838');
+      // 귤밭
+      for (let row = 0; row < 2; row++) for (let i = 0; i < 6; i++) { const x = 86 + i * 12 - row * 6, y = 66 + row * 11; disc(x, y, 5, '#2f7039', 4); disc(x - 1, y - 1, 3, '#4b9445', 2); [[ -2, 0], [2, -2], [1, 2], [-3, -2]].forEach(([dx, dy], k) => { if (hash(i, row * 9 + k, 2) > 0.25) P(x + dx, y + dy, '#ff9d2e'); }); R(x, y + 4, 1, 2, '#6b4a2f'); }
+      // 돌담 (구멍 있는 현무암)
+      const wall = (x0, y0, len) => { for (let x = x0; x < x0 + len; x += 3) { const h = hash(x, y0, 1); R(x, y0 + (h > 0.5 ? 0 : 1), 3, 4, h > 0.3 ? '#4b4852' : '#77727e'); if (h > 0.7) P(x + 1, y0 + 2, '#2a2830'); } R(x0, y0 + 4, len, 1, '#34333b'); };
+      wall(0, 58, 80); wall(78, 60, 82); wall(0, 86, 160);
+      // 밭
+      for (let y = 64; y < 84; y += 3) R(4, y, 68, 1, y % 2 ? '#9fd067' : '#a9774a');
+      // 올레길과 리본
+      for (let i = 0; i < 40; i++) R(74 + Math.round(Math.sin(i / 6) * 3), 54 + i, 4, 1, '#dcc48f');
+      R(80, 50, 1, 8, '#6b4a2f'); R(81, 50, 3, 2, '#3f7fc9'); R(81, 52, 3, 2, '#ff9d2e');
+      // 고양이 한 마리
+      const cx = 44 + Math.round(Math.sin(t / 900) * 6); sprite(cx, 78, ['k k ', 'kkkk', 'kkk '], { k: '#34333b' });
+    },
+    shop(ctx, t) {
+      const { R, P, disc, bands, sprite } = make(ctx);
+      bands(0, 40, ['#1f2347', '#2b2f55', '#3a3f6e', '#4f4a78', '#6a5a86']);
+      for (let i = 0; i < 18; i++) { const x = Math.floor(hash(i, 1, 4) * W), y = Math.floor(hash(i, 2, 4) * 26); if ((Math.floor(t / 500) + i) % 5) P(x, y, '#fff3c4'); }
+      // 옆 건물
+      R(0, 30, 30, 66, '#2b2f55'); R(130, 26, 30, 70, '#262a4f');
+      for (let y = 36; y < 80; y += 9) { R(8, y, 5, 4, (y / 9) % 2 ? '#3a3f6e' : '#ffcf4a'); R(140, y, 5, 4, '#3a3f6e'); }
+      // 가게
+      R(30, 34, 100, 54, '#5b3a24'); R(30, 34, 100, 3, '#7a4f33');
+      R(26, 30, 108, 6, '#e5534b'); for (let x = 26; x < 134; x += 6) R(x, 36, 3, 3, '#e5534b');
+      R(54, 40, 52, 10, '#f4e9d0'); R(55, 41, 50, 8, '#2b2f55');
+      // 간판 글자 대신 도트 그릇 아이콘 + 임시 표기
+      sprite(60, 42, ['y   y', 'yyyyy', ' yyy '], { y: '#ffcf4a' }); for (let i = 0; i < 6; i++) R(70 + i * 5, 44, 3, 2, '#f4e9d0');
+      // 창문 불빛
+      const glow = 0.85 + 0.15 * Math.sin(t / 700);
+      R(38, 54, 40, 26, '#ffcf4a'); R(40, 56, 36, 22, `rgba(255,243,196,${glow})`);
+      R(57, 54, 2, 26, '#5b3a24'); R(38, 66, 40, 2, '#5b3a24');
+      // 사장님 실루엣 (동의 전 임시)
+      disc(66, 63, 4, '#5b3a24'); R(61, 67, 11, 11, '#5b3a24'); R(64, 59, 5, 1, '#5b3a24');
+      // 김 나는 국수 그릇
+      R(44, 72, 10, 3, '#f4e9d0'); R(45, 75, 8, 1, '#ddd2b8');
+      for (let k = 0; k < 3; k++) { const ph = (t / 260 + k * 3) % 9; P(46 + k * 3 + (Math.floor(ph) % 2), 71 - Math.floor(ph), 'rgba(255,255,255,.8)'); }
+      // 문
+      R(88, 54, 22, 34, '#3e2718'); R(90, 56, 18, 22, '#ffe08a'); R(105, 70, 2, 2, '#ffcf4a');
+      // 바닥 불빛 번짐
+      R(0, 88, W, 8, '#1b1f3b'); R(36, 88, 44, 2, '#6a5a3a'); R(86, 88, 26, 3, '#7a6a3a');
+      // 등불
+      [[34, 40], [124, 40]].forEach(([x, y]) => { R(x, y, 3, 5, '#e5534b'); P(x + 1, y + 2, '#ffcf4a'); });
+    },
+  };
+
+  const boards = [...document.querySelectorAll('.board')];
+  boards.forEach((b) => {
+    const key = b.dataset.scene;
+    b.querySelector('.swatches').innerHTML = PAL[key].map((c) => `<span class="sw"><i style="background:${c}"></i>${c}</span>`).join('');
+  });
+  const ctxs = boards.map((b) => [scenes[b.dataset.scene], b.querySelector('canvas').getContext('2d')]);
+  const loop = (t) => { ctxs.forEach(([draw, ctx]) => { ctx.clearRect(0, 0, W, H); draw(ctx, t); }); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
