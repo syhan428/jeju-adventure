@@ -17,6 +17,7 @@
     --series-1: #257de0;
     --series-2: #f47230;
     --series-3: #00b894;
+    --series-4: #f2a600;
     --track: #eef4fc;
     --warn-bg: #fff4dc;
     --warn-ink: #6b4a00;
@@ -34,6 +35,7 @@
       --series-1: #338ced;
       --series-2: #e76624;
       --series-3: #00a888;
+      --series-4: #d28e05;
       --track: #1f2733;
       --warn-bg: #3a2f12;
       --warn-ink: #f6d58a;
@@ -132,6 +134,24 @@
     .insight dd { margin-bottom: 6px; }
   }
 
+  /* 응답자 그룹 */
+  .groups { margin-bottom: 20px; }
+  .groups h2 { font-size: 18px; margin: 0 0 2px; }
+  .groups > .meta { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+  .groups .seg div.dark-ink { color: #0b0b0b; }
+  .group-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .group { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px 12px; }
+  .group h3 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .group h3 i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .group .share { color: var(--text-secondary); font-size: 13px; margin: 2px 0 8px; }
+  .group dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 14px; }
+  .group dt { color: var(--text-secondary); white-space: nowrap; }
+  .group dd { margin: 0; }
+  .group .app { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--grid); font-size: 13px; }
+  .group .app b { font-weight: 600; }
+  .note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; }
+  @media (max-width: 640px) { .group-grid { grid-template-columns: 1fr; } }
+
   .tip {
     position: fixed; pointer-events: none; z-index: 10; display: none;
     background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
@@ -220,6 +240,76 @@
         </div>
       </li>
     </ol>
+  </section>
+
+  <section class="groups" aria-labelledby="groups-title">
+    <h2 id="groups-title">응답자 그룹 4개</h2>
+    <p class="meta">동행 유형별로 답을 비교해서 이동 수단과 일정 정하는 방식이 비슷한 유형끼리 묶었어요. 괄호 안 비율은 그룹 인원 대비예요.</p>
+
+    <div class="seg" role="img" aria-label="차로 다니는 가족·중장년 15명 30%, 차 없이 다니는 혼자·외국인 16명 32%, 핫플 찾는 20대 커플 10명 20%, 그날그날 즉흥파 9명 18%">
+      <div style="flex:15; background:var(--series-1)">30%</div>
+      <div style="flex:16; background:var(--series-2)">32%</div>
+      <div style="flex:10; background:var(--series-3)">20%</div>
+      <div class="dark-ink" style="flex:9; background:var(--series-4)">18%</div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--series-1)"></i>차로 다니는 가족·중장년</span>
+      <span><i style="background:var(--series-2)"></i>차 없이 다니는 혼자·외국인</span>
+      <span><i style="background:var(--series-3)"></i>핫플 찾는 20대 커플</span>
+      <span><i style="background:var(--series-4)"></i>그날그날 즉흥파</span>
+    </div>
+
+    <div class="group-grid">
+      <article class="group">
+        <h3><i style="background:var(--series-1)"></i>차로 다니는 가족·중장년</h3>
+        <p class="share">15명 · 30%</p>
+        <dl>
+          <dt>동행</dt><dd>아이 동반 가족 9명, 50대 이상 부부·친구 6명</dd>
+          <dt>연령</dt><dd>30대 6명, 40대 4명, 50대 이상 5명</dd>
+          <dt>이동</dt><dd>렌터카 12명 (80%)</dd>
+          <dt>가장 큰 불편</dt><dd>주차 8명 (53%)</dd>
+          <dt>가장 원하는 기능</dt><dd>날씨에 맞춘 코스 추천 8명 (53%), 다음은 실시간 혼잡도 5명</dd>
+        </dl>
+        <p class="app"><b>앱에서 챙길 점</b> · 퀘스트 장소마다 주차 가능 여부를 표시하고, 비 오는 날 아이와 갈 실내 코스를 준비한다.</p>
+      </article>
+      <article class="group">
+        <h3><i style="background:var(--series-2)"></i>차 없이 다니는 혼자·외국인</h3>
+        <p class="share">16명 · 32%</p>
+        <dl>
+          <dt>동행</dt><dd>혼자 여행 9명, 외국인 여행자 7명</dd>
+          <dt>연령</dt><dd>20대 9명, 30대 5명, 40대 2명</dd>
+          <dt>이동</dt><dd>렌터카 0명. 투어 버스 6명, 버스 4명, 택시 2명 등</dd>
+          <dt>가장 큰 불편</dt><dd>식당 고르기 8명 (50%), 대중교통 이용 7명 (44%)</dd>
+          <dt>가장 원하는 기능</dt><dd>동선 짜기 7명 (44%). 외국인은 7명 중 4명이 스탬프 모으기를 골랐다</dd>
+        </dl>
+        <p class="app"><b>앱에서 챙길 점</b> · 버스·도보로 이어지는 코스와 혼밥 가능한 식당을 넣고, 영어 안내를 1장부터 준비한다.</p>
+      </article>
+      <article class="group">
+        <h3><i style="background:var(--series-3)"></i>핫플 찾는 20대 커플</h3>
+        <p class="share">10명 · 20%</p>
+        <dl>
+          <dt>동행</dt><dd>연인 10명</dd>
+          <dt>연령</dt><dd>20대 7명, 30대 3명</dd>
+          <dt>이동</dt><dd>렌터카 6명, 버스 3명, 자전거 1명</dd>
+          <dt>가장 큰 불편</dt><dd>혼잡과 대기 5명 (50%), 다음은 비용 4명</dd>
+          <dt>가장 원하는 기능</dt><dd>날씨 코스·방문 기록·현지인 식당이 3명씩 같다. 뚜렷한 1위가 없다</dd>
+        </dl>
+        <p class="app"><b>앱에서 챙길 점</b> · 붐비는 명소 대신 덜 알려진 곳을 퀘스트로 주고, 둘이 다닌 기록을 사진과 함께 남기게 한다.</p>
+      </article>
+      <article class="group">
+        <h3><i style="background:var(--series-4)"></i>그날그날 즉흥파</h3>
+        <p class="share">9명 · 18%</p>
+        <dl>
+          <dt>동행</dt><dd>대학생 친구 5명, 한 달 살기 4명</dd>
+          <dt>연령</dt><dd>20대 5명, 30대 4명</dd>
+          <dt>이동</dt><dd>버스 3명, 자전거 3명, 렌터카 2명, 도보 1명</dd>
+          <dt>가장 큰 불편</dt><dd>비용 6명 (67%)</dd>
+          <dt>가장 원하는 기능</dt><dd>현지인 추천 식당, 게임처럼 즐기기 4명씩 (44%). 게임을 고른 비율이 가장 높은 그룹이다</dd>
+        </dl>
+        <p class="app"><b>앱에서 챙길 점</b> · 무료·저렴한 장소 퀘스트를 늘리고, 일정 없이 열어도 바로 할 퀘스트가 나오게 한다.</p>
+      </article>
+    </div>
+    <p class="note">⚠ 설문지에는 동행을 묻는 문항이 없어요. 여기 동행 정보는 시험 응답에 붙인 여행자 유형 표시에서 가져온 거예요. 실제 조사에서 그룹을 나누려면 "누구와 여행했나요?" 문항을 추가해야 합니다.</p>
   </section>
   <div id="cards"></div>
 
