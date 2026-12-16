@@ -575,6 +575,11 @@ const ART = (() => {
         R(ctx, 0, 72, SW, 48, '#2b2d3a');
         for (let i = 0; i < 7; i++) R(ctx, 20 + i * 22, 82, 14, 30, '#d8d8dc');
         R(ctx, 160, 34, 2, 40, '#555869'); R(ctx, 156, 28, 10, 14, '#1b1d2a');
+        // 건너편 빌딩과 옥외 광고판 (바다 화면은 paintLife에서 움직임)
+        R(ctx, 22, 2, 100, 70, '#1e2246');
+        for (let wy = 50; wy < 70; wy += 6) for (let wx = 26; wx < 118; wx += 6) R(ctx, wx, wy, 3, 3, hash(wx, wy, 7) > 0.7 ? '#ffe9a0' : '#171a3a');
+        R(ctx, 28, 6, 88, 38, '#3a3d55'); R(ctx, 30, 8, 84, 34, '#0e2a3a');
+        R(ctx, 44, 44, 2, 6, '#3a3d55'); R(ctx, 98, 44, 2, 6, '#3a3d55');
         break;
       }
       case 'headlights': {
@@ -667,6 +672,21 @@ const ART = (() => {
       case 'crosswalk': {
         const red = Math.floor(t / 500) % 2;
         R(ctx, 158, 31, 6, 4, red ? '#e5534b' : '#3a1c22'); R(ctx, 158, 36, 6, 4, '#1c3a22');
+        // 광고판 속 제주 바다: 하늘, 수평선, 출렁이는 에메랄드 물결, 모래
+        const BX = 30, BY = 8, BW = 84;
+        R(ctx, BX, BY, BW, 10, '#9fd8f2'); R(ctx, BX, BY + 6, BW, 4, '#c6ecfb');
+        R(ctx, BX + 62, BY + 2, 6, 6, '#fff6c8');
+        ['#2a8fc9', '#22a7b8', '#2fc4b2', '#56d6c0', '#86e3cf'].forEach((c, i) => R(ctx, BX, BY + 10 + i * 4, BW, 4, c));
+        R(ctx, BX, BY + 30, BW, 4, '#f1e3b8');
+        for (let i = 0; i < 9; i++) {
+          const wx = BX + ((i * 23 + t / 40) % BW), wy = BY + 12 + (i % 5) * 4 + Math.round(Math.sin(t / 300 + i));
+          R(ctx, Math.floor(wx), wy, Math.min(6, BX + BW - wx), 1, '#e6fbff');
+        }
+        const sw = BX + ((t / 25) % (BW + 20)) - 10; R(ctx, Math.max(BX, sw), BY + 29, Math.max(0, Math.min(10, BX + BW - sw)), 1, '#ffffff');
+        for (let i = 0; i < 4; i++) { if (Math.floor(t / 200 + i * 3) % 5 === 0) R(ctx, BX + 8 + i * 19, BY + 14 + (i % 3) * 4, 1, 1, '#ffffff'); }
+        // 광고판 빛이 길바닥에 번짐
+        ctx.fillStyle = 'rgba(86,214,192,0.10)'; ctx.fillRect(BX - 6, 72, BW + 12, 20);
+        ctx.fillStyle = 'rgba(86,214,192,0.06)'; ctx.fillRect(BX - 14, 92, BW + 28, 20);
         R(ctx, 92, 62, 6, 5, '#e8c39e'); R(ctx, 92, 61, 6, 2, '#2a2230'); R(ctx, 91, 67, 8, 10, '#3b3f5c'); R(ctx, 98, 70, 4, 4, '#5b3a24');
         break;
       }

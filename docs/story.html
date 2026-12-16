@@ -142,6 +142,17 @@
   .nrow .w { color: #c9b98a; font-size: 11px; }
   .nrow .t { white-space: pre-wrap; }
   #general { width: 100%; min-height: 50px; resize: vertical; background: #2a2616; border-color: #6b5a28; color: #fff3cf; margin-top: 6px; }
+  .ln .txw { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ln.chg textarea { border-color: var(--draft); background: #17304a; }
+  .was { font-size: 11px; color: #9fc9e6; line-height: 1.4; }
+  .was button { color: #9fc9e6; }
+  .ln .who input.from { width: 100%; font-size: 11px; padding: 1px 4px; }
+  .suggest .ln textarea[data-lf] { cursor: text; }
+  .suggest .ln textarea[data-lf]:hover { border-color: var(--draft); }
+  #pv-notifs { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 86%; display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+  .pnotif { background: rgba(244,241,234,.95); color: #1b1f3b; font-size: 10px; line-height: 1.35; padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pnotif b { display: block; font-weight: normal; color: #2f6fbf; font-size: 9px; }
+  .buzz { animation: buzz .3s steps(2) 2; } @keyframes buzz { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
   .suggest-only { display: none !important; }
   .suggest .suggest-only { display: flex !important; }
   .qn { gap: 6px; align-items: center; margin: 0 8px 8px; padding: 5px 6px; border: 2px dashed #6b5a28; background: #262316; }
@@ -184,7 +195,7 @@
   <div id="banner"></div>
   <div class="help">
     <b>보는 법</b> 위 카드가 게임 진행 순서예요. 카드를 누르면 아래에 그 단계의 대사(💬)와 플레이(🎯 탄막, 🎮 미니게임 등)가 순서대로 나와요. 오른쪽 화면에서 대사를 게임처럼 넘겨 볼 수 있어요.<br>
-    <b>💡 제안 모드 (기본)</b> 대사는 바뀌지 않아요. 장면마다 아래에 있는 <b>노란 점선 칸</b>에 제안을 적고 Enter를 누르면 하나씩 쌓여요. 특정 줄에 대한 제안이면 칸 왼쪽에서 몇 번 줄인지 고르세요. 대사를 직접 누르거나 💡를 눌러도 그 줄 바로 아래에 적을 수 있어요. 빨간 칸은 【작성 필요】예요.<br>
+    <b>💡 제안 모드 (기본)</b> 두 가지로 고칠 수 있어요. ① <b>대사를 클릭해서 바로 고치기</b>: 고친 줄은 파랗게 표시되고 원래 대사가 아래에 남아요 (↺로 되돌리기). ② <b>장면 아래 노란 점선 칸</b>에 "이렇게 해 줘"를 적고 Enter. 줄 오른쪽 💡로 그 줄 바로 밑에 적을 수도 있어요. 빨간 칸은 【작성 필요】예요.<br>
     <b>보내는 법</b> 조금씩 적어 두었다가, 다 적으면 맨 아래 <b>📨 제안 보내기</b>로 한 번에 보내 주세요. 하나씩 검토해서, 반영할 것과 다르게 하면 좋을 것을 먼저 말씀드리고 확인받은 뒤 고칠게요.<br>
     <b>✏️ 직접 수정</b> 대사를 그 자리에서 바로 고치는 모드예요 (＋ 줄 추가, ▲▼ 순서, ✕ 삭제, ↶ 되돌리기). 고친 건 📋 수정본 복사로 보내 주세요.
   </div>
@@ -210,6 +221,7 @@
           <canvas class="bgc" id="pv-bg" width="192" height="120"></canvas>
           <canvas class="por" id="pv-por" width="16" height="22"></canvas>
           <span class="place" id="pv-place"></span>
+          <div id="pv-notifs"></div>
         </div>
         <div class="box" id="pv-box"><span class="nm" id="pv-name"></span><div class="tx" id="pv-text">장면의 ▶를 누르거나 대사 줄을 누르면 여기서 보여요.</div></div>
         <div class="ctl"><button id="pv-first">⏮</button><button id="pv-prev">◀</button><button id="pv-next" class="pri">다음 ▶</button><span>화면을 눌러도 넘어가요</span></div>
@@ -242,7 +254,8 @@
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })();
   if (saved && saved.data) {
     data = saved.data;
-    if (saved.base !== STORY.version) {
+    if (saved.base !== STORY.version && !saved.dirty) data = clone(STORY); // 직접 고친 게 없으면 새 원본을 바로 씀
+    else if (saved.base !== STORY.version) {
       const b = $('#banner'); b.style.display = 'block';
       b.innerHTML = '저장소의 원본 스토리가 바뀌었어요. 지금 보이는 건 이 브라우저에 저장된 내 수정본이에요. <button id="b-load-new">새 원본 불러오기</button>';
       $('#b-load-new').onclick = () => { if (confirm('내 수정본을 버리고 새 원본을 불러올까요?')) { data = clone(STORY); persist(); b.style.display = 'none'; renderAll(); } };
@@ -251,11 +264,13 @@
   selStep = (saved && saved.sel) || data.steps[0].id;
   const history = [];
   let saveTimer = null, histTimer = null, lastSnap = JSON.stringify(data);
+  let dirty = !!(saved && saved.dirty && saved.base === STORY.version) || !!(saved && saved.dirty && saved.data === data);
   function persist() {
-    localStorage.setItem(KEY, JSON.stringify({ base: STORY.version, data, sel: selStep }));
+    localStorage.setItem(KEY, JSON.stringify({ base: STORY.version, data, sel: selStep, dirty }));
     const d = new Date(); $('#saved').textContent = `✓ 자동 저장 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
   }
   function changed(structural) {
+    dirty = true;
     clearTimeout(histTimer);
     const push = () => { history.push(lastSnap); if (history.length > 80) history.shift(); lastSnap = JSON.stringify(data); };
     if (structural) push(); else histTimer = setTimeout(push, 600);
@@ -362,12 +377,13 @@
       it.lines.forEach((l, k) => {
         const ch = charOf(l.who), cls = l.who === '나레이션' ? 'nar' : l.who === '시스템' ? 'sys' : '';
         const lcur = cur && pv.i === k;
-        h.push(`<div class="ln ${cls} ${l.bg || l.fx || l.face ? 'has-opt' : ''} ${isTodo(l) ? 'todo' : ''} ${lcur ? 'cur' : ''}" style="border-left-color:${ch.color}" data-ln="${ii}:${k}">
+        h.push(`<div class="ln ${cls} ${l.bg || l.fx || l.face ? 'has-opt' : ''} ${isTodo(l) ? 'todo' : ''} ${lcur ? 'cur' : ''} ${isChg(l) ? 'chg' : ''}" style="border-left-color:${ch.color}" data-ln="${ii}:${k}">
           <div class="who"><select data-lf="who" style="color:${ch.color}">${opt(data.characters.map((c) => c.name), l.who)}<option value="__new">＋ 새 인물…</option></select>
+            ${l.who === '휴대폰 메시지' ? `<input class="from" data-lf="from" value="${esc(l.from || '')}" placeholder="보낸 사람">` : ''}
             <div class="opt">${ch.faces ? `<select data-lf="face" title="표정">${opt(ch.faces, l.face || '기본')}</select>` : ''}
               <select data-lf="bg" title="이 줄부터 배경 바꾸기">${opt(data.backgrounds, l.bg, '배경 그대로')}</select>
-              <select data-lf="fx" title="효과">${opt(['흔들림', '번쩍'], l.fx, '효과 없음')}</select></div></div>
-          <textarea data-lf="text" rows="1">${esc(l.text)}</textarea>
+              <select data-lf="fx" title="효과">${opt(['흔들림', '번쩍', '진동'], l.fx, '효과 없음')}</select></div></div>
+          <div class="txw"><textarea data-lf="text" rows="1" title="클릭해서 바로 고칠 수 있어요">${esc(l.text)}</textarea>${wasHtml(l)}</div>
           <div class="ops"><button class="nb ${notesFor(st.id, it.id, k).length ? 'has' : ''}" data-lop="note" title="이 줄에 대한 제안">💡</button><span class="edit-only" style="display:flex;flex-direction:column"><button class="mini" data-lop="add" title="아래에 줄 추가">＋</button><button class="mini" data-lop="up">▲</button><button class="mini" data-lop="down">▼</button><button class="mini" data-lop="del">✕</button></span></div></div>`);
         h.push(notesFor(st.id, it.id, k).map((n) => noteBox(n, 'line')).join(''));
       });
@@ -387,7 +403,7 @@
     const ed = $('#editor'); ed.innerHTML = h.join('');
     ed.querySelectorAll('textarea[data-lf], .note textarea').forEach(autoH);
     if (mode === 'suggest') {
-      ed.querySelectorAll('input, textarea[data-lf], textarea[data-f]').forEach((e) => { if (!e.closest('.note, .qn')) e.readOnly = true; });
+      ed.querySelectorAll('input, textarea[data-f]').forEach((e) => { if (!e.closest('.note, .qn') && e.dataset.lf !== 'from') e.readOnly = true; });
       ed.querySelectorAll('select').forEach((e) => { if (!e.closest('.note, .qn')) e.disabled = true; });
     }
     bindEditor(st);
@@ -400,6 +416,18 @@
   let notes = (() => { try { return JSON.parse(localStorage.getItem(NKEY)) || { list: [], general: '' }; } catch { return { list: [], general: '' }; } })();
   let mode = localStorage.getItem('jejuStory.mode') || 'suggest';
   const playKey = (it, ii) => 'play:' + ii;
+  // 직접 고친 대사: l._o 에 원래 대사를 기억해 두고, 제안 보내기에 같이 담는다
+  const isChg = (l) => l._o !== undefined && l._o !== l.text;
+  const wasHtml = (l) => isChg(l) ? `<div class="was">✏️ 고침 · 원래: ${esc(l._o)} <button class="mini" data-restore title="원래 대사로 되돌리기">↺ 원래대로</button></div>` : '';
+  function bindRestore(row, l) {
+    const b = row.querySelector('[data-restore]'); if (!b) return;
+    b.onclick = (e) => { e.stopPropagation(); l.text = l._o; delete l._o; changed(true); renderNotesPanel(); };
+  }
+  function editsList() {
+    const out = [];
+    data.steps.forEach((st) => st.items.forEach((it, ii) => { if (it.type !== 'scene') return; it.lines.forEach((l, k) => { if (isChg(l)) out.push({ st, it, ii, k, l }); }); }));
+    return out;
+  }
   function notesFor(step, item, line) { return notes.list.filter((n) => n.step === step && n.item === item && n.line === line); }
   function saveNotes() {
     localStorage.setItem(NKEY, JSON.stringify(notes)); renderNotesPanel(); renderOverview();
@@ -441,7 +469,6 @@
     ed.querySelectorAll('.ln').forEach((row) => {
       const [ii, k] = row.dataset.ln.split(':').map(Number), sc = st.items[ii];
       row.querySelector('[data-lop="note"]').onclick = () => addNote(st, sc.id, k);
-      if (mode === 'suggest') row.querySelector('textarea[data-lf]').addEventListener('click', () => addNote(st, sc.id, k));
     });
     ed.querySelectorAll('[data-qin]').forEach((inp) => {
       const ii = +inp.dataset.qin, sc = st.items[ii], sel = ed.querySelector(`[data-qline="${ii}"]`);
@@ -468,12 +495,17 @@
     });
   }
   function renderNotesPanel() {
-    const list = notes.list.filter((n) => n.text.trim());
-    const cnt = list.length + (notes.general.trim() ? 1 : 0);
-    $('#n-count').textContent = cnt ? `${list.length}건${notes.general.trim() ? ' + 전체 의견' : ''}` : '아직 없음';
-    $('#b-notes').textContent = `📨 제안 보내기${cnt ? ` (${list.length + (notes.general.trim() ? 1 : 0)})` : ''}`;
-    $('#nlist').innerHTML = list.length ? list.map((n) => `<div class="nrow" data-go="${n.id}"><span class="k">${n.kind}</span><span class="w">${esc(where(n))}</span><span class="t">${esc(n.text)}</span><button class="mini" data-ndel="${n.id}">✕</button></div>`).join('')
-      : '<div class="muted" style="font-size:12px">고치고 싶은 대사를 누르거나 💡를 누르면 여기에 모여요.</div>';
+    const list = notes.list.filter((n) => n.text.trim()), edits = editsList();
+    const cnt = list.length + edits.length + (notes.general.trim() ? 1 : 0);
+    $('#n-count').textContent = cnt ? `${edits.length ? `직접 고친 대사 ${edits.length}줄 · ` : ''}제안 ${list.length}건${notes.general.trim() ? ' + 전체 의견' : ''}` : '아직 없음';
+    $('#b-notes').textContent = `📨 제안 보내기${cnt ? ` (${cnt})` : ''}`;
+    const erows = edits.map((e) => `<div class="nrow" data-goedit="${e.st.id}:${e.ii}:${e.k}"><span class="k" style="background:var(--draft)">직접 수정</span><span class="w">${esc(`${e.st.id} ${e.st.title} › ${e.it.id} › ${e.k + 1}번째 줄`)}</span><span class="t">${esc(e.l.text)}<br><span class="muted">원래: ${esc(e.l._o)}</span></span><span></span></div>`).join('');
+    $('#nlist').innerHTML = (erows + list.map((n) => `<div class="nrow" data-go="${n.id}"><span class="k">${n.kind}</span><span class="w">${esc(where(n))}</span><span class="t">${esc(n.text)}</span><button class="mini" data-ndel="${n.id}">✕</button></div>`).join(''))
+      || '<div class="muted" style="font-size:12px">대사를 클릭해서 바로 고치거나, 장면 아래 노란 칸에 제안을 적으면 여기에 모여요.</div>';
+    document.querySelectorAll('[data-goedit]').forEach((r) => r.onclick = () => {
+      const [sid, ii, k] = r.dataset.goedit.split(':'); selStep = sid; renderOverview(); renderEditor();
+      setTimeout(() => { const b = document.querySelector(`[data-ln="${ii}:${k}"]`); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('flash-note'); } }, 50);
+    });
     document.querySelectorAll('[data-go]').forEach((r) => r.onclick = (e) => {
       if (e.target.dataset.ndel) { const id = e.target.dataset.ndel; if (!confirm('이 제안을 지울까요?')) return; notes.list = notes.list.filter((x) => x.id !== id); saveNotes(); renderEditor(); return; }
       const n = notes.list.find((x) => x.id === r.dataset.go); selStep = n.step; renderOverview(); renderEditor();
@@ -481,9 +513,14 @@
     });
   }
   function notesMarkdown() {
-    const list = notes.list.filter((n) => n.text.trim());
+    const list = notes.list.filter((n) => n.text.trim()), edits = editsList();
     const d = new Date().toISOString().slice(0, 10);
-    const out = [`# 스토리 보드 수정 제안 (${list.length}건${notes.general.trim() ? ' + 전체 의견' : ''}) · ${d}`, '검토해서 반영할 것과 다르게 하면 좋을 것을 알려 주고, 확인받은 뒤에 고쳐 줘.', ''];
+    const out = [`# 스토리 보드 수정 제안 (${edits.length ? `직접 고친 대사 ${edits.length}줄 + ` : ''}${list.length}건${notes.general.trim() ? ' + 전체 의견' : ''}) · ${d}`, '검토해서 반영할 것과 다르게 하면 좋을 것을 알려 주고, 확인받은 뒤에 고쳐 줘.', ''];
+    if (edits.length) {
+      out.push('# 직접 고친 대사', '');
+      edits.forEach((e, i) => out.push(`## 고침 ${i + 1}. ${e.st.id} ${e.st.title} › ${e.it.id} ${e.it.title} › ${e.k + 1}번째 줄 (${e.l.who}${e.l.from ? ` · ${e.l.from}` : ''})`, `- 원래: ${e.l._o}`, `- 바꾼 것: ${e.l.text}`, ''));
+      if (list.length) out.push('# 제안', '');
+    }
     const order = (n) => { const si = data.steps.findIndex((s) => s.id === n.step); const st = data.steps[si]; const ii = st ? st.items.findIndex((x) => x.id === n.item || playKey(x, st.items.indexOf(x)) === n.item) : -1; return si * 1e6 + (ii + 1) * 1e3 + (n.line === null ? 0 : n.line + 1); };
     [...list].sort((a, b) => order(a) - order(b)).forEach((n, i) => {
       out.push(`## ${i + 1}. [${n.kind}] ${where(n)}`);
@@ -499,12 +536,12 @@
     return out.join('\n');
   }
   function sendNotes() {
-    const list = notes.list.filter((n) => n.text.trim());
-    if (!list.length && !notes.general.trim()) return toast('아직 적은 제안이 없어요');
-    copyText(notesMarkdown(), `제안 ${list.length + (notes.general.trim() ? 1 : 0)}건을 복사했어요. 채팅에 붙여넣어 주세요`);
+    const n = notes.list.filter((x) => x.text.trim()).length + editsList().length + (notes.general.trim() ? 1 : 0);
+    if (!n) return toast('아직 고치거나 적은 제안이 없어요');
+    copyText(notesMarkdown(), `${n}건을 복사했어요. 채팅에 붙여넣어 주세요`);
   }
   $('#b-notes').onclick = sendNotes; $('#b-notes2').onclick = sendNotes;
-  $('#b-notes-clear').onclick = () => { if (!confirm('적은 제안을 모두 비울까요? (보낸 뒤에 누르세요)')) return; notes = { list: [], general: '' }; $('#general').value = ''; saveNotes(); renderEditor(); };
+  $('#b-notes-clear').onclick = () => { if (!confirm('적은 제안과 고친 줄 표시를 모두 비울까요? (보낸 뒤에 누르세요. 고친 대사 내용은 그대로 남아요)')) return; notes = { list: [], general: '' }; $('#general').value = ''; editsList().forEach((e) => delete e.l._o); persist(); saveNotes(); renderEditor(); };
   $('#general').value = notes.general;
   $('#general').oninput = (e) => { notes.general = e.target.value; clearTimeout(e.target._t); e.target._t = setTimeout(saveNotes, 400); };
   function setMode(m) {
@@ -534,7 +571,14 @@
             if (!data.characters.some((c) => c.name === n)) data.characters.push({ name: n, color: `hsl(${Math.floor(Math.random() * 360)},60%,65%)`, faces: ['기본', '웃음', '놀람'] });
             l.who = n; changed(true); return;
           }
-          if (f === 'text') { l.text = el.value; autoH(el); row.classList.toggle('todo', isTodo(l)); if (pv.step === st.id && pv.item === ii && pv.i === k) showPv(); changed(false); return; }
+          if (f === 'text') {
+            if (l._o === undefined) l._o = l.text;
+            l.text = el.value; if (l._o === l.text) delete l._o;
+            autoH(el); row.classList.toggle('todo', isTodo(l)); row.classList.toggle('chg', isChg(l));
+            const w = row.querySelector('.txw'); w.querySelector('.was') && w.querySelector('.was').remove(); w.insertAdjacentHTML('beforeend', wasHtml(l)); bindRestore(row, l);
+            if (pv.step === st.id && pv.item === ii && pv.i === k) showPv(); changed(false); renderNotesPanel(); return;
+          }
+          if (f === 'from') { if (el.value) l.from = el.value; else delete l.from; if (pv.step === st.id && pv.item === ii && pv.i === k) showPv(); changed(false); return; }
           if (!el.value || (f === 'face' && el.value === '기본')) delete l[f]; else l[f] = el.value;
           if (f === 'who') { const ch = charOf(l.who); if (!ch.faces) delete l.face; }
           changed(true);
@@ -542,6 +586,7 @@
       });
       const toPv = () => { if (pv.step === st.id && pv.item === ii && pv.i === k) return; pv = { step: st.id, item: ii, i: k }; markCur(); showPv(); };
       row.querySelector('textarea').addEventListener('focus', toPv); row.addEventListener('mousedown', toPv);
+      bindRestore(row, l);
       row.querySelectorAll('[data-lop]').forEach((b) => b.onclick = () => {
         const op = b.dataset.lop;
         if (op === 'add') sc.lines.splice(k + 1, 0, { who: l.who, text: '' });
@@ -621,12 +666,17 @@
     $('#pv-place').textContent = ['하얀 화면', '검은 화면', '트럭'].includes(bg) ? '' : '📍 ' + bg;
     const nm = $('#pv-name'), tx = $('#pv-text');
     const speaker = !['나레이션', '시스템'].includes(l.who);
-    nm.style.display = speaker ? 'inline-block' : 'none'; nm.textContent = l.who; nm.style.background = ch.color;
+    const isMsg = l.who === '휴대폰 메시지';
+    nm.style.display = speaker ? 'inline-block' : 'none'; nm.textContent = isMsg ? '📱 ' + (l.from || '메시지') : l.who; nm.style.background = ch.color;
     tx.className = 'tx' + (l.who === '나레이션' ? ' nar' : l.who === '시스템' ? ' sys' : '');
     tx.textContent = l.text || '(빈 대사)';
     $('#pv-por').style.display = drawPerson(l.who, l.face) ? 'block' : 'none';
-    const stage = $('#pv-stage'); stage.classList.remove('shake', 'flash'); void stage.offsetWidth;
-    if (l.fx === '흔들림') stage.classList.add('shake'); if (l.fx === '번쩍') stage.classList.add('flash');
+    // 휴대폰 알림: 배경이 바뀐 뒤부터 지금 줄까지의 메시지를 쌓아서 보여 줌 (최대 3개)
+    let from0 = 0; for (let k = 0; k <= pv.i; k++) if (sc.lines[k].bg) from0 = k;
+    const msgs = sc.lines.slice(from0, pv.i + 1).filter((x) => x.who === '휴대폰 메시지').slice(-3);
+    $('#pv-notifs').innerHTML = msgs.map((m) => `<div class="pnotif"><b>💬 ${esc(m.from || '메시지')}</b>${esc(m.text)}</div>`).join('');
+    const stage = $('#pv-stage'); stage.classList.remove('shake', 'flash', 'buzz'); void stage.offsetWidth;
+    if (l.fx === '흔들림') stage.classList.add('shake'); if (l.fx === '번쩍') stage.classList.add('flash'); if (l.fx === '진동') stage.classList.add('buzz');
     markCur();
   }
   function step(d) { const c = curItem(); if (!c) return; const n = pv.i + d; if (n < 0 || n >= c.sc.lines.length) { if (d > 0) toast('장면 끝'); return; } pv.i = n; showPv(); }
@@ -652,7 +702,7 @@
       st.items.forEach((it) => {
         if (it.type === 'play') { out.push(`> ${KIND_IC[it.kind] || ''} ${it.kind} (${it.impl}): ${it.text}`, ''); return; }
         out.push(`### ${it.id} ${it.title} · 배경: ${it.bg}${it.status ? ' · ' + STATUS_LABEL[it.status] : ''}`);
-        it.lines.forEach((l) => out.push(`- ${l.bg ? `[배경: ${l.bg}] ` : ''}${l.fx ? `[효과: ${l.fx}] ` : ''}${l.who}${l.face ? `(${l.face})` : ''}: ${l.text}`));
+        it.lines.forEach((l) => out.push(`- ${l.bg ? `[배경: ${l.bg}] ` : ''}${l.fx ? `[효과: ${l.fx}] ` : ''}${l.who}${l.from ? ` · ${l.from}` : ''}${l.face ? `(${l.face})` : ''}: ${l.text}`));
         out.push('');
       });
     });
@@ -667,7 +717,7 @@
   }
   function copyText(s, msg) { navigator.clipboard.writeText(s).then(() => toast(msg), () => { const t = document.createElement('textarea'); t.value = s; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast(msg); }); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-  const cleanData = () => JSON.parse(JSON.stringify(data, (k, v) => (k === '_c' ? undefined : v)));
+  const cleanData = () => JSON.parse(JSON.stringify(data, (k, v) => (k === '_c' || k === '_o' ? undefined : v)));
   function toJs() {
     const d = cleanData(); d.version = new Date().toISOString().slice(0, 10) + '-edit';
     return '// 제주 어드벤쳐 스토리 데이터 (스토리 보드 story.html의 원본)\n// story.html에서 [파일로 저장]으로 만든 파일입니다.\nconst STORY = ' + JSON.stringify(d, null, 2) + ';\n';

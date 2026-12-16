@@ -84,15 +84,24 @@
   }
   function showLine() {
     const L = vn.lines[vn.i];
+    // 휴대폰 알림: 쌓였다가 배경이 바뀌거나 장면이 시작되면 사라짐
+    const notifs = $('#vn-notifs');
+    if (L.bg || vn.i === 0) notifs.innerHTML = '';
     if (L.bg) { const s = sceneFor(L.bg); vn.scene = s.scene; vn.caption = s.caption; }
     $('#vn-caption').textContent = vn.caption ? '📍 ' + vn.caption : '';
+    if (L.who === 'msg') {
+      const card = document.createElement('div'); card.className = 'notif';
+      card.innerHTML = `<b>💬 ${L.from || '메시지'}</b><span></span>`; card.querySelector('span').textContent = L.text;
+      notifs.appendChild(card);
+      while (notifs.children.length > 3) notifs.removeChild(notifs.firstChild);
+    }
     const stage = $('.vn-scene');
-    stage.classList.remove('fx-shake', 'fx-flash');
+    stage.classList.remove('fx-shake', 'fx-flash', 'fx-buzz');
     if (L.fx) { void stage.offsetWidth; stage.classList.add('fx-' + L.fx); }
     const nameEl = $('#vn-name'), textEl = $('#vn-text');
-    textEl.className = L.who === 'sys' ? 'sys' : L.who === 'nar' ? 'nar' : '';
-    nameEl.textContent = L.who === 'owner' ? OWNER : L.who === 'me' ? '나' : '';
-    nameEl.className = 'nametag' + (L.who === 'me' ? ' me' : '');
+    textEl.className = L.who === 'sys' ? 'sys' : L.who === 'nar' ? 'nar' : L.who === 'msg' ? 'msg' : '';
+    nameEl.textContent = L.who === 'owner' ? OWNER : L.who === 'me' ? '나' : L.who === 'msg' ? '📱 ' + (L.from || '메시지') : '';
+    nameEl.className = 'nametag' + (L.who === 'me' ? ' me' : L.who === 'msg' ? ' msg' : '');
     const showOwner = L.who === 'owner';
     $('#vn-sprite').style.display = showOwner ? 'block' : 'none';
     if (showOwner) ART.drawOwner(vnSprite, L.face);

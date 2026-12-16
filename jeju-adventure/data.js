@@ -165,13 +165,20 @@ const OWNER = '복진 사장님';
 // bg: 아래 PROLOGUE 위 주석 참고
 // TODO: 용사 설정 상세 스토리는 추후 작성
 // bg: city | crosswalk | headlights | white | black | beach | shop | campus | spot:<id>
-// fx: shake(화면 흔들림) | flash(하얗게 번쩍)
+// fx: shake(화면 흔들림) | flash(하얗게 번쩍) | buzz(휴대폰 진동)
+// who: 'msg' = 휴대폰 업무 메시지 알림 (from: 보낸 사람). 화면 위에 알림이 쌓이고, 배경이 바뀌면 사라짐
 const PROLOGUE = [
-  { who: 'nar', bg: 'city', text: '밤 11시 40분. 오늘도 사무실 불을 마지막으로 끄고 나왔다.' },
-  { who: 'me',  text: '보고서 수정, 또 수정… 내일도 아홉 시까지 출근이고.' },
-  { who: 'nar', text: '휴대폰에는 읽지 않은 업무 메시지 37개. 고개를 들 힘도 없다.' },
-  { who: 'me',  text: '바다 보고 싶다… 마지막으로 바다 본 게 언제였더라.' },
-  { who: 'nar', bg: 'crosswalk', text: '멍하니 횡단보도 앞. 신호가 바뀐 줄 알고 한 발을 내딛는 순간—' },
+  { who: 'nar', bg: 'city', text: '밤 11시 40분. 도시는 아직 잠들지 못했고, 나도 그랬다.' },
+  { who: 'nar', text: '가로등 불빛이 젖은 보도 위로 길게 번진다. 그 위를 걷는 내 그림자만 유난히 무겁다.' },
+  { who: 'me',  text: '보고서 수정, 또 수정… 내일도 9시까지 출근해야겠지…' },
+  { who: 'msg', from: '팀장님', fx: 'buzz', text: '대리님~ 내일 아침 회의 자료 8시까지 공유 부탁드려요~' },
+  { who: 'msg', from: '과장님', fx: 'buzz', text: '대리님, 아까 그 엑셀 수식 한 번만 다시 봐 주세요~' },
+  { who: 'msg', from: '거래처 실장님', fx: 'buzz', text: '대리님~ 견적서 수정본 오늘 중으로 가능할까요? ^^' },
+  { who: 'nar', text: '화면 위로 알림이 쌓여 간다. 읽지 않은 업무 메시지 37개. 휴대폰을 쥔 손이 천천히 내려간다.' },
+  { who: 'nar', bg: 'crosswalk', text: '빨간불 앞. 고개를 들자, 건너편 빌딩의 옥외 광고판이 파랗게 빛나고 있다.' },
+  { who: 'nar', text: '화면 가득 출렁이는 에메랄드빛 바다. 「여기, 숨 쉬러 오세요.」' },
+  { who: 'me',  text: '바다… 보고 싶다…' },
+  { who: 'nar', text: '광고 속 파도 소리에 이끌리듯, 신호가 바뀐 줄 알고 한 발을 내딛는 순간—' },
   { who: 'sys', bg: 'headlights', fx: 'shake', text: '빠아아아앙—!!' },
   { who: 'nar', text: '눈앞을 가득 채운 8톤 트럭의 헤드라이트.' },
   { who: 'nar', bg: 'white', fx: 'flash', text: '…….' },

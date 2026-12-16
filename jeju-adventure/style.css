@@ -139,3 +139,13 @@ button { font-family: inherit; }
 .vn-scene::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 .vn-scene.fx-flash::after { animation: vn-flash 1.2s ease-out; }
 @keyframes vn-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* 휴대폰 업무 메시지 알림 */
+#vn-notifs { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); width: 84%; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.notif { background: rgba(244, 241, 234, .95); color: #1b1f3b; padding: 4px 8px; font-size: 11px; line-height: 1.45; box-shadow: 0 2px 0 rgba(0,0,0,.35); animation: notif-in .35s steps(4); }
+.notif b { display: block; font-weight: normal; color: #2f6fbf; font-size: 10px; }
+.notif span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes notif-in { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.vn-scene.fx-buzz { animation: vn-buzz .3s steps(2) 2; }
+@keyframes vn-buzz { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+.nametag.msg { background: #3b3f5c; }
+#vn-text.msg { color: #dfe6ff; }
