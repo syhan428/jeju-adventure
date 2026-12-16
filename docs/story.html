@@ -51,7 +51,7 @@
   .card .tl span { font-size: 10px; line-height: 14px; min-width: 14px; height: 14px; text-align: center; }
   .card .tl .sc { width: 10px; min-width: 10px; height: 10px; margin-top: 2px; }
   .card .ft { display: flex; gap: 4px; flex-wrap: wrap; margin-top: auto; padding-top: 3px; }
-  .chip { font-size: 10px; padding: 0 5px; color: var(--navy); }
+  .chip { font-size: 10px; padding: 0 5px; color: var(--navy); white-space: nowrap; }
   .chip.game { background: var(--game); } .chip.draft { background: var(--draft); } .chip.todo { background: var(--todo); color: #fff; }
   .chip.gray { background: var(--line); color: var(--cream); }
   .addcard { width: 60px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--line); color: var(--dim); cursor: pointer; font-size: 11px; text-align: center; }
@@ -110,6 +110,39 @@
   @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
   .hide-done .ln:not(.todo), .hide-done .play { display: none; }
   .hide-done .scene:not(.has-todo) { display: none; }
+  /* 수정 제안 */
+  :root { --note: #ffd76a; }
+  .note { margin: 2px 0 6px 118px; background: #3a3420; border: 2px solid var(--note); padding: 5px 7px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; }
+  .note.lvl-scene { margin: 6px 8px 0; } .note.lvl-step { margin: 0; margin-top: 4px; }
+  .note.lvl-play { margin: 4px 0 0; }
+  .note .nk { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--note); }
+  .note select { font-size: 11px; border-color: #6b5a28; background: #2a2616; }
+  .note textarea { width: 100%; resize: vertical; min-height: 44px; background: #2a2616; border-color: #6b5a28; color: #fff3cf; font-size: 13px; line-height: 1.55; }
+  .note textarea::placeholder { color: #9b8d63; }
+  .note .orig { grid-column: 2; font-size: 11px; color: #c9b98a; margin-top: -2px; }
+  button.nb { box-shadow: none; background: transparent; color: var(--note); padding: 1px 6px; font-size: 11px; }
+  button.nb:hover { color: #fff; }
+  button.nb.has { background: var(--note); color: var(--navy); }
+  .chip.nchip { background: var(--note); }
+  #b-notes.pri { background: var(--note); box-shadow: 2px 2px 0 #9a7a16; }
+  .modes { display: inline-flex; box-shadow: 0 0 0 2px var(--line); }
+  .modes button { box-shadow: none; background: #15183a; color: var(--dim); }
+  .modes button.act { background: var(--note); color: var(--navy); }
+  .modes button.act.edit { background: var(--draft); }
+  .suggest .edit-only { display: none !important; }
+  .suggest .ln textarea[data-lf], .suggest input[data-f], .suggest input[data-si], .suggest input[data-pi], .suggest textarea[data-f] { cursor: pointer; }
+  .suggest .ln textarea[data-lf]:hover { border-color: var(--note); }
+  #notes-panel { background: #24221a; border: 2px solid var(--note); padding: 10px 12px; margin: 10px 0; }
+  #notes-panel h3 { margin: 0 0 6px; font-weight: normal; color: var(--note); font-size: 14px; font-family: 'Galmuri14'; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #notes-panel h3 .sp { margin-left: auto; display: flex; gap: 6px; }
+  .nlist { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; }
+  .nrow { display: grid; grid-template-columns: 54px minmax(0, 260px) minmax(0, 1fr) auto; gap: 8px; align-items: start; background: #2e2b1f; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+  .nrow:hover { background: #3a3626; }
+  .nrow .k { color: var(--navy); background: var(--note); text-align: center; font-size: 11px; }
+  .nrow .w { color: #c9b98a; font-size: 11px; }
+  .nrow .t { white-space: pre-wrap; }
+  #general { width: 100%; min-height: 50px; resize: vertical; background: #2a2616; border-color: #6b5a28; color: #fff3cf; margin-top: 6px; }
+  .flash-note { animation: fn 1.2s; } @keyframes fn { 0%, 40% { box-shadow: 0 0 0 4px #fff; } }
   #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--navy); padding: 6px 14px; display: none; z-index: 20; }
 </style>
 </head>
@@ -118,20 +151,28 @@
   <h1>제주 어드벤쳐 · 스토리 보드</h1>
   <div class="tools">
     <span id="saved"></span>
+    <span class="modes"><button data-mode="suggest" title="대사는 그대로 두고 제안만 적어요">💡 제안 모드</button><button data-mode="edit" class="edit" title="대사를 직접 고쳐요">✏️ 직접 수정</button></span>
     <button id="b-todo" title="작성 필요한 줄만 보기">작성 필요만</button>
-    <button id="b-undo">↶ 되돌리기</button>
-    <button id="b-copy" class="pri" title="고친 대사를 마크다운으로 복사. 채팅에 붙여넣으면 게임에 반영해 드려요">📋 수정본 복사</button>
-    <button id="b-js" title="story-data.js 파일로 저장">⬇ 파일로 저장</button>
+    <button id="b-notes" class="pri" title="적은 제안을 모두 복사해요. 채팅에 붙여넣으면 검토해서 반영해요">📨 제안 보내기</button>
+    <button id="b-undo" class="edit-only">↶ 되돌리기</button>
+    <button id="b-copy" class="edit-only" title="직접 고친 대사를 마크다운으로 복사">📋 수정본 복사</button>
+    <button id="b-js" class="edit-only" title="story-data.js 파일로 저장">⬇ 파일로 저장</button>
     <button id="b-md">⬇ 마크다운</button>
-    <button id="b-reset" title="내가 고친 것을 버리고 저장소 원본으로">원본으로</button>
+    <button id="b-reset" class="edit-only" title="내가 고친 것을 버리고 저장소 원본으로">원본으로</button>
   </div>
 </header>
 <div class="wrap">
   <div id="banner"></div>
   <div class="help">
     <b>보는 법</b> 위 카드가 게임 진행 순서예요. 카드를 누르면 아래에 그 단계의 대사(💬)와 플레이(🎯 탄막, 🎮 미니게임 등)가 순서대로 나와요. 오른쪽 화면에서 대사를 게임처럼 넘겨 볼 수 있어요.<br>
-    <b>고치는 법</b> 대사 칸을 그냥 고치면 이 브라우저에 자동 저장돼요. 화자·표정·배경·효과는 왼쪽 선택 칸으로 바꾸고, ＋로 줄을 넣고, ▲▼로 순서를, ✕로 삭제해요. 빨간 칸은 【작성 필요】예요.<br>
-    <b>보내는 법</b> 다 고치면 <b>📋 수정본 복사</b>를 눌러 채팅에 붙여넣어 주세요. 그 내용대로 게임에 넣을게요. (또는 ⬇ 파일로 저장한 story-data.js를 docs 폴더에 덮어써도 돼요)
+    <b>💡 제안 모드 (기본)</b> 대사는 바뀌지 않아요. 고치고 싶은 대사를 누르거나 💡를 누르면 노란 제안 칸이 열려요. 줄·장면·단계마다 "이렇게 바꿔 줘", "여기 대사 하나 더", "이 장면 빼 줘", "이건 왜 이래?"처럼 적으면 돼요. 빨간 칸은 【작성 필요】예요.<br>
+    <b>보내는 법</b> 다 적으면 <b>📨 제안 보내기</b>를 눌러 채팅에 붙여넣어 주세요. 하나씩 검토해서, 반영할 것과 다르게 하면 좋을 것을 말씀드리고 확인받은 뒤 고칠게요.<br>
+    <b>✏️ 직접 수정</b> 대사를 그 자리에서 바로 고치는 모드예요 (＋ 줄 추가, ▲▼ 순서, ✕ 삭제, ↶ 되돌리기). 고친 건 📋 수정본 복사로 보내 주세요.
+  </div>
+  <div id="notes-panel">
+    <h3>💡 내 수정 제안 <span id="n-count"></span><span class="sp"><button id="b-notes2" class="pri">📨 제안 보내기</button><button id="b-notes-clear">보낸 제안 비우기</button></span></h3>
+    <div class="nlist" id="nlist"></div>
+    <textarea id="general" placeholder="전체 의견: 특정 대사가 아닌 큰 방향 (예: 간사님 말투를 더 친근하게, 프롤로그를 더 짧게, 이런 장면이 추가됐으면…)"></textarea>
   </div>
   <div class="stats" id="stats"></div>
   <div class="legend">
@@ -240,7 +281,7 @@
     const after = st.after ? `<div class="pl">↳ 「${esc((data.steps.find((x) => x.id === st.after) || {}).title || st.after)}」 이후</div>` : '';
     return `<div class="card ${st.id === selStep ? 'sel' : ''}" data-step="${st.id}">${n ? `<span class="no">${n}</span>` : ''}
       <div class="t">${esc(st.title)}</div><div class="pl">📍 ${esc(st.place)}</div>${after}<div class="tl">${tl}</div>
-      <div class="ft"><span class="chip ${st.status}">${STATUS_LABEL[st.status]}</span><span class="chip gray">💬${c.scenes} · ${c.lines}줄</span>${c.todo ? `<span class="chip todo">작성 필요 ${c.todo}</span>` : ''}</div></div>`;
+      <div class="ft"><span class="chip ${st.status}">${STATUS_LABEL[st.status]}</span><span class="chip gray">💬${c.scenes} · ${c.lines}줄</span>${c.todo ? `<span class="chip todo">작성 필요 ${c.todo}</span>` : ''}${(() => { const nn = notes.list.filter((x) => x.step === st.id && x.text.trim()).length; return nn ? `<span class="chip nchip">💡${nn}</span>` : ''; })()}</div></div>`;
   }
   function renderOverview() {
     $('#overview').innerHTML = LANES.map((ln) => {
@@ -264,20 +305,25 @@
     const h = [];
     h.push(`<div class="stephead">
       <div class="r"><span class="chip ${st.status}">${STATUS_LABEL[st.status]}</span><input class="title" data-f="title" value="${esc(st.title)}">
-        <button class="mini" data-step-mv="-1" ${li ? '' : 'disabled'}>◀ 앞으로</button><button class="mini" data-step-mv="1" ${li < laneSteps.length - 1 ? '' : 'disabled'}>뒤로 ▶</button>
-        <button class="mini" id="b-copy-step">📋 이 단계만 복사</button><button class="mini" id="b-del-step">✕ 단계 삭제</button></div>
+        <button class="nb ${notesFor(st.id, null, null).length ? 'has' : ''}" data-nadd="step" title="이 단계 전체에 대한 제안">💡 단계 제안</button>
+        <button class="mini edit-only" data-step-mv="-1" ${li ? '' : 'disabled'}>◀ 앞으로</button><button class="mini edit-only" data-step-mv="1" ${li < laneSteps.length - 1 ? '' : 'disabled'}>뒤로 ▶</button>
+        <button class="mini" id="b-copy-step">📋 이 단계만 복사</button><button class="mini edit-only" id="b-del-step">✕ 단계 삭제</button></div>
       <div class="r"><span class="muted">📍 장소</span><input data-f="place" value="${esc(st.place)}" style="flex:1">
         <span class="muted">상태</span><select data-f="status">${['game', 'draft'].map((v) => `<option value="${v}" ${st.status === v ? 'selected' : ''}>${STATUS_LABEL[v]}</option>`).join('')}</select>
         <span class="muted">줄</span><select data-f="lane">${LANES.map((l) => `<option value="${l.id}" ${st.lane === l.id ? 'selected' : ''}>${l.name}</option>`).join('')}</select></div>
-      <textarea data-f="summary" placeholder="이 단계에서 일어나는 일 요약">${esc(st.summary)}</textarea></div>`);
+      <textarea data-f="summary" placeholder="이 단계에서 일어나는 일 요약">${esc(st.summary)}</textarea>
+      ${notesFor(st.id, null, null).map((n) => noteBox(n, 'step')).join('')}</div>`);
     h.push('<div class="items">');
     st.items.forEach((it, ii) => {
-      const mv = `<button class="mini" data-mv="${ii}:-1" title="위로">▲</button><button class="mini" data-mv="${ii}:1" title="아래로">▼</button><button class="mini" data-del="${ii}" title="삭제">✕</button>`;
+      const mv = `<span class="edit-only"><button class="mini" data-mv="${ii}:-1" title="위로">▲</button><button class="mini" data-mv="${ii}:1" title="아래로">▼</button><button class="mini" data-del="${ii}" title="삭제">✕</button></span>`;
       if (it.type === 'play') {
+        const pk = playKey(it, ii), pn = notesFor(st.id, pk, null);
         h.push(`<div class="it" data-ic="${KIND_IC[it.kind] || '•'}"><div class="play impl-${it.impl}">
           <select data-pi="${ii}" data-pf="kind">${opt(Object.keys(KIND_IC), it.kind)}</select>
           <input data-pi="${ii}" data-pf="text" value="${esc(it.text)}">
-          <select data-pi="${ii}" data-pf="impl">${opt(['구현됨', '시안', '계획'], it.impl)}</select>${mv}</div></div>`);
+          <select data-pi="${ii}" data-pf="impl">${opt(['구현됨', '시안', '계획'], it.impl)}</select>
+          <button class="nb ${pn.length ? 'has' : ''}" data-nadd="play:${ii}" title="이 플레이 구간에 대한 제안">💡</button>${mv}</div>
+          ${pn.map((n) => noteBox(n, 'play')).join('')}</div>`);
         return;
       }
       const ss = sceneStatus(it, st), cur = pv.step === st.id && pv.item === ii;
@@ -286,7 +332,10 @@
           <span class="muted">배경</span><select data-si="${ii}" data-sf="bg">${opt(data.backgrounds, it.bg)}</select>
           <select data-si="${ii}" data-sf="status" title="장면 상태"><option value="" ${!it.status ? 'selected' : ''}>단계 따름</option><option value="game" ${it.status === 'game' ? 'selected' : ''}>게임에 있음</option><option value="draft" ${it.status === 'draft' ? 'selected' : ''}>초안</option></select>
           <span class="chip ${ss}">${STATUS_LABEL[ss]}</span>
-          <button data-play="${ii}" title="이 장면 미리보기">▶ 보기</button><button class="mini" data-fold="${ii}">${it._c ? '펼치기' : '접기'}</button>${mv}</div>
+          <button data-play="${ii}" title="이 장면 미리보기">▶ 보기</button>
+          <button class="nb ${notesFor(st.id, it.id, null).length ? 'has' : ''}" data-nadd="scene:${ii}" title="이 장면 전체에 대한 제안">💡 장면 제안</button>
+          <button class="mini" data-fold="${ii}">${it._c ? '펼치기' : '접기'}</button>${mv}</div>
+        ${notesFor(st.id, it.id, null).map((n) => noteBox(n, 'scene')).join('')}
         <div class="lines">`);
       it.lines.forEach((l, k) => {
         const ch = charOf(l.who), cls = l.who === '나레이션' ? 'nar' : l.who === '시스템' ? 'sys' : '';
@@ -297,15 +346,123 @@
               <select data-lf="bg" title="이 줄부터 배경 바꾸기">${opt(data.backgrounds, l.bg, '배경 그대로')}</select>
               <select data-lf="fx" title="효과">${opt(['흔들림', '번쩍'], l.fx, '효과 없음')}</select></div></div>
           <textarea data-lf="text" rows="1">${esc(l.text)}</textarea>
-          <div class="ops"><button class="mini" data-lop="add" title="아래에 줄 추가">＋</button><button class="mini" data-lop="up">▲</button><button class="mini" data-lop="down">▼</button><button class="mini" data-lop="del">✕</button></div></div>`);
+          <div class="ops"><button class="nb ${notesFor(st.id, it.id, k).length ? 'has' : ''}" data-lop="note" title="이 줄에 대한 제안">💡</button><span class="edit-only" style="display:flex;flex-direction:column"><button class="mini" data-lop="add" title="아래에 줄 추가">＋</button><button class="mini" data-lop="up">▲</button><button class="mini" data-lop="down">▼</button><button class="mini" data-lop="del">✕</button></span></div></div>`);
+        h.push(notesFor(st.id, it.id, k).map((n) => noteBox(n, 'line')).join(''));
       });
-      h.push(`</div><div class="sfoot"><button class="mini" data-addline="${ii}">＋ 대사 줄 추가</button></div></div></div>`);
+      h.push(`</div><div class="sfoot edit-only"><button class="mini" data-addline="${ii}">＋ 대사 줄 추가</button></div></div></div>`);
     });
-    h.push('</div><div class="adds"><button data-additem="scene">＋ 대사 장면</button><button data-additem="play">＋ 플레이 구간</button></div>');
+    h.push('</div><div class="adds edit-only"><button data-additem="scene">＋ 대사 장면</button><button data-additem="play">＋ 플레이 구간</button></div>');
     const ed = $('#editor'); ed.innerHTML = h.join('');
-    ed.querySelectorAll('textarea[data-lf]').forEach(autoH);
+    ed.querySelectorAll('textarea[data-lf], .note textarea').forEach(autoH);
+    if (mode === 'suggest') {
+      ed.querySelectorAll('input, textarea[data-lf], textarea[data-f]').forEach((e) => { if (!e.closest('.note')) e.readOnly = true; });
+      ed.querySelectorAll('select').forEach((e) => { if (!e.closest('.note')) e.disabled = true; });
+    }
     bindEditor(st);
+    bindNotes(st);
   }
+
+  // ---------- 수정 제안 ----------
+  const NKEY = 'jejuStory.notes.v1';
+  const NKINDS = ['수정', '추가', '삭제', '질문', '기타'];
+  let notes = (() => { try { return JSON.parse(localStorage.getItem(NKEY)) || { list: [], general: '' }; } catch { return { list: [], general: '' }; } })();
+  let mode = localStorage.getItem('jejuStory.mode') || 'suggest';
+  const playKey = (it, ii) => 'play:' + ii;
+  function notesFor(step, item, line) { return notes.list.filter((n) => n.step === step && n.item === item && n.line === line); }
+  function saveNotes() { localStorage.setItem(NKEY, JSON.stringify(notes)); renderNotesPanel(); renderOverview(); }
+  function noteBox(n, lvl) {
+    return `<div class="note lvl-${lvl}" data-note="${n.id}"><div class="nk">💡 제안<select data-nf="kind">${opt(NKINDS, n.kind)}</select></div>
+      <textarea data-nf="text" rows="2" placeholder="${{ line: '예: 이렇게 바꿔 줘 → ○○○ / 이 줄 뒤에 대사 하나 더 / 이 줄 빼 줘 / 말투가 어색해', scene: '예: 이 장면이 너무 길어 / 사장님이 여기서 귤을 주면 좋겠어', step: '예: 이 단계 순서를 바꾸고 싶어 / 여기서 미니게임 하나 더', play: '예: 여기 탄막 말고 미니게임으로' }[lvl]}">${esc(n.text)}</textarea>
+      <button class="mini" data-nf="del" title="이 제안 지우기">✕</button></div>`;
+  }
+  function where(n) {
+    const st = data.steps.find((s) => s.id === n.step);
+    const parts = [`${n.step} ${st ? st.title : n.stepTitle || ''}`];
+    if (n.item) parts.push(n.itemLabel);
+    if (n.line !== null) parts.push(`${n.line + 1}번째 줄`);
+    return parts.join(' › ');
+  }
+  function addNote(st, item, line, kind) {
+    let n = notes.list.find((x) => x.step === st.id && x.item === item && x.line === line && !x.text.trim());
+    if (!n) {
+      let itemLabel = '', orig = '';
+      if (item && item.startsWith('play:')) { const it = st.items[+item.slice(5)]; itemLabel = `플레이 구간 (${it.kind})`; orig = `${it.kind} (${it.impl}): ${it.text}`; }
+      else if (item) { const it = st.items.find((x) => x.id === item); itemLabel = `${it.id} ${it.title}`; if (line !== null) { const l = it.lines[line]; orig = `${l.who}${l.face ? `(${l.face})` : ''}: ${l.text}`; } }
+      n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), step: st.id, stepTitle: st.title, item, itemLabel, line, orig, kind: kind || (line !== null ? '수정' : '기타'), text: '', at: new Date().toISOString() };
+      notes.list.push(n); saveNotes(); renderEditor();
+    }
+    setTimeout(() => { const t = document.querySelector(`[data-note="${n.id}"] textarea`); if (t) { t.focus(); t.closest('.note').classList.add('flash-note'); } }, 0);
+  }
+  function bindNotes(st) {
+    const ed = $('#editor');
+    ed.querySelectorAll('[data-nadd]').forEach((b) => b.onclick = () => {
+      const v = b.dataset.nadd;
+      if (v === 'step') addNote(st, null, null);
+      else if (v.startsWith('scene:')) addNote(st, st.items[+v.slice(6)].id, null);
+      else addNote(st, v, null);
+    });
+    ed.querySelectorAll('.ln').forEach((row) => {
+      const [ii, k] = row.dataset.ln.split(':').map(Number), sc = st.items[ii];
+      row.querySelector('[data-lop="note"]').onclick = () => addNote(st, sc.id, k);
+      if (mode === 'suggest') row.querySelector('textarea[data-lf]').addEventListener('click', () => addNote(st, sc.id, k));
+    });
+    ed.querySelectorAll('.note').forEach((box) => {
+      const n = notes.list.find((x) => x.id === box.dataset.note); if (!n) return;
+      box.querySelector('[data-nf="kind"]').onchange = (e) => { n.kind = e.target.value; saveNotes(); };
+      const ta = box.querySelector('textarea');
+      ta.oninput = () => { n.text = ta.value; autoH(ta); clearTimeout(ta._t); ta._t = setTimeout(saveNotes, 400); };
+      ta.onblur = () => { if (!n.text.trim()) { notes.list = notes.list.filter((x) => x !== n); saveNotes(); setTimeout(renderEditor, 0); } };
+      box.querySelector('[data-nf="del"]').onclick = () => { if (n.text.trim() && !confirm('이 제안을 지울까요?')) return; notes.list = notes.list.filter((x) => x !== n); saveNotes(); renderEditor(); };
+    });
+  }
+  function renderNotesPanel() {
+    const list = notes.list.filter((n) => n.text.trim());
+    const cnt = list.length + (notes.general.trim() ? 1 : 0);
+    $('#n-count').textContent = cnt ? `${list.length}건${notes.general.trim() ? ' + 전체 의견' : ''}` : '아직 없음';
+    $('#b-notes').textContent = `📨 제안 보내기${cnt ? ` (${list.length + (notes.general.trim() ? 1 : 0)})` : ''}`;
+    $('#nlist').innerHTML = list.length ? list.map((n) => `<div class="nrow" data-go="${n.id}"><span class="k">${n.kind}</span><span class="w">${esc(where(n))}</span><span class="t">${esc(n.text)}</span><button class="mini" data-ndel="${n.id}">✕</button></div>`).join('')
+      : '<div class="muted" style="font-size:12px">고치고 싶은 대사를 누르거나 💡를 누르면 여기에 모여요.</div>';
+    document.querySelectorAll('[data-go]').forEach((r) => r.onclick = (e) => {
+      if (e.target.dataset.ndel) { const id = e.target.dataset.ndel; if (!confirm('이 제안을 지울까요?')) return; notes.list = notes.list.filter((x) => x.id !== id); saveNotes(); renderEditor(); return; }
+      const n = notes.list.find((x) => x.id === r.dataset.go); selStep = n.step; renderOverview(); renderEditor();
+      setTimeout(() => { const b = document.querySelector(`[data-note="${n.id}"]`); if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.add('flash-note'); } }, 50);
+    });
+  }
+  function notesMarkdown() {
+    const list = notes.list.filter((n) => n.text.trim());
+    const d = new Date().toISOString().slice(0, 10);
+    const out = [`# 스토리 보드 수정 제안 (${list.length}건${notes.general.trim() ? ' + 전체 의견' : ''}) · ${d}`, '검토해서 반영할 것과 다르게 하면 좋을 것을 알려 주고, 확인받은 뒤에 고쳐 줘.', ''];
+    const order = (n) => { const si = data.steps.findIndex((s) => s.id === n.step); const st = data.steps[si]; const ii = st ? st.items.findIndex((x) => x.id === n.item || playKey(x, st.items.indexOf(x)) === n.item) : -1; return si * 1e6 + (ii + 1) * 1e3 + (n.line === null ? 0 : n.line + 1); };
+    [...list].sort((a, b) => order(a) - order(b)).forEach((n, i) => {
+      out.push(`## ${i + 1}. [${n.kind}] ${where(n)}`);
+      if (n.orig) {
+        let now = n.orig;
+        const st = data.steps.find((s) => s.id === n.step), it = st && st.items.find((x) => x.id === n.item);
+        if (it && n.line !== null && it.lines[n.line]) { const l = it.lines[n.line]; now = `${l.who}${l.face ? `(${l.face})` : ''}: ${l.text}`; }
+        out.push(`- 지금: ${now}`);
+      }
+      out.push(`- 제안: ${n.text.trim().replace(/\n/g, '\n  ')}`, '');
+    });
+    if (notes.general.trim()) out.push('## 전체 의견', notes.general.trim(), '');
+    return out.join('\n');
+  }
+  function sendNotes() {
+    const list = notes.list.filter((n) => n.text.trim());
+    if (!list.length && !notes.general.trim()) return toast('아직 적은 제안이 없어요');
+    copyText(notesMarkdown(), `제안 ${list.length + (notes.general.trim() ? 1 : 0)}건을 복사했어요. 채팅에 붙여넣어 주세요`);
+  }
+  $('#b-notes').onclick = sendNotes; $('#b-notes2').onclick = sendNotes;
+  $('#b-notes-clear').onclick = () => { if (!confirm('적은 제안을 모두 비울까요? (보낸 뒤에 누르세요)')) return; notes = { list: [], general: '' }; $('#general').value = ''; saveNotes(); renderEditor(); };
+  $('#general').value = notes.general;
+  $('#general').oninput = (e) => { notes.general = e.target.value; clearTimeout(e.target._t); e.target._t = setTimeout(saveNotes, 400); };
+  function setMode(m) {
+    mode = m; localStorage.setItem('jejuStory.mode', m);
+    document.body.classList.toggle('suggest', m === 'suggest');
+    document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('act', b.dataset.mode === m));
+    renderEditor();
+  }
+  document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => setMode(b.dataset.mode));
+  window.__notes = { notesMarkdown, get notes() { return notes; } };
   function autoH(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; }
   function bindEditor(st) {
     const ed = $('#editor');
@@ -470,7 +627,7 @@
 
   function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2200); }
   function renderAll() { renderStats(); renderOverview(); renderEditor(); }
-  renderAll();
+  renderAll(); setMode(mode); renderNotesPanel();
   // 첫 장면을 미리보기에
   const st0 = data.steps.find((s) => s.id === selStep); const i0 = st0 ? st0.items.findIndex((i) => i.type === 'scene') : -1;
   if (i0 >= 0) { pv = { step: st0.id, item: i0, i: 0 }; showPv(); }
