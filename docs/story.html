@@ -142,6 +142,25 @@
   .nrow .w { color: #c9b98a; font-size: 11px; }
   .nrow .t { white-space: pre-wrap; }
   #general { width: 100%; min-height: 50px; resize: vertical; background: #2a2616; border-color: #6b5a28; color: #fff3cf; margin-top: 6px; }
+  .suggest-only { display: none !important; }
+  .suggest .suggest-only { display: flex !important; }
+  .qn { gap: 6px; align-items: center; margin: 0 8px 8px; padding: 5px 6px; border: 2px dashed #6b5a28; background: #262316; }
+  .qn:focus-within { border-style: solid; border-color: var(--note); }
+  .qn .qi { color: var(--note); }
+  .qn select { max-width: 190px; font-size: 11px; background: #2a2616; border-color: #6b5a28; }
+  .qn input { flex: 1; min-width: 160px; background: #2a2616; border-color: #6b5a28; color: #fff3cf; font-size: 13px; }
+  .qn input::placeholder { color: #9b8d63; }
+  .qn button { background: #3a3420; box-shadow: 0 0 0 2px #6b5a28; color: var(--note); }
+  .collapsed .qn { display: none !important; }
+  .sendbar { margin-top: 14px; padding: 10px 12px; background: #24221a; border: 2px solid var(--note); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #fff3cf; }
+  .sendbar b { color: var(--note); font-weight: normal; font-family: 'Galmuri14'; }
+  .sendbar .sp { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .sendbar button.pri { background: var(--note); box-shadow: 2px 2px 0 #9a7a16; }
+  .sendrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; }
+  .sendrow .sp { margin-left: auto; display: flex; gap: 6px; }
+  button.big { font-size: 14px; padding: 8px 16px; }
+  #notes-panel button.pri { background: var(--note); box-shadow: 2px 2px 0 #9a7a16; }
+  #notes-panel .nlist { max-height: 420px; }
   .flash-note { animation: fn 1.2s; } @keyframes fn { 0%, 40% { box-shadow: 0 0 0 4px #fff; } }
   #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--navy); padding: 6px 14px; display: none; z-index: 20; }
 </style>
@@ -165,14 +184,9 @@
   <div id="banner"></div>
   <div class="help">
     <b>보는 법</b> 위 카드가 게임 진행 순서예요. 카드를 누르면 아래에 그 단계의 대사(💬)와 플레이(🎯 탄막, 🎮 미니게임 등)가 순서대로 나와요. 오른쪽 화면에서 대사를 게임처럼 넘겨 볼 수 있어요.<br>
-    <b>💡 제안 모드 (기본)</b> 대사는 바뀌지 않아요. 고치고 싶은 대사를 누르거나 💡를 누르면 노란 제안 칸이 열려요. 줄·장면·단계마다 "이렇게 바꿔 줘", "여기 대사 하나 더", "이 장면 빼 줘", "이건 왜 이래?"처럼 적으면 돼요. 빨간 칸은 【작성 필요】예요.<br>
-    <b>보내는 법</b> 다 적으면 <b>📨 제안 보내기</b>를 눌러 채팅에 붙여넣어 주세요. 하나씩 검토해서, 반영할 것과 다르게 하면 좋을 것을 말씀드리고 확인받은 뒤 고칠게요.<br>
+    <b>💡 제안 모드 (기본)</b> 대사는 바뀌지 않아요. 장면마다 아래에 있는 <b>노란 점선 칸</b>에 제안을 적고 Enter를 누르면 하나씩 쌓여요. 특정 줄에 대한 제안이면 칸 왼쪽에서 몇 번 줄인지 고르세요. 대사를 직접 누르거나 💡를 눌러도 그 줄 바로 아래에 적을 수 있어요. 빨간 칸은 【작성 필요】예요.<br>
+    <b>보내는 법</b> 조금씩 적어 두었다가, 다 적으면 맨 아래 <b>📨 제안 보내기</b>로 한 번에 보내 주세요. 하나씩 검토해서, 반영할 것과 다르게 하면 좋을 것을 먼저 말씀드리고 확인받은 뒤 고칠게요.<br>
     <b>✏️ 직접 수정</b> 대사를 그 자리에서 바로 고치는 모드예요 (＋ 줄 추가, ▲▼ 순서, ✕ 삭제, ↶ 되돌리기). 고친 건 📋 수정본 복사로 보내 주세요.
-  </div>
-  <div id="notes-panel">
-    <h3>💡 내 수정 제안 <span id="n-count"></span><span class="sp"><button id="b-notes2" class="pri">📨 제안 보내기</button><button id="b-notes-clear">보낸 제안 비우기</button></span></h3>
-    <div class="nlist" id="nlist"></div>
-    <textarea id="general" placeholder="전체 의견: 특정 대사가 아닌 큰 방향 (예: 간사님 말투를 더 친근하게, 프롤로그를 더 짧게, 이런 장면이 추가됐으면…)"></textarea>
   </div>
   <div class="stats" id="stats"></div>
   <div class="legend">
@@ -201,6 +215,14 @@
         <div class="ctl"><button id="pv-first">⏮</button><button id="pv-prev">◀</button><button id="pv-next" class="pri">다음 ▶</button><span>화면을 눌러도 넘어가요</span></div>
       </div>
     </div>
+  </div>
+
+  <h2>📨 제안 모아서 보내기</h2>
+  <div id="notes-panel">
+    <h3>💡 지금까지 적은 제안 <span id="n-count"></span></h3>
+    <div class="nlist" id="nlist"></div>
+    <textarea id="general" placeholder="전체 의견: 특정 대사가 아닌 큰 방향 (예: 간사님 말투를 더 친근하게, 프롤로그를 더 짧게, 이런 장면이 추가됐으면…)"></textarea>
+    <div class="sendrow"><span class="muted">목록을 누르면 그 자리로 가요. 보낸 뒤 제가 반영을 마치면 비워 주세요.</span><span class="sp"><button id="b-notes-clear">보낸 제안 비우기</button><button id="b-notes2" class="pri big">📨 제안 보내기 (복사해서 채팅에 붙여넣기)</button></span></div>
   </div>
 </div>
 <div id="toast"></div>
@@ -349,14 +371,24 @@
           <div class="ops"><button class="nb ${notesFor(st.id, it.id, k).length ? 'has' : ''}" data-lop="note" title="이 줄에 대한 제안">💡</button><span class="edit-only" style="display:flex;flex-direction:column"><button class="mini" data-lop="add" title="아래에 줄 추가">＋</button><button class="mini" data-lop="up">▲</button><button class="mini" data-lop="down">▼</button><button class="mini" data-lop="del">✕</button></span></div></div>`);
         h.push(notesFor(st.id, it.id, k).map((n) => noteBox(n, 'line')).join(''));
       });
-      h.push(`</div><div class="sfoot edit-only"><button class="mini" data-addline="${ii}">＋ 대사 줄 추가</button></div></div></div>`);
+      h.push(`</div><div class="sfoot edit-only"><button class="mini" data-addline="${ii}">＋ 대사 줄 추가</button></div>
+        <div class="qn suggest-only"><span class="qi">💡</span>
+          <select data-qline="${ii}" title="어느 줄에 대한 제안인지"><option value="">장면 전체</option>${it.lines.map((l, k) => `<option value="${k}">${k + 1}번 줄 · ${esc(l.who)}: ${esc(l.text.slice(0, 12))}…</option>`).join('')}</select>
+          <input data-qin="${ii}" placeholder="이 장면에 제안 적기… (Enter로 추가, 계속 이어서 적을 수 있어요)">
+          <button data-qadd="${ii}">＋ 추가</button></div></div></div>`);
     });
     h.push('</div><div class="adds edit-only"><button data-additem="scene">＋ 대사 장면</button><button data-additem="play">＋ 플레이 구간</button></div>');
+    {
+      const stepN = notes.list.filter((n) => n.step === st.id && n.text.trim()).length, allN = notes.list.filter((n) => n.text.trim()).length;
+      const ni = laneSteps[li + 1];
+      h.push(`<div class="sendbar"><span>💡 이 단계 제안 <b>${stepN}</b>건 · 전체 <b>${allN}</b>건${notes.general.trim() ? ' + 전체 의견' : ''}</span>
+        <span class="sp">${ni ? `<button data-gostep="${ni.id}">다음 단계: ${esc(ni.title)} ▶</button>` : ''}<button data-gopanel>📋 제안 모아 보기</button><button class="pri" data-sendall>📨 제안 보내기</button></span></div>`);
+    }
     const ed = $('#editor'); ed.innerHTML = h.join('');
     ed.querySelectorAll('textarea[data-lf], .note textarea').forEach(autoH);
     if (mode === 'suggest') {
-      ed.querySelectorAll('input, textarea[data-lf], textarea[data-f]').forEach((e) => { if (!e.closest('.note')) e.readOnly = true; });
-      ed.querySelectorAll('select').forEach((e) => { if (!e.closest('.note')) e.disabled = true; });
+      ed.querySelectorAll('input, textarea[data-lf], textarea[data-f]').forEach((e) => { if (!e.closest('.note, .qn')) e.readOnly = true; });
+      ed.querySelectorAll('select').forEach((e) => { if (!e.closest('.note, .qn')) e.disabled = true; });
     }
     bindEditor(st);
     bindNotes(st);
@@ -369,7 +401,11 @@
   let mode = localStorage.getItem('jejuStory.mode') || 'suggest';
   const playKey = (it, ii) => 'play:' + ii;
   function notesFor(step, item, line) { return notes.list.filter((n) => n.step === step && n.item === item && n.line === line); }
-  function saveNotes() { localStorage.setItem(NKEY, JSON.stringify(notes)); renderNotesPanel(); renderOverview(); }
+  function saveNotes() {
+    localStorage.setItem(NKEY, JSON.stringify(notes)); renderNotesPanel(); renderOverview();
+    const sb = document.querySelector('.sendbar > span');
+    if (sb) sb.innerHTML = `💡 이 단계 제안 <b>${notes.list.filter((n) => n.step === selStep && n.text.trim()).length}</b>건 · 전체 <b>${notes.list.filter((n) => n.text.trim()).length}</b>건${notes.general.trim() ? ' + 전체 의견' : ''}`;
+  }
   function noteBox(n, lvl) {
     return `<div class="note lvl-${lvl}" data-note="${n.id}"><div class="nk">💡 제안<select data-nf="kind">${opt(NKINDS, n.kind)}</select></div>
       <textarea data-nf="text" rows="2" placeholder="${{ line: '예: 이렇게 바꿔 줘 → ○○○ / 이 줄 뒤에 대사 하나 더 / 이 줄 빼 줘 / 말투가 어색해', scene: '예: 이 장면이 너무 길어 / 사장님이 여기서 귤을 주면 좋겠어', step: '예: 이 단계 순서를 바꾸고 싶어 / 여기서 미니게임 하나 더', play: '예: 여기 탄막 말고 미니게임으로' }[lvl]}">${esc(n.text)}</textarea>
@@ -382,14 +418,15 @@
     if (n.line !== null) parts.push(`${n.line + 1}번째 줄`);
     return parts.join(' › ');
   }
-  function addNote(st, item, line, kind) {
-    let n = notes.list.find((x) => x.step === st.id && x.item === item && x.line === line && !x.text.trim());
+  function addNote(st, item, line, kind, text) {
+    let n = text ? null : notes.list.find((x) => x.step === st.id && x.item === item && x.line === line && !x.text.trim());
     if (!n) {
       let itemLabel = '', orig = '';
       if (item && item.startsWith('play:')) { const it = st.items[+item.slice(5)]; itemLabel = `플레이 구간 (${it.kind})`; orig = `${it.kind} (${it.impl}): ${it.text}`; }
       else if (item) { const it = st.items.find((x) => x.id === item); itemLabel = `${it.id} ${it.title}`; if (line !== null) { const l = it.lines[line]; orig = `${l.who}${l.face ? `(${l.face})` : ''}: ${l.text}`; } }
-      n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), step: st.id, stepTitle: st.title, item, itemLabel, line, orig, kind: kind || (line !== null ? '수정' : '기타'), text: '', at: new Date().toISOString() };
+      n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), step: st.id, stepTitle: st.title, item, itemLabel, line, orig, kind: kind || (line !== null ? '수정' : '기타'), text: text || '', at: new Date().toISOString() };
       notes.list.push(n); saveNotes(); renderEditor();
+      if (text) return n;
     }
     setTimeout(() => { const t = document.querySelector(`[data-note="${n.id}"] textarea`); if (t) { t.focus(); t.closest('.note').classList.add('flash-note'); } }, 0);
   }
@@ -406,6 +443,21 @@
       row.querySelector('[data-lop="note"]').onclick = () => addNote(st, sc.id, k);
       if (mode === 'suggest') row.querySelector('textarea[data-lf]').addEventListener('click', () => addNote(st, sc.id, k));
     });
+    ed.querySelectorAll('[data-qin]').forEach((inp) => {
+      const ii = +inp.dataset.qin, sc = st.items[ii], sel = ed.querySelector(`[data-qline="${ii}"]`);
+      const go = () => {
+        const v = inp.value.trim(); if (!v) return inp.focus();
+        const line = sel.value === '' ? null : +sel.value;
+        addNote(st, sc.id, line, null, v);
+        toast('제안을 적었어요 💡');
+        setTimeout(() => { const ni = document.querySelector(`[data-qin="${ii}"]`); if (ni) ni.focus(); }, 0);
+      };
+      inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } };
+      ed.querySelector(`[data-qadd="${ii}"]`).onclick = go;
+    });
+    ed.querySelectorAll('[data-gostep]').forEach((b) => b.onclick = () => { selStep = b.dataset.gostep; persist(); renderOverview(); renderEditor(); $('#detail-title').scrollIntoView({ behavior: 'smooth' }); });
+    ed.querySelectorAll('[data-gopanel]').forEach((b) => b.onclick = () => $('#notes-panel').scrollIntoView({ behavior: 'smooth' }));
+    ed.querySelectorAll('[data-sendall]').forEach((b) => b.onclick = sendNotes);
     ed.querySelectorAll('.note').forEach((box) => {
       const n = notes.list.find((x) => x.id === box.dataset.note); if (!n) return;
       box.querySelector('[data-nf="kind"]').onchange = (e) => { n.kind = e.target.value; saveNotes(); };
