@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 제주 · Jeju Today — 아침 3분이면 오늘 하루 끝</title>
+<meta name="description" content="질문 4개에 답하면 오늘 가기 좋은 제주 오름 3곳을 골라 주는 여행 도우미, 오늘 제주.">
+<style>
+  :root { --tangerine:#F08A24; --sea:#1E6FB8; --basalt:#3B3F45; --cream:#FBF6EE; --line:#E6DED2; --muted:#6B6F75; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--cream); color:var(--basalt); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.6; }
+  a { color:inherit; }
+  .wrap { width:100%; max-width:1000px; margin:0 auto; padding:0 20px; }
+  header.nav { display:flex; align-items:center; justify-content:space-between; padding:16px 0; }
+  .logo { font-weight:800; font-size:20px; text-decoration:none; }
+  .logo small { font-weight:600; font-size:12px; color:var(--muted); margin-left:6px; }
+  .btn { display:inline-block; text-decoration:none; font-weight:800; border-radius:14px; padding:14px 22px; border:2px solid var(--basalt); color:var(--basalt); background:transparent; }
+  .btn.main { background:var(--tangerine); border-color:var(--tangerine); color:var(--basalt); }
+  .btn.sm { padding:8px 14px; font-size:14px; }
+  .btn:focus-visible, a:focus-visible { outline:3px solid var(--sea); outline-offset:3px; }
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:32px; align-items:center; padding:28px 0 48px; }
+  .hero h1 { font-size:clamp(30px,5.2vw,46px); line-height:1.25; margin:10px 0 14px; letter-spacing:-.5px; }
+  .hero h1 em { font-style:normal; color:var(--tangerine); }
+  .hero p.lead { font-size:18px; color:#4a4e54; margin:0 0 22px; max-width:30em; }
+  .cta { display:flex; flex-wrap:wrap; gap:10px; }
+  .pill { display:inline-block; font-size:13px; font-weight:700; background:#FEF1E3; color:#7A3E04; border-radius:999px; padding:4px 12px; }
+  .phone { background:#fff; border:1px solid var(--line); border-radius:28px; padding:14px; box-shadow:0 18px 40px rgba(59,63,69,.14); max-width:340px; margin:0 auto; transform:rotate(2deg); }
+  .phone .bub { display:flex; gap:8px; align-items:flex-start; margin-bottom:10px; }
+  .phone .face { flex:none; width:34px; height:34px; border-radius:50%; background:var(--tangerine); display:grid; place-items:center; font-size:18px; }
+  .phone .say { background:var(--cream); border-radius:4px 14px 14px 14px; padding:7px 11px; font-size:13px; font-weight:700; }
+  .phone .say span { display:block; font-size:11px; color:var(--muted); font-weight:500; }
+  .mini { border:2px solid var(--tangerine); border-radius:14px; padding:8px; }
+  .mini img { display:block; width:100%; aspect-ratio:472/471; object-fit:cover; border-radius:10px; }
+  .mini h3 { margin:8px 0 4px; font-size:16px; }
+  .mini .f { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
+  .mini .f span { font-size:11px; font-weight:700; background:#FEF1E3; color:#7A3E04; border-radius:999px; padding:2px 9px; }
+  .mini .f span.lv { background:#EEF4FB; color:#17578F; }
+  .mini p { margin:0; font-size:12px; font-weight:600; }
+  .cap { font-size:10px; color:var(--muted); text-align:right; margin:2px 2px 0; }
+  section { padding:44px 0; }
+  section h2 { font-size:clamp(24px,4vw,32px); margin:0 0 8px; }
+  section .sub { color:var(--muted); margin:0 0 26px; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; counter-reset:s; padding:0; list-style:none; margin:0; }
+  .steps li { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; counter-increment:s; }
+  .steps li::before { content:counter(s); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--sea); color:#fff; font-weight:800; margin-bottom:8px; }
+  .steps b { display:block; font-size:18px; margin-bottom:4px; }
+  .steps span { color:#4a4e54; font-size:15px; }
+  .feat { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .feat div { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .feat b { font-size:17px; display:block; margin-bottom:4px; }
+  .feat span { color:#4a4e54; font-size:15px; }
+  .gallery { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .gallery figure { margin:0; }
+  .gallery img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:12px; background:#F4EEE3; }
+  .gallery figcaption { font-size:13px; font-weight:700; margin-top:4px; }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; }
+  .host { display:flex; gap:14px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .host .face { flex:none; width:56px; height:56px; border-radius:50%; background:var(--tangerine); display:grid; place-items:center; font-size:30px; }
+  .host p { margin:0 0 6px; }
+  .host .q { font-weight:800; font-size:18px; }
+  .final { text-align:center; background:var(--basalt); color:var(--cream); border-radius:24px; padding:40px 20px; margin:10px 0 40px; }
+  .final h2 { margin-bottom:6px; }
+  .final p { margin:0 0 18px; color:#E6DED2; }
+  footer { border-top:1px solid var(--line); padding:20px 0 40px; font-size:13px; color:var(--muted); }
+  footer a { margin-right:12px; }
+  @media (max-width:760px) {
+    .hero { grid-template-columns:1fr; }
+    .phone { transform:none; }
+    .steps, .feat { grid-template-columns:1fr; }
+    .gallery { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a class="logo" href="#top">🍊 오늘 제주<small>Jeju Today</small></a>
+    <a class="btn sm main" href="taste.html">시작하기</a>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <span class="pill">제주 오름 여행 도우미</span>
+        <h1>아침 <em>3분</em>이면<br>오늘 하루 끝</h1>
+        <p class="lead">어디를 갈지 검색하느라 아침을 다 쓰지 마세요. 질문 4개에 답하면 고 사장님이 오늘 가기 좋은 오름 세 곳을 골라 드려요.</p>
+        <div class="cta">
+          <a class="btn main" href="taste.html">취향 알려 주고 추천 받기</a>
+          <a class="btn" href="#how">어떻게 쓰나요?</a>
+        </div>
+      </div>
+      <div class="phone" aria-label="추천 결과 화면 미리보기">
+        <div class="bub"><div class="face" aria-hidden="true">🍊</div><div class="say"><span>고 사장님</span>이렇게 다녀와 보세요.</div></div>
+        <div class="mini">
+          <img src="../images/udobong.png" alt="우도봉 일러스트" loading="lazy">
+          <div class="cap">AI로 만든 이미지</div>
+          <h3>우도봉</h3>
+          <div class="f"><span>⏱ 대략 20분</span><span class="lv">⛰ 난이도 쉬움</span></div>
+          <p>우도 간 김에 올라요. 등대까지 길이 넓어요.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="how">
+      <h2>이렇게 써요</h2>
+      <p class="sub">고르기만 하면 돼요. 글자를 길게 입력할 일은 없어요.</p>
+      <ol class="steps">
+        <li><b>취향을 골라요</b><span>누구와 가는지, 얼마나 걸을 수 있는지, 시간은 얼마나 있는지, 어떤 풍경이 좋은지. 버튼만 누르면 돼요.</span></li>
+        <li><b>세 곳을 받아요</b><span>그림과 함께 오름 세 곳이 나와요. 오르는 시간, 난이도, 추천 이유까지 한눈에 보여요.</span></li>
+        <li><b>친구에게 보내요</b><span>마음에 들면 한 번에 복사해서 같이 갈 사람에게 보내요. 마음에 안 들면 다시 받으면 돼요.</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>이런 점이 좋아요</h2>
+      <p class="sub">여행 앱이 아니라, 동네 사장님이 알려 주는 느낌이에요.</p>
+      <div class="feat">
+        <div><b>짧고 다정하게</b><span>한 번에 한 줄씩, 부담 없는 말투로 알려 줘요.</span></div>
+        <div><b>나에게 맞게</b><span>걷는 힘보다 어려운 오름은 빼고, 고른 풍경과 시간에 맞춰요.</span></div>
+        <div><b>비 오는 날도 챙겨요</b><span>비 오는 날에는 비를 맞아도 괜찮은 곳만 골라요.</span></div>
+        <div><b>솔직하게 알려 줘요</b><span>확실하지 않은 시간과 운영 정보에는 "가기 전에 확인해요"를 꼭 붙여요.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>오름 구경하기</h2>
+      <p class="sub">추천 카드에 이런 그림이 함께 나와요.</p>
+      <div class="gallery">
+        <figure><img src="../images/seongsan-ilchulbong.png" alt="성산일출봉 일러스트" loading="lazy"><figcaption>성산일출봉</figcaption></figure>
+        <figure><img src="../images/saebyeol.png" alt="새별오름 일러스트" loading="lazy"><figcaption>새별오름</figcaption></figure>
+        <figure><img src="../images/geumoreum.png" alt="금오름 일러스트" loading="lazy"><figcaption>금오름</figcaption></figure>
+        <figure><img src="../images/sarabong.png" alt="사라봉 일러스트" loading="lazy"><figcaption>사라봉</figcaption></figure>
+      </div>
+      <p class="note">그림은 모두 AI로 만든 일러스트예요. 실제 모습과 다를 수 있어요.</p>
+    </section>
+
+    <section>
+      <h2>길잡이, 고 사장님</h2>
+      <div class="host">
+        <div class="face" aria-hidden="true">🍊</div>
+        <div>
+          <p class="q">"어서 와요. 오늘 하루, 3분이면 정해요."</p>
+          <p>제주에서 게스트하우스를 하는 동네 사장님이에요. 길게 설명하지 않고, 꼭 필요한 말만 짧게 건네요.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="final">
+      <h2>오늘은 어느 오름으로 갈까요?</h2>
+      <p>질문 4개면 끝나요.</p>
+      <a class="btn main" href="taste.html">지금 시작하기</a>
+    </div>
+  </main>
+
+  <footer>
+    <p><a href="home.html">앱 홈</a><a href="concept.html">콘셉트 보드</a><a href="data.html">오름 데이터</a></p>
+    <p>오름 정보(시간·난이도·운영)는 일반 지식으로 정리한 초안이라 틀릴 수 있어요. 가기 전에 꼭 확인해 주세요. 부트캠프 과제용으로 만든 앱이에요.</p>
+  </footer>
+</div>
+</body>
+</html>
