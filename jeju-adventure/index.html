@@ -20,7 +20,7 @@
       <button id="btn-settings" class="title-hit small s1" aria-label="설정"></button>
       <button id="btn-quit" class="title-hit small s2" aria-label="종료"></button>
     </div>
-    <p class="title-ver">PROTOTYPE v0.5</p>
+    <p class="title-ver">PROTOTYPE v0.6</p>
     <div id="title-panel" hidden>
       <div class="panel-box">
         <h2>설정</h2>
@@ -93,6 +93,24 @@
     </nav>
   </section>
 
+  <!-- 필드(사냥터) -->
+  <section id="field" hidden>
+    <canvas id="field-cv" width="176" height="380"></canvas>
+    <div class="field-hud">
+      <div class="fh-row"><span id="field-lv">Lv.1</span><span class="fh-exp"><span id="field-exp"></span></span><span id="field-gold">🍊 +0</span></div>
+      <div class="fh-row"><span id="field-hearts"></span><span id="field-name"></span><button id="field-quit" class="pixel-btn small">↩ 지도</button></div>
+    </div>
+    <div id="field-boss" hidden><span>슈바르방</span><div class="bb"><div id="field-boss-bar"></div></div></div>
+    <div id="field-banner"></div>
+    <div id="field-sign" hidden></div>
+    <div id="field-big" hidden></div>
+    <div id="field-pad">
+      <div id="field-joy" hidden><div id="field-knob"></div></div>
+      <p id="field-help" hidden>화면 아무 곳이나 누른 채 끌면 움직여요<br>⚔ 버튼으로 공격! 맨 위 ▲까지 가면 도착</p>
+      <button id="field-atk" aria-label="공격">⚔</button>
+    </div>
+  </section>
+
   <!-- 비주얼 노벨 -->
   <section id="vn" hidden>
     <button id="vn-skip" class="pixel-btn small">건너뛰기 ▶▶</button>
@@ -118,6 +136,8 @@
 </div>
 <script src="data.js"></script>
 <script src="art.js"></script>
+<script src="field-data.js"></script>
+<script src="field.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@ const CATEGORIES = {
   oreum:  { label: '오름', color: '#7ccf4f' },
   forest: { label: '숲',   color: '#2f8f5b' },
   olle:   { label: '올레', color: '#f28c28' },
+  village: { label: '마을', color: '#b08968' },
 };
 
 // 사장님 가게 = 거점 (위치는 임시)
@@ -36,7 +37,18 @@ const SPOTS = [
       { who: 'nar', text: '고개를 돌리자 함덕 바다가 발아래 펼쳐졌다. 에메랄드, 청록, 짙은 파랑. 바다 색이 층층이 나뉜다.' },
       { who: 'me',  text: '내가 떠밀려 온 곳이 저기구나. 여기서 보니 섬이 조금 덜 낯설다.' },
     ] },
-  { id: 'olle19', name: '올레 19코스', cat: 'olle', lat: 33.5350, lon: 126.6330,
+  { id: 'bukchon', name: '북촌 돌하르방공원', cat: 'village', lat: 33.5398, lon: 126.6920, ny: -6,
+    summary: '돌담과 숲 사이로 크고 작은 돌하르방이 서 있는 북촌리의 공원.',
+    desc: '조천읍 북촌리에 있는 야외 공원으로, 여러 생김새의 돌하르방 석상이 숲길과 돌담 사이에 서 있어요. 지역마다 조금씩 다른 돌하르방의 표정과 모자 모양을 비교해 보는 재미가 있어요. (운영 시간과 입장료는 방문 전에 확인하세요.)',
+    info: { time: '40분~1시간', best: '흐린 날에도 좋아요', tip: '웃는 하르방, 졸린 하르방… 마음에 드는 표정을 하나 찾아보세요.' },
+    note: '게임 속 이야기(슈바르방)는 지어낸 것이에요.',
+    scene: { type: 'olle' },
+    feel: [
+      { who: 'nar', text: '돌담 너머로 크고 작은 돌하르방들이 줄지어 서 있다.' },
+      { who: 'me',  text: '표정이 다 달라… 웃는 하르방, 졸린 하르방, 심술 난 하르방.' },
+      { who: 'nar', text: '아까 그 슈바르방은 공원 입구에 얌전히 서 있다. 검은 기운이 빠지니, 꼭 동네 할아버지처럼 순한 얼굴이다.' },
+    ] },
+  { id: 'olle19', name: '올레 19코스', cat: 'olle', loop: 2, lat: 33.5350, lon: 126.6330,
     summary: '조천에서 김녕까지, 바다와 마을과 숲을 잇는 길.',
     desc: '조천만세동산에서 출발해 함덕, 서우봉, 북촌을 지나 김녕까지 이어지는 약 19km의 올레길이에요. 바닷길, 돌담 밭길, 숲길이 골고루 섞여 있어서 지루할 틈이 없어요. 파란 리본과 주황 리본, 화살표만 따라가면 길을 잃지 않아요. 한 번에 다 걷기 어렵다면 함덕에서 김녕까지 절반만 걸어도 충분해요.',
     info: { time: '전 구간 6~7시간', best: '선선한 봄·가을', tip: '편의점이 드문 구간이 있으니 물은 미리 챙기세요.' },
@@ -66,7 +78,7 @@ const SPOTS = [
       { who: 'nar', text: '멀리 하얀 풍력발전기가 느릿느릿 돌아간다. 바람이 세다는 게 눈으로 보인다.' },
       { who: 'me',  text: '물빛이 함덕이랑 또 달라. 더 맑고, 더 차가워 보여.' },
     ] },
-  { id: 'olle20', name: '올레 20코스', cat: 'olle', lat: 33.5580, lon: 126.7530, ny: 8,
+  { id: 'olle20', name: '올레 20코스', cat: 'olle', loop: 2, lat: 33.5580, lon: 126.7530, ny: 8,
     summary: '김녕에서 세화까지, 동쪽 바닷마을을 따라 걷는 길.',
     desc: '김녕서포구에서 출발해 월정리, 행원, 평대를 지나 세화의 해녀박물관까지 이어지는 약 17km의 올레길이에요. 대부분 바다를 끼고 걷는 길이라 풍경이 시원하고, 작은 포구와 바닷마을을 차례로 지나요. 중간에 월정리 카페 거리에서 쉬어 가기 좋아요.',
     info: { time: '전 구간 5~6시간', best: '바람 약한 날', tip: '그늘이 적은 구간이 길어서 모자와 선크림은 필수예요.' },
@@ -152,9 +164,9 @@ const SPOTS = [
 
 // 지도 위 길: 이어진 곳만 갈 수 있어요
 const EDGES = [
-  ['base', 'hamdeok'], ['hamdeok', 'seoubong'], ['base', 'olle19'], ['seoubong', 'uofn'],
+  ['base', 'hamdeok'], ['hamdeok', 'seoubong'], ['base', 'olle19'], ['seoubong', 'uofn'], ['seoubong', 'bukchon'],
   ['seoubong', 'dongbaek'], ['seoubong', 'gimnyeong'], ['gimnyeong', 'olle20'],
-  ['gimnyeong', 'manjang'], ['olle20', 'woljeong'], ['woljeong', 'sehwa'],
+  ['gimnyeong', 'manjang'], ['gimnyeong', 'woljeong'], ['woljeong', 'sehwa'],
   ['dongbaek', 'manjang'], ['manjang', 'bijarim'], ['bijarim', 'darangshi'],
   ['darangshi', 'akkeun'], ['akkeun', 'yongnuni'], ['sehwa', 'darangshi'],
 ];
@@ -222,6 +234,7 @@ const MAIN_QUESTS = [
       { who: 'owner', face: 'smile', bg: 'shop', text: '자, 첫 번째 훈련은 걷기우다! 가게 앞 함덕 바당까지 걸어갔다 옵서.' },
       { who: 'owner', face: 'basic', text: '바당 기운도 받고 옵서. 물빛이 하영 고와마씸!' },
       { who: 'sys', text: '초보자 안내: 지도에서 느낌표(!)가 뜬 곳을 누르고 「가보기」를 누르면 걸어가요.' },
+      { who: 'sys', text: '가는 길엔 몹들이 나와요! 화면을 누른 채 끌면 움직이고, ⚔ 버튼으로 사냥해요. 맨 위까지 가면 도착!' },
     ],
     report: [
       { who: 'owner', face: 'smile', bg: 'shop', text: '잘 걸었수다! 함덕 바당 곱지예? 이 맛에 이디 사는 거우다.' },
@@ -235,14 +248,15 @@ const MAIN_QUESTS = [
     report: [
       { who: 'owner', face: 'smile', bg: 'shop', text: '서우봉 올라갔다 왔수과? 다리 안 아프우꽈? 하하, 체력 좋수다!' },
     ] },
-  { id: 'q-path', spot: 'olle19', title: '[기본 훈련 3] 길 찾기 훈련: 올레 리본 따라가기',
+  { id: 'q-hunt', spot: 'bukchon', title: '[기본 훈련 3] 사냥 훈련: 북촌 돌하르방공원',
     give: [
-      { who: 'owner', face: 'basic', text: '세 번째는 길 찾기 훈련! 올레길엔 파란 리본이영 주황 리본이 달려 있수다.' },
-      { who: 'owner', face: 'smile', text: '그 리본만 따라가민 길 잃을 일 없수다. 올레 19코스 한번 걸어봅서.' },
+      { who: 'owner', face: 'basic', text: '세 번째는 사냥 훈련이우다! 서우봉 너머 북촌 돌담길에 {몬스터}가 자꾸 나왐수다.' },
+      { who: 'owner', face: 'surprise', text: '원래 마을 지키던 돌하르방인디, 악령 기운에 물들엉 사나워진 거우다.' },
+      { who: 'owner', face: 'smile', text: '부숴불지 말고, 정신 차리게만 해줍서! 그래야 다시 마을을 지켜주주.' },
     ],
     report: [
-      { who: 'owner', face: 'surprise', bg: 'shop', text: '리본 잘 따라갔수과? 이제 함덕 마을은 다 꿰었수다!' },
-      { who: 'owner', face: 'basic', text: '경헌디… 걸으멍 돌담 새로 기웃거리는 {몬스터} 못 봤수과? 점점 마을 쪽으로 내려왐수다.' },
+      { who: 'owner', face: 'surprise', bg: 'shop', text: '{몬스터}를 정신 차리게 했수과?! 진짜 용사님이우다!' },
+      { who: 'owner', face: 'basic', text: '물든 신들도 경 하나씩 되찾으민 되는 거우다. 제주가 사람 잘 불렀수다.' },
       { who: 'sys', text: '🎖 함덕 마을 기본 훈련 완료! 칭호 「초보 용사」를 얻었다.' },
     ] },
   { id: 'q-home', spot: 'uofn', title: '[전직 퀘스트] 제주열방대학으로',

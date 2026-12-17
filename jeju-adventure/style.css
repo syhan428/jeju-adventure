@@ -185,3 +185,39 @@ button { font-family: inherit; }
 #vn-input label { font-size: 12px; color: var(--accent); width: 100%; }
 #vn-input input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 6px 8px; background: #15183a; color: var(--cream); border: 2px solid var(--accent); }
 #vn-text.msg { color: #dfe6ff; }
+
+/* 필드(사냥터) */
+#field { position: absolute; inset: 0; z-index: 30; background: #10132a; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#field[hidden] { display: none; }
+#field-cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.field-hud { position: absolute; left: 0; right: 0; top: 0; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; background: linear-gradient(rgba(16,19,42,.85), rgba(16,19,42,0)); pointer-events: none; z-index: 2; }
+.fh-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #fff; text-shadow: 1px 1px 0 #000; }
+.fh-row button { pointer-events: auto; margin: 0 0 0 auto; }
+#field-lv { color: #ffd84a; font-weight: bold; }
+.fh-exp { flex: 1; height: 6px; background: rgba(0,0,0,.5); box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+#field-exp { display: block; height: 100%; width: 0; background: #9fe870; transition: width .2s; }
+#field-hearts { display: flex; gap: 2px; }
+#field-hearts i { width: 10px; height: 9px; background: #3a2030; clip-path: polygon(50% 100%, 0 35%, 15% 0, 50% 20%, 85% 0, 100% 35%); }
+#field-hearts i.on { background: #ff4d5e; }
+#field-name { font-size: 11px; color: var(--cream); opacity: .9; }
+#field-boss { position: absolute; left: 12%; right: 12%; top: 54px; z-index: 2; text-align: center; font-size: 11px; color: #ffb0b0; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+#field-boss[hidden] { display: none; }
+#field-boss .bb { height: 7px; margin-top: 2px; background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px #ffb0b0; }
+#field-boss-bar { height: 100%; width: 100%; background: linear-gradient(#ff5a6a, #b0203a); transition: width .15s; }
+#field-banner { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; opacity: 0; z-index: 3; }
+#field-banner.show { animation: field-banner 2.6s ease-out forwards; }
+#field-banner small { display: block; font-size: 11px; color: #cfe8ff; letter-spacing: 2px; }
+#field-banner b { display: inline-block; margin-top: 4px; padding: 6px 18px; font-size: 20px; color: #fff; background: linear-gradient(90deg, rgba(16,19,42,0), rgba(16,19,42,.85) 20%, rgba(16,19,42,.85) 80%, rgba(16,19,42,0)); text-shadow: 2px 2px 0 #2a5fb0; letter-spacing: 2px; }
+@keyframes field-banner { 0% { opacity: 0; transform: translateY(8px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#field-sign { position: absolute; left: 10px; right: 10px; top: 64px; padding: 6px 10px; z-index: 3; font-size: 12px; color: #3a2610; background: #f3dcaa; box-shadow: 0 0 0 2px #8a5a2b; pointer-events: none; }
+#field-sign[hidden], #field-big[hidden], #field-joy[hidden], #field-help[hidden] { display: none; }
+#field-big { position: absolute; left: 6%; right: 6%; top: 40%; z-index: 4; text-align: center; padding: 10px; font-size: 16px; color: #ffe14a; background: rgba(16,19,42,.88); box-shadow: 0 0 0 2px var(--cream); text-shadow: 2px 2px 0 #000; pointer-events: none; }
+#field-big small { display: block; margin-top: 6px; font-size: 11px; color: #fff; }
+#field-pad { position: absolute; inset: 0; z-index: 1; }
+#field-joy { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: rgba(255,255,255,.12); box-shadow: 0 0 0 2px rgba(255,255,255,.45); pointer-events: none; }
+#field-knob { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.55); transform: translate(-50%,-50%); }
+#field-atk { position: absolute; right: 18px; bottom: 28px; width: 74px; height: 74px; border-radius: 50%; border: 0; font-size: 30px; color: #fff; background: radial-gradient(circle at 35% 30%, #ff8a5a, #c8312b); box-shadow: 0 0 0 3px var(--cream), 0 4px 0 3px #6b1a16; touch-action: none; }
+#field-atk:active { transform: translateY(3px); box-shadow: 0 0 0 3px var(--cream), 0 1px 0 3px #6b1a16; }
+#field-help { position: absolute; left: 0; right: 0; bottom: 120px; margin: 0; text-align: center; font-size: 12px; color: #fff; text-shadow: 1px 1px 0 #000; pointer-events: none; animation: help-blink 1.2s steps(2) infinite; }
+@keyframes help-blink { 50% { opacity: .55; } }
+.route-line { margin: 6px 0; padding: 5px 8px; font-size: 12px; background: rgba(200,49,43,.18); box-shadow: inset 3px 0 0 #c8312b; }

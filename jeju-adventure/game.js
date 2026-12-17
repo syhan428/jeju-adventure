@@ -3,7 +3,7 @@
   'use strict';
 
   const $ = (s) => document.querySelector(s);
-  const SAVE_KEY = 'jejuAdventure.v4'; // v4: 기본 훈련 퀘스트로 순서가 바뀌어 새로 시작
+  const SAVE_KEY = 'jejuAdventure.v5'; // v5: 사냥 필드와 사냥 훈련 퀘스트가 생겨 새로 시작
   const W = 480, H = 300;
   const BOUNDS = { lonMin: 126.62, lonMax: 126.88, latMin: 33.45, latMax: 33.585 };
   const spotById = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
@@ -22,6 +22,9 @@
     tangerine: 0,
     daily: null,
     playerName: '',         // 프롤로그에서 입력한 주인공 이름
+    lv: 1, exp: 0,          // 필드 사냥 레벨
+    routes: {},             // 돌파한 필드: routeId -> 날짜
+    loop: 1,                // 회차 (올레 19·20코스는 2회차에 열림)
   });
   let state = load();
   function load() {
@@ -57,7 +60,17 @@
   const neighbors = (id) => EDGES.filter((e) => e.includes(id)).map((e) => (e[0] === id ? e[1] : e[0]));
   // 제주열방대학은 사장님 기본 훈련을 다 마치고 전직 퀘스트를 받아야 길이 열림
   const homeUnlocked = () => state.homeFound || state.quest.index >= MAIN_QUESTS.findIndex((q) => q.id === 'q-home');
-  const isReachable = (id) => (id === 'uofn' && !homeUnlocked() ? false : isExplored(id) || neighbors(id).some(isExplored));
+  const loopLocked = (id) => (spotById[id]?.loop || 1) > (state.loop || 1);
+  const isReachable = (id) => (loopLocked(id) || (id === 'uofn' && !homeUnlocked()) ? false : isExplored(id) || neighbors(id).some((n) => isExplored(n) && !loopLocked(n)));
+  // 필드: 두 장소 사이 길마다 사냥터가 있음
+  const routeBetween = (a, b) => ROUTES.find((r) => (r.from === a && r.to === b) || (r.from === b && r.to === a));
+  function pathTo(from, to) {
+    const prev = { [from]: null }, q = [from];
+    while (q.length) { const c = q.shift(); if (c === to) break; for (const n of neighbors(c)) if (!(n in prev) && (n === to || isExplored(n)) && !loopLocked(n)) { prev[n] = c; q.push(n); } }
+    if (!(to in prev)) return [from, to];
+    const path = []; for (let c = to; c !== null; c = prev[c]) path.unshift(c);
+    return path;
+  }
   const fmtTime = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`;
   function toast(msg, ms = 2400) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
@@ -294,7 +307,7 @@
     if (id === 'base') return '사장님 가게 · 언제든 돌아올 수 있는 거점';
     if (id === 'uofn') return state.homeFound ? '🏠 첫 번째 베이스' : isReachable('uofn') ? '갈 수 있어요' : '🔒 아직 길이 없어요';
     const st = spotState(id);
-    return st === 'verified' ? '★ 현장 인증 완료' : st === 'done' ? '✓ 탐험 완료' : st === 'open' ? '갈 수 있어요' : '🔒 아직 길이 없어요';
+    return st === 'verified' ? '★ 현장 인증 완료' : st === 'done' ? '✓ 탐험 완료' : st === 'open' ? '갈 수 있어요' : loopLocked(id) ? '🔒 2회차에 열려요' : '🔒 아직 길이 없어요';
   }
   function showTip(id, el) {
     const s = spotById[id], tip = $('#tooltip');
@@ -347,9 +360,12 @@
           <li>💡 ${s.info.tip}</li>
         </ul>
         ${s.note ? `<p class="note">※ ${s.note}</p>` : ''}
+        ${routeLine(s.id)}
+        ${loopLocked(s.id) ? '<p class="note">※ 올레길은 섬 동쪽 끝 1코스부터 차례로 열려요. 19·20코스는 섬을 한 바퀴 돌고 함덕에 다시 올 때(2회차) 열려요.</p>' : ''}
         <div class="btn-row">
           <button class="pixel-btn primary" id="btn-go" ${st === 'locked' ? 'disabled' : ''}>
-            ${st === 'locked' ? '🔒 이어진 곳을 먼저 탐험' : here ? '👀 다시 둘러보기' : state.explored[s.id] ? '🚶 다시 가보기' : '🚶 가보기'}</button>
+            ${st === 'locked' ? (loopLocked(s.id) ? '🔒 2회차에 열려요' : '🔒 이어진 곳을 먼저 탐험') : here ? '👀 다시 둘러보기' : state.explored[s.id] ? '🚶 다시 가보기' : '🚶 가보기'}</button>
+          ${huntBtn(s.id)}
           <button class="pixel-btn gps" id="btn-gps" ${state.verified[s.id] ? 'disabled' : ''}>
             ${state.verified[s.id] ? '★ 인증 완료' : '📍 현장 인증 (실제 방문)'}</button>
         </div>
@@ -357,13 +373,45 @@
       const g = $('#btn-gps'); if (g) g.onclick = () => verifyGPS(s.id);
     }
     const go = $('#btn-go'); if (go) go.onclick = () => travel(s.id);
+    const hb = $('#btn-hunt'); if (hb) hb.onclick = () => { const r = routeBetween(state.player.at, s.id); if (r) enterField(r, state.player.at, s.id, () => arrive(s.id)); };
   }
 
   // ---------- 이동과 도착 ----------
+  function routeLine(id) {
+    const at = state.player.at, path = at ? pathTo(at, id) : [];
+    for (let i = 1; i < path.length; i++) {
+      const r = routeBetween(path[i - 1], path[i]);
+      if (r && !state.routes[r.id]) return `<p class="route-line">🗡 가는 길: <b>${r.name}</b> (${[...new Set(Object.values(r.mobs).map((m) => FIELD.MOBS[m].name))].join(' · ')}${r.boss ? ' · 보스 ' + MONSTER_NAME : ''})</p>`;
+    }
+    return '';
+  }
+  function huntBtn(id) {
+    const r = state.player.at && routeBetween(state.player.at, id);
+    return r && state.routes[r.id] ? `<button class="pixel-btn" id="btn-hunt">🗡 ${r.name} 사냥하며 가기</button>` : '';
+  }
+  // 필드에 들어가기: 다 지나가면 b에 도착한 것으로 하고 then()
+  function enterField(route, a, b, then) {
+    const pa = pos(a); state.player.x = pa.x; state.player.y = pa.y; state.player.at = a;
+    FIELD.start(route, {
+      lv: state.lv, exp: state.exp, cleared: !!state.routes[route.id], firstTime: !Object.keys(state.routes).length,
+      onExp: (lv, exp) => { state.lv = lv; state.exp = exp; save(); },
+      onTangerine: (n) => { addTangerine(n); save(); },
+      onClear: () => { state.routes[route.id] = state.routes[route.id] || today(); const pb = pos(b); state.player.x = pb.x; state.player.y = pb.y; state.player.at = b; save(); renderAll(); centerOn(pb.x, pb.y); then(); },
+      onFail: () => { save(); renderAll(); toast('정신을 차려 보니 출발했던 곳이다. 레벨을 올려서 다시 가 보자!', 3000); },
+      onQuit: () => { save(); renderAll(); },
+    });
+  }
+
   function travel(id) {
-    if (walk) return;
+    if (walk || FIELD.active()) return;
     if (id !== 'base' && !isReachable(id)) return;
     if (state.player.at === id) { arrive(id); return; }
+    // 가는 길에 아직 돌파하지 않은 필드가 있으면, 그 필드부터 지나간다
+    const path = pathTo(state.player.at, id);
+    for (let i = 1; i < path.length; i++) {
+      const r = routeBetween(path[i - 1], path[i]);
+      if (r && !state.routes[r.id]) { const b = path[i]; enterField(r, path[i - 1], b, () => (b === id ? arrive(id) : travel(id))); return; }
+    }
     const to = pos(id), from = { x: state.player.x, y: state.player.y };
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
     switchTab('map');
@@ -549,8 +597,8 @@
     const count = evening ? 1 : Math.max(1, Math.min(3, Math.floor((sunsetH + 1 - start) / 1.8)));
 
     // 장소 고르기
-    let pool = SPOTS.filter((s) => !state.verified[s.id]);
-    if (pool.length < count) pool = SPOTS.slice();
+    let pool = SPOTS.filter((s) => !state.verified[s.id] && !loopLocked(s.id));
+    if (pool.length < count) pool = SPOTS.filter((s) => !loopLocked(s.id));
     if (wet || windy || hazy) pool = pool.filter((s) => s.cat !== 'oreum');
     if (wet) { const f = pool.filter((s) => s.cat === 'forest'); if (f.length >= count) pool = f; }
     if (evening) { const sea = pool.filter((s) => s.cat === 'sea'); if (sea.length) pool = sea; }
@@ -675,7 +723,7 @@
   function renderAll() {
     const n = Object.keys(state.explored).length, v = Object.keys(state.verified).length;
     $('#progress-text').textContent = `탐험 ${n}/${SPOTS.length} · ★${v}`;
-    $('#tangerine').textContent = `🍊 ${state.tangerine}`;
+    $('#tangerine').textContent = `Lv.${state.lv} · 🍊 ${state.tangerine}`;
     $('#progress-bar').style.width = (n / SPOTS.length * 100) + '%';
     renderHits(); renderSpotPanel(); renderQuest(); renderDex();
   }
@@ -705,7 +753,7 @@
   // ---------- 시작 ----------
   function loop(t) {
     if (!$('#vn').hidden) ART.drawScene(vnBg, vn.scene, t);
-    else if ($('#game-screen').classList.contains('active') && $('#tab-map').classList.contains('active')) drawMap(t);
+    else if (!FIELD.active() && $('#game-screen').classList.contains('active') && $('#tab-map').classList.contains('active')) drawMap(t);
     requestAnimationFrame(loop);
   }
 
