@@ -35,11 +35,31 @@
   .course { margin:0; font-size:14px; color:#4a4e54; }
   .check { margin-top:8px; font-size:12px; color:#9A4F06; }
   .note { font-size:13px; color:var(--muted); margin:8px 0; }
-  .again { display:block; text-align:center; text-decoration:none; border:2px solid var(--basalt); color:var(--basalt); border-radius:14px; padding:14px; font-weight:800; margin-top:16px; }
-  #load { color:var(--muted); text-align:center; padding:24px 0; font-weight:600; }
-  #load .dots::after { content:""; animation:dots 1.2s steps(4,end) infinite; }
   @keyframes dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} }
-  #load small { display:block; font-weight:400; margin-top:4px; }
+  .loading { text-align:center; padding:8px 0 4px; color:var(--muted); font-weight:600; }
+  .loading .bounce { font-size:44px; display:inline-block; animation:hop .9s ease-in-out infinite; }
+  .loading .lmsg { margin:6px 0 2px; color:var(--basalt); }
+  .loading .lmsg .dots::after { content:""; animation:dots 1.2s steps(4,end) infinite; }
+  .loading small { display:block; font-weight:400; min-height:1.2em; margin-bottom:10px; }
+  .sk { height:230px; border-radius:14px; margin-bottom:12px; background:linear-gradient(100deg,#F4EEE3 30%,#FFFFFF 50%,#F4EEE3 70%); background-size:300% 100%; animation:shine 1.4s linear infinite; }
+  @keyframes hop { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes shine { from{background-position:100% 0} to{background-position:0 0} }
+  @media (prefers-reduced-motion: reduce) { .loading .bounce, .sk, .loading .lmsg .dots::after { animation:none; } }
+  .facts { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+  .fact { font-size:13px; font-weight:700; background:#FEF1E3; color:#7A3E04; border-radius:999px; padding:3px 11px; }
+  .fact.lv { background:#EEF4FB; color:#17578F; }
+  .actions { display:grid; gap:10px; margin-top:16px; }
+  .btn { display:block; width:100%; text-align:center; text-decoration:none; font:inherit; font-weight:800; border-radius:14px; padding:14px; cursor:pointer; border:2px solid var(--basalt); background:transparent; color:var(--basalt); }
+  .btn.main { background:var(--tangerine); border-color:var(--tangerine); color:var(--basalt); }
+  .btn.blue { border-color:var(--sea); color:var(--sea); }
+  .btn:focus-visible { outline:3px solid var(--sea); outline-offset:2px; }
+  .empty { text-align:center; padding:8px 4px 0; }
+  .empty .pic { max-width:240px; margin:0 auto 10px; }
+  .empty h2 { margin:0 0 6px; font-size:20px; }
+  .empty p { margin:0 0 6px; color:#4a4e54; }
+  .empty .tips { text-align:left; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 14px 10px 30px; margin:12px 0 0; font-size:14px; }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--basalt); color:#fff; padding:10px 16px; border-radius:999px; font-weight:700; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .toast.on { opacity:1; }
 </style>
 </head>
 <body>
@@ -49,13 +69,14 @@
     <div class="face" aria-hidden="true">🍊</div>
     <div class="bubble"><span class="who">고 사장님</span><span id="say">추천을 고르는 중이에요. 잠깐만요.</span></div>
   </div>
-  <h1>오늘 이 세 곳 어때요?</h1>
+  <h1 id="title">오늘 이 세 곳 어때요?</h1>
   <div class="chips" id="chips"></div>
   <div id="src"></div>
-  <div id="list"><p id="load" role="status">추천을 고르는 중<span class="dots"></span><small id="wait"></small></p></div>
+  <div id="list"></div>
   <div class="note" id="note"></div>
-  <a class="again" href="taste.html">취향 다시 고르기</a>
+  <div class="actions" id="actions" hidden></div>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="config.local.js" onerror="void 0"></script><!-- 내 컴퓨터 전용(없어도 됨, .gitignore로 올라가지 않음) -->
@@ -77,31 +98,127 @@ function pic(o) {
   return `<figure class="pic"><img src="${IMG_DIR}${esc(o.image)}" alt="${esc(o.name)} 일러스트" loading="lazy" onerror="this.parentNode.innerHTML=DEFAULT_SVG"><figcaption>AI로 만든 이미지</figcaption></figure>`;
 }
 
-async function main() {
-  if (!answers.who || !answers.walk || !answers.time || !answers.view) {
-    $('list').innerHTML = '<p>고른 취향이 없어요. 처음부터 골라 볼까요?</p>'; $('say').textContent = '아직 취향을 못 들었어요.'; return;
-  }
+// ---- 로딩 화면 ----
+const LOAD_MSGS = ['취향을 읽는 중이에요', '오름 지도를 펼치는 중이에요', '딱 맞는 길을 고르는 중이에요'];
+let loadTimer = null;
+function showLoading() {
+  $('list').innerHTML = `<div class="loading" id="load" role="status" aria-live="polite"><div class="bounce" aria-hidden="true">🍊</div>
+    <p class="lmsg">추천을 고르는 중<span class="dots"></span></p><small id="wait">${LOAD_MSGS[0]}</small><div class="sk"></div><div class="sk"></div></div>`;
+  $('say').textContent = '추천을 고르는 중이에요. 잠깐만요.';
+  $('src').innerHTML = ''; $('note').textContent = ''; $('actions').hidden = true; $('title').textContent = '오늘 이 세 곳 어때요?';
+  let n = 0; const t0 = Date.now();
+  clearInterval(loadTimer);
+  loadTimer = setInterval(() => {
+    n++; const w = $('wait'); if (!w) return;
+    const secs = Math.round((Date.now() - t0) / 1000);
+    w.textContent = LOAD_MSGS[n % LOAD_MSGS.length] + (AI_CONFIG.mode === 'endpoint' && secs >= 5 ? ' · ' + secs + '초째' : '');
+  }, 2000);
+}
+function stopLoading() { clearInterval(loadTimer); loadTimer = null; }
+
+// ---- 버튼 ----
+function actionsHTML(kind) {
+  const again = '<button class="btn main" type="button" id="again">다시 추천 받기</button>';
+  const copy = '<button class="btn blue" type="button" id="copy">결과 복사하기</button>';
+  const taste = '<a class="btn" href="taste.html">취향 바꾸기</a>';
+  if (kind === 'result') return again + copy + taste;
+  const rainOff = ctx.rain ? '<a class="btn main" href="' + esc(location.pathname + '?' + new URLSearchParams({ ...answers }).toString()) + '">비 오는 날 말고 다시 보기</a>' : '';
+  return rainOff + taste;
+}
+function setActions(kind) {
+  $('actions').innerHTML = actionsHTML(kind); $('actions').hidden = false;
+  if ($('again')) $('again').onclick = () => run(true);
+  if ($('copy')) $('copy').onclick = copyResult;
+}
+
+// ---- 결과 · 빈 결과 ----
+let lastItems = [];
+function renderResult(res) {
+  stopLoading();
   $('chips').innerHTML = Object.values(answers).concat(ctx.rain ? ['비 오는 날'] : []).map((a) => `<span class="chip">${esc(a)}</span>`).join('');
-  const list = (await fetch(AI_CONFIG.oreumsPath).then((r) => r.json())).oreums;
-  const t0 = Date.now();
-  const tick = AI_CONFIG.mode === 'endpoint' ? setInterval(() => { $('wait').textContent = Math.round((Date.now() - t0) / 1000) + '초째 기다리는 중'; }, 1000) : null;
-  const res = await AIRecommend.getRecommendations(list, answers, ctx);
-  if (tick) clearInterval(tick);
-  $('say').textContent = res.items.length ? '이렇게 다녀와 보세요.' : '맞는 곳을 못 찾았어요.';
+  if (!res.items.length) return renderEmpty(res);
+  lastItems = res.items;
+  $('say').textContent = '이렇게 다녀와 보세요.';
+  $('title').textContent = res.items.length === 3 ? '오늘 이 세 곳 어때요?' : '오늘은 이 ' + res.items.length + '곳이 좋아요';
   $('src').innerHTML = res.source === 'ai'
     ? '<div class="src ai">🤖 AI가 골랐어요</div>'
     : `<div class="src rule">📏 규칙으로 골랐어요 <small>(${esc(res.fallbackReason)})</small></div>`;
   $('list').innerHTML = res.items.map((it, i) => `<article class="card ${i === 0 ? 'first' : ''}">
     ${pic(it.o)}
     <div class="head"><span class="num">${i + 1}</span><h2>${esc(it.name)}</h2></div>
-    <p class="meta">${esc(it.o.region)} · 대략 ${it.o.minutes}분 · ${esc(it.o.difficulty)}</p>
+    <div class="facts"><span class="fact">⏱ 오르는 데 대략 ${it.o.minutes}분</span><span class="fact lv">⛰ 난이도 ${esc(it.o.difficulty)}</span></div>
     <p class="reason">${esc(it.reason)}</p>
     <p class="course">${esc(it.course)}</p>
     ${it.o.needsCheck ? '<p class="check">⚠ 시간·운영 정보는 대략이에요. 가기 전에 확인해요.</p>' : ''}
   </article>`).join('');
   $('note').textContent = res.note || '';
+  setActions('result');
 }
-main().catch((e) => { $('list').innerHTML = '<p>불러오지 못했어요. 서버(미리보기)로 열어 주세요.</p>'; console.error(e); });
+function renderEmpty(res) {
+  lastItems = [];
+  $('say').textContent = '이번엔 딱 맞는 곳을 못 찾았어요.';
+  $('title').textContent = '맞는 오름이 없어요';
+  $('src').innerHTML = '';
+  $('list').innerHTML = `<section class="empty"><figure class="pic">${DEFAULT_SVG}</figure>
+    <h2>조건을 조금 풀어 볼까요?</h2>
+    <p>${esc(res.note || '고른 조건을 다 만족하는 곳이 목록에 없었어요.')}</p>
+    <ul class="tips"><li>걷는 힘을 한 단계 올려 보세요.</li><li>시간을 조금 더 길게 잡아 보세요.</li>${ctx.rain ? '<li>비 오는 날은 갈 수 있는 곳이 적어요. 날씨를 빼고 다시 볼 수 있어요.</li>' : ''}</ul></section>`;
+  $('note').textContent = '';
+  setActions('empty');
+}
+function renderError() {
+  stopLoading(); lastItems = [];
+  $('say').textContent = '앗, 불러오지 못했어요.';
+  $('list').innerHTML = '<section class="empty"><h2>목록을 불러오지 못했어요</h2><p>잠깐 뒤에 다시 해 보거나, 서버(미리보기)로 열어 주세요.</p></section>';
+  $('actions').innerHTML = '<button class="btn main" type="button" id="retry">다시 해 보기</button><a class="btn" href="taste.html">취향 바꾸기</a>'; $('actions').hidden = false;
+  $('retry').onclick = () => run(false);
+}
+
+// ---- 복사 ----
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
+function shareText() {
+  const lines = ['오늘 제주에서 고른 오름이에요 🍊', ''];
+  lastItems.forEach((it, i) => {
+    lines.push(`${i + 1}. ${it.name} (${it.o.region === '중산간' ? '중산간' : it.o.region + '쪽'} · 오르는 데 대략 ${it.o.minutes}분 · ${it.o.difficulty})`);
+    lines.push('   ' + it.reason);
+    if (it.o.needsCheck) lines.push('   ※ 시간·운영은 가기 전에 확인해요');
+  });
+  lines.push('', '— 오늘 제주 · Jeju Today');
+  return lines.join('\n');
+}
+async function copyResult() {
+  const text = shareText();
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove(); if (!ok) { toast('복사가 안 됐어요. 직접 선택해서 복사해 주세요'); return; }
+  }
+  toast('복사했어요. 친구에게 붙여넣기 해 보세요');
+  $('copy').textContent = '복사했어요 ✓'; setTimeout(() => { if ($('copy')) $('copy').textContent = '결과 복사하기'; }, 2000);
+}
+
+// ---- 실행 ----
+let allList = null; const seen = new Set(); let running = false;
+async function run(again) {
+  if (running) return; running = true;
+  try {
+    showLoading();
+    if (!allList) allList = (await fetch(AI_CONFIG.oreumsPath).then((r) => r.json())).oreums;
+    let list = allList.filter((o) => !seen.has(o.id));
+    if (!again || list.length < 3) { if (again) seen.clear(); list = allList; }   // 다시 받을 땐 앞서 보여 준 곳을 빼고, 모자라면 처음부터
+    const res = await AIRecommend.getRecommendations(list, answers, ctx);
+    res.items.forEach((it) => seen.add(it.id));
+    renderResult(res);
+  } catch (e) { console.error(e); renderError(); }
+  finally { running = false; }
+}
+if (!answers.who || !answers.walk || !answers.time || !answers.view) {
+  $('say').textContent = '아직 취향을 못 들었어요.';
+  $('list').innerHTML = '<section class="empty"><h2>고른 취향이 없어요</h2><p>처음부터 골라 볼까요?</p></section>';
+  $('actions').innerHTML = '<a class="btn main" href="taste.html">취향 고르러 가기</a>'; $('actions').hidden = false;
+} else { run(false); }
 </script>
 </body>
 </html>
