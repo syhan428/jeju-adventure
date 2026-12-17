@@ -17,6 +17,7 @@
   "oreums": [
     {
       "id": "seongsan-ilchulbong",
+      "image": "seongsan-ilchulbong.png",
       "name": "성산일출봉",
       "region": "동",
       "minutes": 25,
@@ -33,6 +34,7 @@
     },
     {
       "id": "darangswi",
+      "image": "darangswi.png",
       "name": "다랑쉬오름",
       "region": "동",
       "minutes": 40,
@@ -50,6 +52,7 @@
     },
     {
       "id": "akkeun-darangswi",
+      "image": "akkeun-darangswi.png",
       "name": "아끈다랑쉬오름",
       "region": "동",
       "minutes": 10,
@@ -66,6 +69,7 @@
     },
     {
       "id": "yongnuni",
+      "image": "yongnuni.png",
       "name": "용눈이오름",
       "region": "동",
       "minutes": 30,
@@ -82,6 +86,7 @@
     },
     {
       "id": "baegyagi",
+      "image": "baegyagi.png",
       "name": "백약이오름",
       "region": "동",
       "minutes": 30,
@@ -98,6 +103,7 @@
     },
     {
       "id": "jimibong",
+      "image": "jimibong.png",
       "name": "지미봉",
       "region": "동",
       "minutes": 30,
@@ -111,6 +117,7 @@
     },
     {
       "id": "udobong",
+      "image": "udobong.png",
       "name": "우도봉",
       "region": "동",
       "minutes": 20,
@@ -128,6 +135,7 @@
     },
     {
       "id": "ttarabi",
+      "image": "ttarabi.png",
       "name": "따라비오름",
       "region": "동",
       "minutes": 40,
@@ -144,6 +152,7 @@
     },
     {
       "id": "yeongjusan",
+      "image": "yeongjusan.png",
       "name": "영주산",
       "region": "동",
       "minutes": 30,
@@ -160,6 +169,7 @@
     },
     {
       "id": "saebyeol",
+      "image": "saebyeol.png",
       "name": "새별오름",
       "region": "서",
       "minutes": 30,
@@ -173,6 +183,7 @@
     },
     {
       "id": "geumoreum",
+      "image": "geumoreum.png",
       "name": "금오름",
       "region": "서",
       "minutes": 30,
@@ -190,6 +201,7 @@
     },
     {
       "id": "jeoji",
+      "image": "jeoji.png",
       "name": "저지오름",
       "region": "서",
       "minutes": 30,
@@ -206,6 +218,7 @@
     },
     {
       "id": "jeongmul",
+      "image": "jeongmul.png",
       "name": "정물오름",
       "region": "서",
       "minutes": 30,
@@ -223,6 +236,7 @@
     },
     {
       "id": "sarabong",
+      "image": "sarabong.png",
       "name": "사라봉",
       "region": "북",
       "minutes": 20,
@@ -236,6 +250,7 @@
     },
     {
       "id": "byeoldobong",
+      "image": "byeoldobong.png",
       "name": "별도봉",
       "region": "북",
       "minutes": 20,
@@ -252,6 +267,7 @@
     },
     {
       "id": "dodubong",
+      "image": "dodubong.png",
       "name": "도두봉",
       "region": "북",
       "minutes": 10,

@@ -24,6 +24,9 @@
   .src.rule { background:#FEF1E3; color:#9A4F06; }
   .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
   .card.first { border:2px solid var(--tangerine); }
+  .pic { margin:0 0 10px; }
+  .pic img, .pic svg { display:block; width:100%; aspect-ratio:472/471; object-fit:cover; border-radius:10px; background:#F4EEE3; }
+  .pic figcaption { margin-top:4px; font-size:11px; color:var(--muted); text-align:right; }
   .head { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
   .num { flex:none; width:28px; height:28px; border-radius:50%; background:var(--sea); color:#fff; display:grid; place-items:center; font-weight:700; }
   .card h2 { margin:0; font-size:18px; }
@@ -66,6 +69,14 @@ const ctx = { rain: p.get('rain') === '1' };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const $ = (id) => document.getElementById(id);
 
+// 오름 그림: 만든 그림이 있으면 보여 주고 (아래에 작게 표시), 없거나 못 불러오면 콘셉트 색 기본 그림
+const IMG_DIR = '../images/';
+const DEFAULT_SVG = '<svg viewBox="0 0 472 471" role="img" aria-label="기본 오름 그림" xmlns="http://www.w3.org/2000/svg"><rect width="472" height="471" fill="#FBF6EE"/><circle cx="350" cy="120" r="46" fill="#F08A24"/><rect y="330" width="472" height="141" fill="#1E6FB8"/><path d="M0 340 Q120 150 236 210 Q330 140 472 340 Z" fill="#3B3F45"/><path d="M0 345 Q150 300 472 345 L472 360 L0 360 Z" fill="#FBF6EE" opacity=".35"/></svg>';
+function pic(o) {
+  if (!o.image) return `<figure class="pic">${DEFAULT_SVG}</figure>`;
+  return `<figure class="pic"><img src="${IMG_DIR}${esc(o.image)}" alt="${esc(o.name)} 일러스트" loading="lazy" onerror="this.parentNode.innerHTML=DEFAULT_SVG"><figcaption>AI로 만든 이미지</figcaption></figure>`;
+}
+
 async function main() {
   if (!answers.who || !answers.walk || !answers.time || !answers.view) {
     $('list').innerHTML = '<p>고른 취향이 없어요. 처음부터 골라 볼까요?</p>'; $('say').textContent = '아직 취향을 못 들었어요.'; return;
@@ -81,6 +92,7 @@ async function main() {
     ? '<div class="src ai">🤖 AI가 골랐어요</div>'
     : `<div class="src rule">📏 규칙으로 골랐어요 <small>(${esc(res.fallbackReason)})</small></div>`;
   $('list').innerHTML = res.items.map((it, i) => `<article class="card ${i === 0 ? 'first' : ''}">
+    ${pic(it.o)}
     <div class="head"><span class="num">${i + 1}</span><h2>${esc(it.name)}</h2></div>
     <p class="meta">${esc(it.o.region)} · 대략 ${it.o.minutes}분 · ${esc(it.o.difficulty)}</p>
     <p class="reason">${esc(it.reason)}</p>
