@@ -3,6 +3,11 @@
 //
 // 주의: 이 저장소는 공개라서 API 키·비밀번호를 여기에 절대 적지 않는다.
 //       키는 endpoint 쪽 서버(중간 서버)에만 두고, 이 파일에는 서버 주소만 적는다.
+//
+// 내 컴퓨터에서만 쓸 설정(서버 주소 등)은 docs/config.local.js에 따로 적는다.
+//   예) Object.assign(window.AI_CONFIG, { mode: 'endpoint', endpoint: 'http://localhost:3000/recommend' });
+//   config.local.js는 .gitignore에 들어 있어서 GitHub에 올라가지 않는다.
+//   이 config.js는 항상 '연결 안 함'으로 두어서, 웹(GitHub Pages)에서는 규칙 추천만 나온다.
 window.AI_CONFIG = {
   // 'off'      : 연결 안 함 (규칙 추천만)
   // 'endpoint' : 아래 endpoint 서버로 요청을 보내 AI 추천을 받는다

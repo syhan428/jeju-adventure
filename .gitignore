@@ -1,0 +1,36 @@
+# 이 저장소는 공개입니다. 키·비밀번호·개인 정보가 든 파일은 GitHub에 올리지 않는다.
+
+# --- 키와 비밀 ---
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+*secret*.json
+*secret*.js
+credentials*.json
+service-account*.json
+client_secret*.json
+token.json
+tokens.json
+
+# --- AI 연결 설정의 내 컴퓨터 전용 판 ---
+# docs/config.js는 키 없는 기본 설정이라 올려도 된다(공개용, 항상 '연결 안 함').
+# 서버 주소 같은 내 설정은 docs/config.local.js에 쓰고, 이 파일은 올라가지 않는다.
+config.local.js
+config.*.local.js
+config.private.js
+
+# --- Claude Code 내 컴퓨터 설정 ---
+.claude/settings.local.json
+.claude/*.local.*
+
+# --- 임시·기기 파일 ---
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+~$*
