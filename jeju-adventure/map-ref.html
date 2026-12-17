@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 도면 · 이미지 AI 전달용 시안</title>
+<style>
+  :root { --bg:#f4f1ea; --ink:#2b2a27; --mut:#77736b; --line:#d9d3c7; --acc:#e07b1f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 system-ui, 'Malgun Gothic', sans-serif; }
+  header { padding:28px 32px 8px; max-width:1240px; margin:auto; }
+  h1 { margin:0 0 4px; font-size:24px; }
+  header p { margin:0; color:var(--mut); }
+  .bar { position:sticky; top:0; z-index:5; background:rgba(244,241,234,.95); backdrop-filter:blur(4px); border-bottom:1px solid var(--line); }
+  .bar .in { max-width:1240px; margin:auto; padding:10px 32px; display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
+  .bar label { display:flex; gap:6px; align-items:center; font-size:14px; }
+  select, button { font:inherit; padding:5px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  button.pri { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  main { max-width:1240px; margin:auto; padding:16px 32px 60px; display:grid; grid-template-columns:repeat(auto-fill,minmax(540px,1fr)); gap:24px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .card canvas { width:100%; height:auto; display:block; background:repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/16px 16px; }
+  .card .meta { padding:12px 16px 14px; border-top:1px solid var(--line); display:flex; gap:12px; align-items:flex-start; }
+  .card .meta div { flex:1; }
+  .card h2 { margin:0; font-size:16px; }
+  .card .meta p { margin:2px 0 0; color:var(--mut); font-size:13px; }
+  section.doc { max-width:1240px; margin:auto; padding:0 32px 60px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 20px; }
+  .box h2 { margin:0 0 8px; font-size:17px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  td, th { border-bottom:1px solid var(--line); padding:4px 6px; text-align:left; vertical-align:top; }
+  .sw { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:4px; border:1px solid rgba(0,0,0,.2); }
+  textarea { width:100%; min-height:300px; font:13px/1.55 ui-monospace, Consolas, monospace; border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical; }
+  .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; }
+  .hint { color:var(--mut); font-size:13px; }
+  @media (max-width:900px) { section.doc { grid-template-columns:1fr; } main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>제주 도면 · 이미지 AI 전달용 시안</h1>
+  <p>우리가 딴 실제 해안선(jeju-coast.js)과 게임 지도 데이터(map-data.js)로 그린 기준 그림입니다. 이미지 AI에 <b>그림 + 아래 프롬프트</b>를 함께 넘기세요.</p>
+</header>
+<div class="bar"><div class="in">
+  <label>비율 <select id="ratio">
+    <option value="3:2">가로 3:2 (2048×1365)</option>
+    <option value="1:1">정사각 1:1 (2048×2048)</option>
+    <option value="9:16">세로 9:16 (1152×2048, 게임 화면)</option>
+    <option value="16:9">가로 16:9 (2048×1152)</option>
+  </select></label>
+  <label>글자 <select id="text">
+    <option value="none">없음 (번호만, 추천)</option>
+    <option value="ko">한국어 이름</option>
+    <option value="en">영어 이름</option>
+  </select></label>
+  <label><input type="checkbox" id="islets" checked> 작은 섬 (우도·비양도·가파도·마라도 등)</label>
+  <button class="pri" id="all">PNG 모두 받기</button>
+</div></div>
+
+<main id="cards"></main>
+
+<section class="doc">
+  <div class="box">
+    <h2>번호표 (배치도·구역도에 찍힌 번호)</h2>
+    <table id="legend"></table>
+  </div>
+  <div class="box">
+    <h2>이미지 AI에 함께 붙일 프롬프트</h2>
+    <div class="row">
+      <select id="pstyle">
+        <option value="fantasy">판타지 RPG 월드맵 일러스트</option>
+        <option value="pixel">16비트 도트 월드맵</option>
+        <option value="clean">깔끔한 게임 지도 (아이콘 배치용)</option>
+      </select>
+      <select id="plang"><option value="en">영어 (이미지 AI 추천)</option><option value="ko">한국어</option></select>
+      <button id="copy">복사</button>
+    </div>
+    <textarea id="prompt" spellcheck="false"></textarea>
+    <p class="hint">• 이미지 AI는 그림 속 글자를 잘 못 그려요. 지명은 <b>글자 없음</b> 그림으로 넘기고, 이름은 나중에 게임에서 올리는 것을 추천해요.<br>
+    • 해안선 모양을 지키려면 ①실루엣이나 ②외곽선을 "기준 이미지(reference / image prompt / ControlNet)"로 넣으세요.</p>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script src="jeju-coast.js"></script>
+<script src="map-data.js"></script>
+<script src="map-ref.js"></script>
+</body>
+</html>
