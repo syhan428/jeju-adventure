@@ -35,20 +35,22 @@ button { font-family: inherit; }
 .pixel-btn.danger { background: #6b2430; }
 .pixel-btn.small { padding: 5px 9px; font-size: 11px; margin: 5px; }
 
-/* 타이틀: 그림 한 장(2:3)을 화면에 꽉 채우고, 그림 속 버튼 자리에 진짜 버튼을 얹음 */
+/* 타이틀 (16비트, 코드로 그린 장면 + 도트 로고) */
 #title-screen { position: relative; container-type: size; background: #3a8ee0; }
-#title-art { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 2 / 3; width: max(100cqw, 66.667cqh); }
-#title-art img { width: 100%; height: 100%; display: block; image-rendering: pixelated; animation: title-in .6s ease-out; }
-@keyframes title-in { from { transform: scale(1.04); } to { transform: none; } }
-.title-hit { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-#btn-play { left: 30.6%; top: 84.2%; width: 38.6%; height: 5.8%; border-radius: 6px; overflow: hidden; animation: play-glow 1.6s ease-in-out infinite; }
-#btn-play::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); animation: play-sweep 2.8s ease-in-out infinite; }
-@keyframes play-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,90,0); } 50% { box-shadow: 0 0 10px 3px rgba(255,214,90,.75); } }
-@keyframes play-sweep { 0% { left: -40%; } 55%, 100% { left: 120%; } }
-.title-hit.small { left: 41%; width: 18%; height: 3.2%; border-radius: 4px; }
-.title-hit.s1 { top: 90.5%; } .title-hit.s2 { top: 93.8%; }
-.title-hit:hover, .title-hit:focus-visible { background: rgba(255,255,255,.14); outline: none; }
-.title-hit:active { background: rgba(255,255,255,.28); transform: translateY(1px); }
+#title-cv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.title-logo { position: absolute; left: 0; right: 0; top: 6%; text-align: center; pointer-events: none; animation: logo-in .6s steps(6); }
+@keyframes logo-in { from { transform: translateY(-20px); } to { transform: none; } }
+.title-logo h1 { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; font-family: 'Galmuri14', 'Galmuri11', monospace; letter-spacing: 2px; }
+.title-logo .l1, .title-logo .l2 { display: block; -webkit-text-stroke: 0; text-shadow: 3px 0 0 #1a1426, -3px 0 0 #1a1426, 0 3px 0 #1a1426, 0 -3px 0 #1a1426, 3px 3px 0 #1a1426, -3px 3px 0 #1a1426, 3px -3px 0 #1a1426, -3px -3px 0 #1a1426, 0 7px 0 #1a1426; }
+.title-logo .l1 { font-size: min(13cqw, 58px); color: #7fe0ff; }
+.title-logo .l2 { font-size: min(17cqw, 76px); color: #ffc23a; margin-top: 4px; }
+.title-sub { display: inline-block; margin: 14px 0 0; padding: 4px 12px; font-size: min(3.4cqw, 14px); color: #f6ecd2; background: #2a2236; box-shadow: 0 0 0 2px #1a1426, 0 0 0 4px #c9a46f, 0 0 0 6px #1a1426; }
+.title-menu { position: absolute; left: 0; right: 0; bottom: 2.5%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.title-start { font-family: "Galmuri11", monospace; font-size: 17px; color: #f6ecd2; padding: 8px 24px; background: #3a2a1e; border: 0; box-shadow: 0 0 0 2px #1a1426, 0 0 0 4px #c9a46f, 0 0 0 6px #1a1426, 0 6px 0 4px rgba(0,0,0,.35); cursor: pointer; animation: start-blink 1.4s steps(2) infinite; }
+.title-start:active { transform: translateY(2px); }
+@keyframes start-blink { 50% { color: #ffd84a; } }
+.title-link { font-family: 'Galmuri11', monospace; font-size: 15px; color: #fff; background: none; border: 0; padding: 4px 14px; cursor: pointer; text-shadow: 2px 0 0 #1a1426, -2px 0 0 #1a1426, 0 2px 0 #1a1426, 0 -2px 0 #1a1426; }
+.title-link:hover, .title-link:focus-visible { color: #ffd84a; outline: none; }
 .title-ver { position: absolute; right: 6px; bottom: 4px; margin: 0; font-size: 9px; color: rgba(255,255,255,.75); text-shadow: 1px 1px 0 #000; pointer-events: none; }
 #title-panel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,12,30,.55); z-index: 5; }
 #title-panel[hidden] { display: none; }
@@ -133,7 +135,7 @@ button { font-family: inherit; }
 .vn-stage { width: 100%; padding: 0 0 24px; }
 .vn-scene { position: relative; width: 100%; aspect-ratio: 192 / 120; box-shadow: 0 3px 0 var(--cream), 0 -3px 0 var(--cream); }
 #vn-bg { width: 100%; height: 100%; }
-#vn-sprite { position: absolute; left: 50%; bottom: 0; height: 78%; aspect-ratio: 16 / 22; transform: translateX(-50%); }
+#vn-sprite { position: absolute; left: 50%; bottom: 0; height: 84%; aspect-ratio: 40 / 48; image-rendering: pixelated; transform: translateX(-50%); }
 #vn-caption { position: absolute; left: 8px; top: 8px; background: rgba(27,31,59,.85); padding: 3px 8px; font-size: 12px; color: var(--accent); }
 #vn-caption:empty { display: none; }
 .dialog { position: relative; margin: 26px 14px 0; min-height: 128px; background: rgba(27, 31, 59, .96); padding: 22px 16px 16px; }

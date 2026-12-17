@@ -57,6 +57,11 @@ const ART = (() => {
   function sprite(ctx, x, y, rows, colors) {
     rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const c = colors[row[i]]; if (c) P(ctx, x + i, y + j, c); } });
   }
+  // 16비트: 둘레에 진한 외곽선을 두른 스프라이트
+  function spriteO(ctx, x, y, rows, colors, o = "#1a1426") {
+    rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (colors[row[i]]) { P(ctx, x + i - 1, y + j, o); P(ctx, x + i + 1, y + j, o); P(ctx, x + i, y + j - 1, o); P(ctx, x + i, y + j + 1, o); } });
+    sprite(ctx, x, y, rows, colors);
+  }
 
   // ---------- 작은 도트 소품 ----------
   function tree(ctx, x, y, dense) {
@@ -332,7 +337,40 @@ const ART = (() => {
       else if (o.t === 'campus') campusBuilding(ctx, o.x, o.y);
     });
 
+    enhance16(cv, { edge: 90, light: 0.05 });
     return { canvas: cv, W, H, seaPix, foamPix, turbines };
+  }
+
+  // ---------- 16비트 마감: 경계에 진한 외곽선, 넓은 면에 디더링, 위는 밝고 아래는 어둡게, 채도 살짝 올림 ----------
+  function enhance16(cv, o = {}) {
+    const w = cv.width, h = cv.height, c = cv.getContext('2d');
+    const img = c.getImageData(0, 0, w, h), d = img.data, n = w * h;
+    const L = new Float32Array(n), fac = new Float32Array(n).fill(1);
+    for (let i = 0; i < n; i++) L[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+    const T = o.edge ?? 70;
+    const diff = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (d[i * 4 + 3] === 0) continue;
+      for (const j of [x < w - 1 ? i + 1 : -1, y < h - 1 ? i + w : -1]) {
+        if (j < 0 || d[j * 4 + 3] === 0) continue;
+        if (diff(i, j) > T) { const k = L[i] < L[j] ? i : j; fac[k] = Math.min(fac[k], o.line ?? 0.66); }
+      }
+    }
+    const top = o.light ?? 0.07, sat = o.sat ?? 1.12;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, p = i * 4;
+      if (d[p + 3] === 0) continue;
+      let r = d[p], g = d[p + 1], b = d[p + 2];
+      const m = (r + g + b) / 3; r = m + (r - m) * sat; g = m + (g - m) * sat; b = m + (b - m) * sat;
+      let k = fac[i] * (1 + top - (2 * top * y) / h);
+      // 평평한 면에는 체크 무늬 디더링 (낮은 주파수 노이즈로 군데군데)
+      if (fac[i] === 1 && (x + y) % 2 === 0 && x < w - 1 && y < h - 1 && diff(i, i + 1) < 8 && diff(i, i + w) < 8 && noise(x / 9, y / 9, 7) > 0.55) k *= 0.93;
+      if (fac[i] < 1) { r *= 0.92; g *= 0.92; b = b * 0.92 + 14; }
+      d[p] = r * k; d[p + 1] = g * k; d[p + 2] = b * k;
+    }
+    c.putImageData(img, 0, 0);
+    return cv;
   }
 
   // 지도 움직이는 요소
@@ -390,40 +428,68 @@ const ART = (() => {
     x = Math.round(x); y = Math.round(y);
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x - 2, y, 5, 1);
     const f = walking ? Math.floor(t / 140) % 2 : 0, bob = walking ? 0 : (Math.floor(t / 500) % 2);
-    sprite(ctx, x - 3, y - 10 + bob, [
-      '..hhh..', '.hhhhh.', '.hsesh.', '..sss..', '.cbbbc.', 'cbbybbc', '.bbbbb.',
+    spriteO(ctx, x - 3, y - 10 + bob, [
+      '..hhh..', '.hhhhh.', '.hsesh.', '..sss..', '.cwwwc.', 'cwwbwwc', '.cwwwc.',
       f ? '.b...b.' : '..b.b..', f ? '.k...k.' : '..k.k..',
-    ], { h: '#3a2a22', s: '#f2c49b', e: '#1b1f3b', c: '#c2412d', b: '#2f6fbf', y: '#ffcf4a', k: '#4a3527' });
+    ], { h: '#6b3f22', s: '#f2c49b', e: '#1b1f3b', c: '#c8312b', w: '#f1ece0', b: '#8a5a2b', y: '#ffcf4a', k: '#3b3346' });
   }
 
   // ---------- 장소 풍경 (192x120) ----------
   const SW = 192, SH = 120;
+  // 16비트: 띠와 띠 사이를 체크 무늬로 섞어서(디더링) 부드러운 그라데이션처럼
+  function bandsDither(ctx, y0, total, cols, w = SW) {
+    const bh = total / cols.length;
+    cols.forEach((c, i) => R(ctx, 0, Math.round(y0 + i * bh), w, Math.ceil(bh) + 1, c));
+    for (let i = 1; i < cols.length; i++) {
+      const by = Math.round(y0 + i * bh);
+      for (let x = 0; x < w; x += 2) { P(ctx, x + 1, by - 1, cols[i]); P(ctx, x, by, cols[i - 1]); }
+      for (let x = 0; x < w; x += 4) P(ctx, x + 2, by - 2, cols[i]);
+    }
+  }
   function sky(ctx, horizon, warm) {
-    const cols = warm ? ['#f7a76c', '#f9b97a', '#fbcb8c', '#fcdba4', '#fde8bf'] : ['#5fb6ef', '#74c1f2', '#8bccf5', '#a3d8f7', '#bde3f9'];
-    const bh = Math.ceil(horizon / cols.length);
-    cols.forEach((c, i) => R(ctx, 0, i * bh, SW, bh, c));
+    const cols = warm ? ['#f08f5c', '#f7a76c', '#f9b97a', '#fbcb8c', '#fcdba4', '#fde8bf'] : ['#3f9be6', '#55aeee', '#6dbdf2', '#87cbf5', '#a3d8f7', '#c2e6fa'];
+    bandsDither(ctx, 0, horizon, cols);
   }
   function cloud(ctx, x, y, w) {
-    R(ctx, x, y + 3, w, 4, '#ffffff'); R(ctx, x + 3, y, w - 8, 4, '#ffffff'); R(ctx, x + w * 0.4, y - 3, w * 0.35, 4, '#ffffff');
-    R(ctx, x + 1, y + 7, w - 2, 1, '#d9ecf7');
+    x = Math.round(x); y = Math.round(y); w = Math.round(w);
+    const O = '#9fb9d6', S = '#d6e6f5', H = '#ffffff';
+    // 외곽선
+    R(ctx, x - 1, y + 2, w + 2, 7, O); R(ctx, x + 2, y - 1, w - 6, 5, O); R(ctx, x + w * 0.4 - 1, y - 4, w * 0.35 + 2, 5, O);
+    // 몸통
+    R(ctx, x, y + 3, w, 5, H); R(ctx, x + 3, y, w - 8, 5, H); R(ctx, x + w * 0.4, y - 3, w * 0.35, 5, H);
+    // 아래 그늘
+    R(ctx, x + 1, y + 6, w - 2, 2, S); for (let i = 0; i < w - 4; i += 2) P(ctx, x + 2 + i, y + 5, S);
   }
   function seaBands(ctx, y0, y1, cols) {
-    const bh = (y1 - y0) / cols.length;
-    cols.forEach((c, i) => R(ctx, 0, y0 + i * bh, SW, Math.ceil(bh), c));
+    bandsDither(ctx, y0, y1 - y0, cols);
+    // 물결 결
+    for (let i = 0; i < 60; i++) { const yy = y0 + 2 + hash(i, 3, 9) * (y1 - y0 - 4), xx = hash(i, 4, 9) * SW, w = 3 + hash(i, 5, 9) * 6; R(ctx, xx, yy, w, 1, 'rgba(255,255,255,.35)'); R(ctx, xx + 1, yy + 1, w - 2, 1, 'rgba(0,40,90,.18)'); }
   }
   function rocks(ctx, x, y, w, seed) {
     for (let i = 0; i < w; i++) {
-      const h = 2 + Math.round(noise(i / 3, seed, 4) * 7);
-      R(ctx, x + i, y - h, 1, h, C.rock);
-      if (hash(i, seed, 2) < 0.3) P(ctx, x + i, y - h, C.rockL);
+      const h = 2 + Math.round(noise(i / 3, seed, 4) * 7), hp = 2 + Math.round(noise((i - 1) / 3, seed, 4) * 7);
+      R(ctx, x + i, y - h, 1, h, '#2e2d36');
+      R(ctx, x + i, y - h + 1, 1, Math.max(1, h - 3), C.rock);
+      P(ctx, x + i, y - h, h >= hp ? '#6d6b78' : '#4a4954');
+      if (hash(i, seed, 2) < 0.25 && h > 4) P(ctx, x + i, y - h + 3, '#1c1b22');
     }
+    R(ctx, x, y, w, 1, 'rgba(60,40,20,.3)');
   }
   function farTurbines(ctx, x0, y, n, gap) { for (let i = 0; i < n; i++) R(ctx, x0 + i * gap, y - 18 + (i % 2) * 2, 1, 18 - (i % 2) * 2, '#f2f6f8'); }
   function hillSil(ctx, cx, base, rx, h, col, col2) {
-    for (let x = -rx; x <= rx; x++) {
-      const hh = Math.round(h * Math.cos((x / rx) * Math.PI / 2) ** 0.8 + noise(x / 4, cx, 6) * 2);
-      R(ctx, cx + x, base - hh, 1, hh, x > rx * 0.25 ? col2 : col);
-    }
+    const hs = [];
+    for (let x = -rx; x <= rx; x++) hs.push(Math.round(h * Math.cos((x / rx) * Math.PI / 2) ** 0.8 + noise(x / 4, cx, 6) * 2));
+    hs.forEach((hh, k) => {
+      const x = k - rx, shadeSide = x > rx * 0.25;
+      R(ctx, cx + x, base - hh, 1, hh, shadeSide ? col2 : col);
+      // 가장자리 외곽선 + 능선 하이라이트
+      P(ctx, cx + x, base - hh, '#2f5e2a');
+      if (!shadeSide && hh > 2) P(ctx, cx + x, base - hh + 1, '#8fd36a');
+      // 경계 디더링
+      if (Math.abs(x - rx * 0.25) < 3 && (x + hh) % 2) for (let yy = base - hh + 2; yy < base; yy += 2) P(ctx, cx + x, yy, shadeSide ? col : col2);
+      // 나무 점
+      if (hash(x, cx, 3) < 0.18 && hh > 5) { const ty = base - hh + 3 + Math.floor(hash(x, cx, 4) * (hh - 4)); P(ctx, cx + x, ty, '#3d7a33'); P(ctx, cx + x, ty - 1, '#5fae4a'); }
+    });
   }
   function buildingRow(ctx, x0, base, specs) {
     let x = x0;
@@ -442,8 +508,9 @@ const ART = (() => {
         if (sc.hill) hillSil(ctx, 160, 52, 40, 16, '#5fa544', '#4b8f3a');
         if (sc.windmills) farTurbines(ctx, 120, 52, 5, 13);
         seaBands(ctx, 52, 84, sc.emerald ? ['#2a86c4', '#36a3d4', '#4cc2da', '#6fd9d4', '#98e8da'] : ['#1f74b3', '#2a8fc9', '#3aa8d8', '#55c0e0', '#80d7e6']);
-        R(ctx, 0, 84, SW, 36, C.sand); R(ctx, 0, 84, SW, 3, '#e3cd92');
-        for (let i = 0; i < 90; i++) P(ctx, hash(i, 1, 1) * SW, 88 + hash(i, 2, 1) * 32, C.sandD);
+        R(ctx, 0, 84, SW, 36, C.sand); R(ctx, 0, 84, SW, 5, '#d8bf86'); for (let x = 0; x < SW; x += 2) { P(ctx, x, 89, '#d8bf86'); P(ctx, x + 1, 90, '#e6cf98'); }
+        for (let i = 0; i < 160; i++) P(ctx, hash(i, 1, 1) * SW, 90 + hash(i, 2, 1) * 30, i % 3 ? C.sandD : '#fff3cf');
+        for (let i = 0; i < 5; i++) { const sx = 20 + hash(i, 4, 2) * 150, sy = 98 + hash(i, 5, 2) * 18; R(ctx, sx, sy, 3, 2, '#fbe4d8'); P(ctx, sx + 1, sy, '#e9a9a0'); }
         rocks(ctx, 0, 92, 34, 1); rocks(ctx, 160, 96, 32, 2);
         if (sc.rocks) rocks(ctx, 60, 86, 22, 3);
         if (sc.cafes) buildingRow(ctx, 118, 84, [[14, 16, '#fff3e0', '#e0763a'], [12, 12, '#d6ecff', '#3f7fc9'], [14, 18, '#ffd6d6', '#d94f4f'], [12, 13, '#fff2a8', '#4fa36b']]);
@@ -542,14 +609,37 @@ const ART = (() => {
         break;
       }
       case 'shop': {
-        R(ctx, 0, 0, SW, SH, '#8a5a3b');
-        for (let x = 0; x < SW; x += 12) R(ctx, x, 0, 1, 74, '#7a4e33');
-        R(ctx, 18, 12, 64, 40, C.wall); R(ctx, 21, 15, 58, 18, '#94d2fa'); R(ctx, 21, 33, 58, 16, '#36b5df'); R(ctx, 49, 15, 2, 34, C.wall);
-        R(ctx, 116, 12, 54, 32, '#2b2f55');
-        for (let i = 0; i < 5; i++) R(ctx, 122, 18 + i * 5, 26 + (i % 2) * 12, 1, '#f4e9d0');
-        R(ctx, 0, 74, SW, 46, '#5b3a24'); R(ctx, 0, 74, SW, 4, '#a9714b');
-        ['#ff9d2e', '#ffb347', '#ff9d2e', '#ffb347'].forEach((c, i) => R(ctx, 140 + i * 6, 68, 5, 5, c));
-        R(ctx, 20, 64, 10, 10, '#f4ecd8'); R(ctx, 22, 62, 6, 2, '#d8cdb2');
+        // 16비트 가게 안: 나무 벽(결), 바다가 보이는 창, 메뉴판, 선반, 조명, 카운터
+        R(ctx, 0, 0, SW, 74, '#8a5a3b');
+        for (let x = 0; x < SW; x += 12) { R(ctx, x, 0, 1, 74, '#5e3a24'); R(ctx, x + 1, 0, 1, 74, '#a8714c'); for (let y = 4; y < 74; y += 9) if (hash(x, y, 5) < .5) R(ctx, x + 3 + hash(x, y, 6) * 5, y, 3, 1, '#7a4e33'); }
+        R(ctx, 0, 0, SW, 3, '#5e3a24');
+        // 창 (바다 풍경)
+        R(ctx, 16, 10, 68, 44, '#3a2416'); R(ctx, 17, 11, 66, 42, '#f4ecd8');
+        R(ctx, 19, 13, 62, 20, '#94d2fa'); for (let x = 19; x < 81; x += 2) P(ctx, x, 22, '#b4e2fb');
+        R(ctx, 60, 25, 21, 8, '#5fa544'); R(ctx, 64, 23, 14, 2, '#5fa544'); R(ctx, 60, 25, 21, 1, '#8fd36a');
+        R(ctx, 19, 33, 62, 18, '#36b5df'); R(ctx, 19, 33, 62, 2, '#7fe0d6'); for (let i = 0; i < 8; i++) R(ctx, 22 + i * 7, 38 + (i % 3) * 4, 4, 1, '#d8f6ff');
+        R(ctx, 49, 13, 2, 38, '#f4ecd8'); R(ctx, 19, 32, 62, 1, '#e3d6b8');
+        R(ctx, 14, 54, 72, 3, '#6b4423'); R(ctx, 14, 54, 72, 1, '#a8714c');
+        // 메뉴판
+        R(ctx, 112, 8, 62, 38, '#5e3a24'); R(ctx, 114, 10, 58, 34, '#22304a'); R(ctx, 114, 10, 58, 2, '#33476a');
+        R(ctx, 120, 13, 22, 3, '#ffcf4a');
+        ['#f4e9d0', '#f4e9d0', '#f4e9d0', '#f4e9d0'].forEach((c, i) => { R(ctx, 120, 19 + i * 6, 24 + (i % 2) * 8, 2, c); R(ctx, 158, 19 + i * 6, 8, 2, '#ffcf4a'); });
+        // 선반과 병
+        R(ctx, 96, 52, 80, 3, '#5e3a24'); R(ctx, 96, 52, 80, 1, '#a8714c');
+        [['#3fa36b', 7], ['#3fa36b', 7], ['#e8e0c8', 6], ['#ff9d2e', 5], ['#3f7fc9', 7], ['#d94f4f', 5], ['#e8e0c8', 6]].forEach(([col, hh], i) => {
+          const bx = 100 + i * 10; R(ctx, bx, 52 - hh, 5, hh, '#1a1426'); R(ctx, bx + 1, 53 - hh, 3, hh - 1, col); R(ctx, bx + 1, 53 - hh, 1, hh - 2, 'rgba(255,255,255,.55)'); R(ctx, bx + 1, 50 - hh, 3, 2, '#1a1426');
+        });
+        // 조명
+        R(ctx, 96, 0, 1, 6, '#2a2230'); R(ctx, 92, 6, 9, 4, '#2a2230'); R(ctx, 93, 7, 7, 2, '#ffcf4a');
+        for (let i = 0; i < 18; i++) { const a = hash(i, 1, 8) * 1.6 + 0.8, r = 4 + hash(i, 2, 8) * 14; P(ctx, 96 + Math.cos(a) * r * 1.4, 10 + Math.sin(a) * r, 'rgba(255,220,140,.35)'); }
+        // 카운터
+        R(ctx, 0, 74, SW, 46, '#5b3a24'); R(ctx, 0, 74, SW, 5, '#c08a5c'); R(ctx, 0, 74, SW, 1, '#e0aa76'); R(ctx, 0, 79, SW, 2, '#3a2416');
+        for (let x = 0; x < SW; x += 24) { R(ctx, x, 81, 1, 39, '#3f2818'); R(ctx, x + 1, 81, 1, 39, '#6e4a30'); }
+        for (let i = 0; i < 30; i++) R(ctx, hash(i, 7, 7) * SW, 84 + hash(i, 8, 7) * 34, 4, 1, '#4d311e');
+        // 귤 바구니 · 물병
+        R(ctx, 136, 70, 30, 5, '#1a1426'); R(ctx, 137, 71, 28, 3, '#a8703a'); for (let x = 138; x < 164; x += 3) P(ctx, x, 72, '#7a4e26');
+        [[139, 66], [145, 65], [151, 66], [157, 65], [142, 62], [148, 62], [154, 62]].forEach(([ox, oy]) => { R(ctx, ox, oy, 5, 5, '#1a1426'); R(ctx, ox + 1, oy + 1, 3, 3, '#ff9d2e'); P(ctx, ox + 1, oy + 1, '#ffd27a'); P(ctx, ox + 2, oy, '#3f8a34'); });
+        R(ctx, 19, 61, 12, 13, '#1a1426'); R(ctx, 20, 62, 10, 11, '#e9f4f7'); R(ctx, 20, 62, 2, 11, '#ffffff'); R(ctx, 21, 59, 8, 3, '#1a1426'); R(ctx, 22, 60, 6, 1, '#c9d6dc');
         break;
       }
       // ----- 프롤로그: 서울의 밤 퇴근길 -----
@@ -713,7 +803,8 @@ const ART = (() => {
     const key = JSON.stringify(sc);
     if (!sceneCache.has(key)) {
       const cv = document.createElement('canvas'); cv.width = SW; cv.height = SH;
-      paintStatic(cv.getContext('2d'), sc);
+      paintStatic(cv.getContext("2d"), sc);
+      enhance16(cv);
       sceneCache.set(key, cv);
     }
     return sceneCache.get(key);
@@ -734,23 +825,44 @@ const ART = (() => {
     return thumbCache.get(key);
   }
 
-  // ---------- 사장님 (임시 도트, 사진 받으면 교체) ----------
-  const OWNER_BODY = [
-    '....hhhhhhhh....', '...hhhhhhhhhh...', '..hhhhhhhhhhhh..', '..hhsssssssshh..', '..hssssssssssh..',
-    'EYES', '..ssssssssssss..', 'MOUTH', '...ssssssssss...', '....ssssssss....', '.....ssssss.....',
-    '...wwwwwwwwww...', '..wwaaaaaaaaww..', '.wwwaaaaaaaawww.', '.wwwaaaaaaaawww.', '.ssaaaaaaaaaass.',
-    '...aaaaaaaaaa...', '...aaaaaaaaaa...', '...aaaaPPaaaa...', '...aaaaaaaaaa...', '....dd....dd....', '...ddd....ddd...',
-  ];
-  const FACES = {
-    basic: { EYES: '..ssEEssssEEss..', MOUTH: '..sssssMMsssss..' },
-    smile: { EYES: '..ssEEssssEEss..', MOUTH: '..ssssMMMMssss..' },
-    surprise: { EYES: '..sEEEssssEEEs..', MOUTH: '..ssssssOOssss..' },
-  };
-  const OC = { h: '#3a2a22', s: '#f2c49b', E: '#1b1f3b', M: '#b5483c', O: '#5a1f1a', w: '#f4f1ea', a: '#2f6f8f', P: '#ffcf4a', d: '#3b3b4f' };
+  // ---------- 사장님 (16비트 반신, 40x48. 사진 받으면 교체) ----------
   function drawOwner(ctx, face) {
-    ctx.clearRect(0, 0, 16, 22);
-    const f = FACES[face] || FACES.basic;
-    OWNER_BODY.forEach((row, y) => [...(f[row] || row)].forEach((ch, x) => { if (OC[ch]) P(ctx, x, y, OC[ch]); }));
+    ctx.clearRect(0, 0, 40, 48);
+    const O = '#1a1426';
+    const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry)))); R(ctx, cx - w, cy + y, w * 2 + 1, 1, col); } };
+    // 몸 (셔츠 + 앞치마)
+    ell(20, 47, 18, 13, O); ell(20, 47, 17, 12, '#f4f1ea'); ell(20, 48, 17, 10, '#d9d2c4'); ell(20, 47, 15, 11, '#f4f1ea');
+    R(ctx, 10, 38, 20, 10, O); R(ctx, 11, 39, 18, 9, '#2f6f8f'); R(ctx, 11, 39, 3, 9, '#4a8fb0'); R(ctx, 25, 40, 4, 8, '#245670');
+    R(ctx, 12, 35, 2, 4, '#2f6f8f'); R(ctx, 26, 35, 2, 4, '#2f6f8f');
+    R(ctx, 15, 42, 10, 5, O); R(ctx, 16, 43, 8, 3, '#245670');
+    R(ctx, 18, 39, 4, 4, O); R(ctx, 19, 40, 2, 2, '#ff9d2e'); P(ctx, 20, 39, '#3f8a34');
+    // 목
+    R(ctx, 16, 27, 8, 8, O); R(ctx, 17, 27, 6, 8, '#d9a57c'); R(ctx, 17, 27, 6, 3, '#c48e66');
+    R(ctx, 14, 33, 12, 2, '#ffffff'); P(ctx, 20, 34, O);
+    // 머리
+    ell(20, 17, 11, 12, O); ell(20, 17, 10, 11, '#f2c49b'); ell(23, 20, 7, 8, '#e8b58a'); ell(19, 16, 8, 9, '#f2c49b');
+    R(ctx, 8, 16, 3, 6, O); R(ctx, 9, 17, 2, 4, '#e8b58a'); R(ctx, 29, 16, 3, 6, O); R(ctx, 29, 17, 2, 4, '#d9a57c');
+    // 머리카락
+    ell(20, 9, 11, 6, O); ell(20, 9, 10, 5, '#3a2a22'); R(ctx, 9, 9, 3, 8, '#3a2a22'); R(ctx, 28, 9, 3, 8, '#3a2a22');
+    R(ctx, 12, 11, 16, 2, '#3a2a22'); R(ctx, 13, 13, 4, 1, '#3a2a22'); R(ctx, 21, 13, 5, 1, '#3a2a22');
+    R(ctx, 14, 6, 8, 1, '#6a4a34'); R(ctx, 13, 7, 3, 2, '#5a4030'); P(ctx, 24, 6, '#5a4030');
+    // 얼굴
+    const f = face || 'basic';
+    R(ctx, 13, 15, 5, 1, '#3a2a22'); R(ctx, 23, 15, 5, 1, '#3a2a22');
+    if (f === 'smile') {
+      R(ctx, 13, 18, 1, 1, O); R(ctx, 14, 17, 3, 1, O); R(ctx, 17, 18, 1, 1, O);
+      R(ctx, 23, 18, 1, 1, O); R(ctx, 24, 17, 3, 1, O); R(ctx, 27, 18, 1, 1, O);
+      R(ctx, 15, 24, 10, 1, O); R(ctx, 16, 25, 8, 2, '#7a2a22'); R(ctx, 17, 25, 6, 1, '#ffffff'); R(ctx, 16, 27, 8, 1, O); P(ctx, 15, 25, O); P(ctx, 24, 25, O);
+    } else if (f === 'surprise') {
+      R(ctx, 13, 13, 5, 1, '#3a2a22'); R(ctx, 23, 13, 5, 1, '#3a2a22');
+      R(ctx, 14, 16, 3, 4, O); R(ctx, 24, 16, 3, 4, O); P(ctx, 14, 16, '#ffffff'); P(ctx, 24, 16, '#ffffff');
+      R(ctx, 18, 23, 4, 4, O); R(ctx, 19, 24, 2, 2, '#7a2a22');
+    } else {
+      R(ctx, 14, 17, 3, 3, O); R(ctx, 24, 17, 3, 3, O); P(ctx, 14, 17, '#ffffff'); P(ctx, 24, 17, '#ffffff');
+      R(ctx, 17, 24, 6, 1, O); P(ctx, 16, 23, O); P(ctx, 23, 23, O);
+    }
+    R(ctx, 19, 19, 2, 3, '#d9a57c'); P(ctx, 20, 22, '#c48e66');
+    R(ctx, 11, 21, 3, 2, '#f0a08a'); R(ctx, 26, 21, 3, 2, '#f0a08a');
   }
 
   // 흑돼지 샤브샤브 냄비 (48x36). 김이 모락모락 올라감

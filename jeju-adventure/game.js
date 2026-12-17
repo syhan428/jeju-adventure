@@ -751,7 +751,9 @@
   });
 
   // ---------- 시작 ----------
+  const titleCtx = $('#title-cv').getContext('2d');
   function loop(t) {
+    if ($('#title-screen').classList.contains('active')) TITLE_ART.draw(titleCtx, t);
     if (!$('#vn').hidden) ART.drawScene(vnBg, vn.scene, t);
     else if (!FIELD.active() && $('#game-screen').classList.contains('active') && $('#tab-map').classList.contains('active')) drawMap(t);
     requestAnimationFrame(loop);

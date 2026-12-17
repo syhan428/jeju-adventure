@@ -14,13 +14,17 @@
 
   <!-- 타이틀 -->
   <section id="title-screen" class="screen active">
-    <div id="title-art">
-      <img src="img/title.webp" alt="제주 대모험 - 열방을 즐기고, 열방을 즐기게 하자">
-      <button id="btn-play" class="title-hit" aria-label="게임 시작"></button>
-      <button id="btn-settings" class="title-hit small s1" aria-label="설정"></button>
-      <button id="btn-quit" class="title-hit small s2" aria-label="종료"></button>
+    <canvas id="title-cv" width="180" height="320"></canvas>
+    <div class="title-logo">
+      <h1><span class="l1">제주</span><span class="l2">대모험</span></h1>
+      <p class="title-sub">- 열방을 즐기고, 열방을 즐기게 하자 -</p>
     </div>
-    <p class="title-ver">PROTOTYPE v0.6</p>
+    <div class="title-menu">
+      <button id="btn-play" class="title-start">▶ 게임 시작 ◀</button>
+      <button id="btn-settings" class="title-link">설정</button>
+      <button id="btn-quit" class="title-link">종료</button>
+    </div>
+    <p class="title-ver">PROTOTYPE v0.7 · 16bit</p>
     <div id="title-panel" hidden>
       <div class="panel-box">
         <h2>설정</h2>
@@ -117,7 +121,7 @@
     <div class="vn-stage">
       <div class="vn-scene">
         <canvas id="vn-bg" width="192" height="120"></canvas>
-        <canvas id="vn-sprite" width="16" height="22"></canvas>
+        <canvas id="vn-sprite" width="40" height="48"></canvas>
         <div id="vn-caption"></div>
         <div id="vn-notifs"></div>
         <canvas id="vn-shadow" width="14" height="18"></canvas>
@@ -138,6 +142,7 @@
 <script src="art.js"></script>
 <script src="field-data.js"></script>
 <script src="field.js"></script>
+<script src="title-art.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
