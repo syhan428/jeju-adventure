@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오름 데이터 · 오늘 제주</title>
+<style>
+  :root { --tangerine:#F08A24; --sea:#1E6FB8; --basalt:#3B3F45; --cream:#FBF6EE; --line:#E6DED2; --muted:#6B6F75; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--cream); color:var(--basalt); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.5; }
+  .wrap { max-width:1240px; margin:0 auto; padding:26px 20px 40px; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  .sub { margin:0 0 16px; color:var(--muted); font-size:14px; }
+  .warn { background:#FEF1E3; border:1px solid #F4D2A8; border-radius:10px; padding:10px 14px; font-size:14px; margin-bottom:16px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .bar input, .bar select { font:inherit; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:inherit; }
+  .bar input[type=search] { min-width:200px; }
+  .bar label { font-size:14px; display:flex; align-items:center; gap:6px; }
+  .count { margin-left:auto; font-size:14px; color:var(--muted); }
+  .tablewrap { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:14px; }
+  table { border-collapse:collapse; width:100%; min-width:980px; font-size:14px; }
+  th { position:sticky; top:0; background:#F4EEE3; text-align:left; padding:10px 12px; white-space:nowrap; cursor:pointer; user-select:none; border-bottom:1px solid var(--line); }
+  th.sorted::after { content:" ▲"; font-size:11px; color:var(--sea); }
+  th.sorted.desc::after { content:" ▼"; }
+  td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  tr.chk td:first-child { box-shadow: inset 3px 0 0 var(--tangerine); }
+  .name { font-weight:700; white-space:nowrap; }
+  .pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .d-쉬움 { background:#E9F5EC; color:#1E5B2E; }
+  .d-보통 { background:#FEF1E3; color:#9A4F06; }
+  .d-어려움 { background:#FDECEC; color:#8C1D18; }
+  .r-yes { background:#EEF4FB; color:var(--sea); }
+  .r-no { background:#eee; color:var(--muted); }
+  .tag { display:inline-block; font-size:12px; background:#F4EEE3; border-radius:6px; padding:1px 7px; margin:1px 2px 1px 0; white-space:nowrap; }
+  .min { white-space:nowrap; text-align:right; font-variant-numeric: tabular-nums; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; color:#9A4F06; background:#FEF1E3; border:1px solid #F4D2A8; border-radius:6px; padding:1px 7px; cursor:pointer; white-space:nowrap; }
+  .ok { font-size:12px; color:var(--muted); }
+  tr.notes td { background:#FFFBF4; font-size:13px; color:#5a4a36; }
+  tr.notes ul { margin:0; padding-left:18px; }
+  footer { margin-top:14px; font-size:12px; color:var(--muted); }
+  #err { display:none; background:#FDECEC; color:#8C1D18; padding:12px 14px; border-radius:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>오름 데이터</h1>
+  <p class="sub" id="sub">불러오는 중…</p>
+  <div class="warn">공식 자료로 확인한 값이 아니라 초안이에요. 주황 줄과 <b>확인 필요</b> 표시를 누르면 무엇을 확인해야 하는지 보여요.</div>
+  <div id="err">oreums.json을 불러오지 못했어요. 파일을 더블클릭해서 열었다면 서버(미리보기)로 열어 주세요.</div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="이름·태그·소개 검색">
+    <select id="region"><option value="">지역 전체</option><option>동</option><option>서</option><option>남</option><option>북</option><option>중산간</option></select>
+    <select id="diff"><option value="">난이도 전체</option><option>쉬움</option><option>보통</option><option>어려움</option></select>
+    <select id="comp"><option value="">동행 전체</option><option>혼자</option><option>커플</option><option>가족</option><option>친구</option></select>
+    <label><input id="rain" type="checkbox"> 비 오는 날 가능만</label>
+    <label><input id="onlychk" type="checkbox"> 확인 필요만</label>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th data-k="name">이름</th><th data-k="region">지역</th><th data-k="minutes">시간(분)</th><th data-k="difficulty">난이도</th>
+        <th>어울리는 동행</th><th>분위기 태그</th><th data-k="rainOk">비 오는 날</th><th>한 줄 소개</th><th data-k="needsCheck">확인</th>
+      </tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+  <footer>데이터: <a href="oreums.json">oreums.json</a> · 머리글을 누르면 정렬돼요.</footer>
+</div>
+
+<script>
+const ORDER = { 쉬움:1, 보통:2, 어려움:3 }, RORDER = { 동:1, 서:2, 남:3, 북:4, 중산간:5 };
+let data = [], sortK = null, desc = false;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+fetch('oreums.json').then((r) => r.json()).then((j) => {
+  data = j.oreums;
+  $('sub').textContent = `오름 ${data.length}곳 · 확인 필요 ${data.filter((o) => o.needsCheck).length}곳`;
+  render();
+}).catch(() => { $('err').style.display = 'block'; $('sub').textContent = ''; });
+
+function render() {
+  const q = $('q').value.trim(), reg = $('region').value, df = $('diff').value, cp = $('comp').value;
+  let rows = data.filter((o) =>
+    (!q || [o.name, o.intro, ...o.tags].join(' ').includes(q)) &&
+    (!reg || o.region === reg) && (!df || o.difficulty === df) &&
+    (!cp || o.companions.includes(cp)) && (!$('rain').checked || o.rainOk) && (!$('onlychk').checked || o.needsCheck));
+  if (sortK) rows = rows.slice().sort((a, b) => {
+    const f = (o) => sortK === 'difficulty' ? ORDER[o.difficulty] : sortK === 'region' ? RORDER[o.region] : o[sortK];
+    const x = f(a), y = f(b); const c = x < y ? -1 : x > y ? 1 : 0; return desc ? -c : c;
+  });
+  $('count').textContent = `${rows.length}곳 표시`;
+  $('body').innerHTML = rows.map((o) => {
+    const notes = (o.checkNotes || []).map((n) => `<li>${esc(n)}</li>`).join('');
+    return `<tr class="${o.needsCheck ? 'chk' : ''}">
+      <td class="name">${esc(o.name)}</td><td>${o.region}</td><td class="min">${o.minutes}</td>
+      <td><span class="pill d-${o.difficulty}">${o.difficulty}</span></td>
+      <td>${o.companions.join(' · ')}</td>
+      <td>${o.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</td>
+      <td><span class="pill ${o.rainOk ? 'r-yes' : 'r-no'}">${o.rainOk ? '가능' : '비추천'}</span></td>
+      <td>${esc(o.intro)}</td>
+      <td>${o.needsCheck ? `<span class="badge" data-id="${o.id}">확인 필요 ${(o.checkNotes||[]).length}</span>` : '<span class="ok">대략값</span>'}</td>
+    </tr>
+    <tr class="notes" id="n-${o.id}" hidden><td colspan="9"><ul>${notes}</ul></td></tr>`;
+  }).join('');
+}
+
+['q','region','diff','comp','rain','onlychk'].forEach((id) => $(id).addEventListener('input', render));
+document.querySelectorAll('th[data-k]').forEach((th) => th.addEventListener('click', () => {
+  const k = th.dataset.k; desc = sortK === k ? !desc : false; sortK = k;
+  document.querySelectorAll('th').forEach((x) => x.classList.remove('sorted', 'desc'));
+  th.classList.add('sorted'); if (desc) th.classList.add('desc'); render();
+}));
+$('body').addEventListener('click', (e) => {
+  const b = e.target.closest('.badge'); if (!b) return;
+  const n = $('n-' + b.dataset.id); n.hidden = !n.hidden;
+});
+</script>
+</body>
+</html>
