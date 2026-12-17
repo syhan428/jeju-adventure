@@ -921,9 +921,7 @@
   });
 
   // ---------- 시작 ----------
-  const titleCtx = $('#title-cv').getContext('2d');
   function loop(t) {
-    if ($('#title-screen').classList.contains('active')) TITLE_ART.draw(titleCtx, t);
     if (!$('#vn').hidden) ART.drawScene(vnBg, vn.scene, t);
     if (selected) placeBubble();
     if (walk && t - walk.start >= walk.dur) { const id = walk.id; walk = null; state.player.at = id; save(); arrive(id); }

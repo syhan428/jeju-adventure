@@ -14,17 +14,13 @@
 
   <!-- 타이틀 -->
   <section id="title-screen" class="screen active">
-    <canvas id="title-cv" width="180" height="320"></canvas>
-    <div class="title-logo">
-      <h1><span class="l1">제주</span><span class="l2">대모험</span></h1>
-      <p class="title-sub">- 열방을 즐기고, 열방을 즐기게 하자 -</p>
+    <div id="title-art">
+      <img src="img/title.webp" alt="제주 대모험 - 열방을 즐기고, 열방을 즐기게 하자">
+      <button id="btn-play" class="title-hit" aria-label="게임 시작"></button>
+      <button id="btn-settings" class="title-hit small s1" aria-label="설정"></button>
+      <button id="btn-quit" class="title-hit small s2" aria-label="종료"></button>
     </div>
-    <div class="title-menu">
-      <button id="btn-play" class="title-start">▶ 게임 시작 ◀</button>
-      <button id="btn-settings" class="title-link">설정</button>
-      <button id="btn-quit" class="title-link">종료</button>
-    </div>
-    <p class="title-ver">PROTOTYPE v0.7 · 16bit</p>
+    <p class="title-ver">PROTOTYPE v0.7</p>
     <div id="title-panel" hidden>
       <div class="panel-box">
         <h2>설정</h2>
@@ -160,7 +156,6 @@
 <script src="worldmap.js"></script>
 <script src="minigame.js"></script>
 <script src="field.js"></script>
-<script src="title-art.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
