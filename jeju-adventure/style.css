@@ -72,7 +72,7 @@ button { font-family: inherit; }
 
 /* 지도 */
 #map-view {
-  position: relative; height: 54vh; min-height: 280px; overflow: hidden; margin: 6px 3px 14px;
+  position: relative; height: 62vh; min-height: 300px; overflow: hidden; margin: 6px 3px 14px;
   background: #1c5f96; box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--navy);
   touch-action: none; cursor: grab;
 }
@@ -84,7 +84,7 @@ button { font-family: inherit; }
 #map-fade.on { opacity: 1; }
 #map-view.unlock { animation: unlockGlow 1.6s ease-out; }
 @keyframes unlockGlow { 0% { box-shadow: 0 0 0 3px #ffcf4a, 0 0 0 6px var(--navy), 0 0 30px 10px #ffcf4a; } 100% { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--navy); } }
-.zoom { position: absolute; right: 4px; top: 4px; display: flex; flex-direction: column; }
+.zoom { position: absolute; right: 4px; top: 4px; display: flex; flex-direction: column; z-index: 4; }
 
 
 /* 패널 */
@@ -284,3 +284,18 @@ button { font-family: inherit; }
 #mini-msg span { font-size: 11px; color: #cfe8d6; }
 .mini-pad { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 14px; pointer-events: none; }
 .mini-pad .pixel-btn { pointer-events: auto; width: 64px; height: 52px; font-size: 22px; opacity: .85; }
+
+/* 지도 말풍선 (장소 정보) */
+#bubble { position: absolute; z-index: 3; width: 200px; background: var(--panel); padding: 7px 9px 8px; font-size: 11px; line-height: 1.45;
+  box-shadow: 0 0 0 2px var(--navy), 0 0 0 4px var(--cream), 0 0 0 6px var(--navy); cursor: default; touch-action: auto; }
+#bubble::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -11px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--cream); }
+#bubble.below::after { bottom: auto; top: -11px; border-top-color: transparent; border-bottom-color: var(--cream); }
+#bubble b { font-size: 13px; color: #ffcf4a; }
+#bubble .chip { font-size: 9px; padding: 0 4px; vertical-align: 1px; }
+#bubble .muted { display: block; font-size: 10px; }
+#bubble p { margin: 3px 0 4px; max-height: 4.4em; overflow: hidden; }
+#bubble .route-line { font-size: 10px; margin: 2px 0 4px; }
+.bb-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.bb-row .pixel-btn.small { font-size: 11px; padding: 3px 6px; }
+.bb-x { position: absolute; right: 3px; top: 2px; background: none; border: 0; color: var(--cream); font-size: 12px; cursor: pointer; padding: 2px 4px; }
+p.small { font-size: 11px; margin: 0 0 6px; }

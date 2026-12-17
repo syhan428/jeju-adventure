@@ -223,7 +223,8 @@
       walk: () => (walk ? { from: walk.from, to: walk.id, k: Math.min(1, (performance.now() - walk.start) / walk.dur) } : null),
       cape: () => EQUIPS[state.equip.cape].cape[0],
       questSpot: questTarget,
-      onSelect: (id) => { selected = id; renderSpotPanel(); },
+      onSelect: (id) => { selected = id; renderBubble(); },
+      onDouble: (id) => { if (!goLabel(id)) { selected = id; renderBubble(); toast('🔒 아직 갈 수 없어요'); return; } travel(id); },
       onLockedVillage: (v) => toast(`${v.name}: ${v.ch}장 지역이에요. 아직 준비 중!`),
     },
   });
@@ -255,58 +256,58 @@
     return st === 'verified' ? '★ 현장 인증 완료' : st === 'done' ? '✓ 탐험 완료' : st === 'open' ? '갈 수 있어요' : loopLocked(id) ? '🔒 2회차에 열려요' : '🔒 이어진 곳을 먼저 탐험';
   }
 
+  // 장소를 누르면 지도 위에 작은 말풍선, 두 번 누르면 바로 이동
+  function goLabel(id) {
+    const here = !!state.player && state.player.at === id;
+    if (id === 'base') return here ? '💬 이야기' : '🚶 가기';
+    if (id === 'uofn') return !isReachable('uofn') ? null : here ? '🏠 들르기' : '🚶 가기';
+    const st = spotState(id);
+    return st === 'locked' ? null : here ? '👀 둘러보기' : '🚶 가기';
+  }
   function renderSpotPanel() {
-    const panel = $('#spot-panel');
-    if (!selected) {
-      const t = questTarget();
-      panel.innerHTML = `<p class="muted">${worldOpen() ? '마을을 누르면 마을 지도로 들어가요. 깃발을 눌러 장소를 골라요.' : '지도를 끌어서 둘러보고, 깃발을 눌러보세요. 길이 이어진 곳만 갈 수 있어요.'}</p>
-        ${t ? `<div class="btn-row"><button class="pixel-btn" id="btn-target">❗ 목표: ${placeName(t)}</button></div>` : ''}`;
-      const bt = $('#btn-target'); if (bt) bt.onclick = () => WORLDMAP.show(t, { select: true });
-      return;
-    }
-    const s = spotById[selected], here = !!state.player && state.player.at === s.id;
-    if (s.id === 'base') {
-      panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage({ type: 'shop' })}" alt="">
-        <h3>${s.name}</h3><p class="muted">${statusText('base')}</p>
-        <p>사장님께 특산물을 보여 드리고, 오늘의 코스와 먹을 것을 추천받을 수 있어요.</p>
-        <div class="btn-row"><button class="pixel-btn primary" id="btn-go">${here ? '💬 사장님과 이야기' : '🚶 가게로 가기'}</button></div>`;
-    } else if (s.id === 'uofn') {
-      const open = isReachable('uofn');
-      panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage({ type: 'campus' })}" alt="">
-        <h3>${s.name}</h3><p class="muted">${statusText('uofn')}</p>
-        <p>${s.summary}</p>
-        ${state.homeFound ? '<p class="muted">운영처의 이용원 간사님이 섬 탐험 의뢰를 줘요.</p>' : ''}
-        ${routeLine('uofn')}
-        <div class="btn-row"><button class="pixel-btn primary" id="btn-go" ${open ? '' : 'disabled'}>
-          ${!open ? (homeUnlocked() ? '🔒 서우봉을 먼저 탐험' : '🔒 사장님 기본 훈련을 먼저 마치기') : here ? '🏠 운영처에 들르기' : state.homeFound ? '🚶 베이스로 가기' : '🚶 찾아가기'}</button></div>`;
-    } else {
-      const cat = CATEGORIES[s.cat], st = spotState(s.id);
-      panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage(s.scene)}" alt="">
-        <span class="chip" style="background:${cat.color}">${cat.label}</span>
-        ${state.explored[s.id] ? '<span class="chip ghost">✓ 탐험</span>' : ''}
-        ${state.verified[s.id] ? `<span class="chip gold">★ 현장 인증 ${state.verified[s.id]}</span>` : ''}
-        <h3>${s.name}</h3>
-        <p>${s.desc}</p>
-        <ul class="info">
-          <li>⏱ 머무는 시간: ${s.info.time}</li>
-          <li>🌤 추천: ${s.info.best}</li>
-          <li>💡 ${s.info.tip}</li>
-        </ul>
-        ${s.note ? `<p class="note">※ ${s.note}</p>` : ''}
-        ${routeLine(s.id)}
-        ${loopLocked(s.id) ? '<p class="note">※ 올레길은 섬 동쪽 끝 1코스부터 차례로 열려요. 19·20코스는 섬을 한 바퀴 돌고 함덕에 다시 올 때(2회차) 열려요.</p>' : ''}
-        <div class="btn-row">
-          <button class="pixel-btn primary" id="btn-go" ${st === 'locked' ? 'disabled' : ''}>
-            ${st === 'locked' ? (loopLocked(s.id) ? '🔒 2회차에 열려요' : '🔒 이어진 곳을 먼저 탐험') : here ? '👀 다시 둘러보기' : state.explored[s.id] ? '🚶 다시 가보기' : '🚶 가보기'}</button>
-          ${huntBtn(s.id)}
-          <button class="pixel-btn gps" id="btn-gps" ${state.verified[s.id] ? 'disabled' : ''}>
-            ${state.verified[s.id] ? '★ 인증 완료' : '📍 현장 인증 (실제 방문)'}</button>
-        </div>
-        <p class="muted">현장 인증: 실제로 ${radiusOf(s)}m 안에 있을 때 ★ 도장 + 🍊100</p>`;
-      const g = $('#btn-gps'); if (g) g.onclick = () => verifyGPS(s.id);
-    }
-    const go = $('#btn-go'); if (go) go.onclick = () => travel(s.id);
-    const hb = $('#btn-hunt'); if (hb) hb.onclick = () => { const r = routeBetween(state.player.at, s.id); if (r) enterField(r, state.player.at, s.id, () => arrive(s.id)); };
+    const panel = $('#spot-panel'), t = questTarget();
+    panel.innerHTML = `<p class="muted small">${worldOpen() ? '마을을 누르면 들어가요. ' : ''}깃발을 누르면 정보, <b>두 번 누르면 바로 이동</b>해요.</p>
+      ${t ? `<div class="btn-row"><button class="pixel-btn small" id="btn-target">❗ 목표: ${placeName(t)}</button></div>` : ''}`;
+    const bt = $('#btn-target'); if (bt) bt.onclick = () => WORLDMAP.show(t, { select: true });
+    renderBubble();
+  }
+  function renderBubble() {
+    const b = $('#bubble');
+    if (!selected) { b.hidden = true; return; }
+    const s = spotById[selected], id = selected, go = goLabel(id);
+    const cat = s.cat ? CATEGORIES[s.cat] : null;
+    const summary = id === 'base' ? '복진 사장님 가게. 특산물을 보여 드리고 오늘의 코스를 받아요.'
+      : id === 'uofn' ? (state.homeFound ? '첫 번째 베이스. 운영처 간사님이 의뢰를 줘요.' : s.summary) : (s.summary || '');
+    const r = state.player && state.player.at && routeBetween(state.player.at, id);
+    b.innerHTML = `<button class="bb-x" id="bb-x" aria-label="닫기">✕</button>
+      <b>${s.name}</b>${cat ? ` <span class="chip" style="background:${cat.color}">${cat.label}</span>` : ''}
+      <span class="muted">${statusText(id)}${state.verified[id] ? ' · ★인증' : ''}</span>
+      <p>${summary}</p>
+      ${routeLine(id)}
+      <div class="bb-row">
+        ${go ? `<button class="pixel-btn small primary" id="bb-go">${go}</button>` : ''}
+        ${r && !r.minigame && state.routes[r.id] ? '<button class="pixel-btn small" id="bb-hunt">🗡 사냥하며</button>' : ''}
+        ${s.cat && !state.verified[id] ? '<button class="pixel-btn small gps" id="bb-gps">📍 인증</button>' : ''}
+      </div>`;
+    b.hidden = false;
+    $('#bb-x').onclick = () => { selected = null; WORLDMAP.select(null); renderBubble(); };
+    const g = $('#bb-go'); if (g) g.onclick = () => travel(id);
+    const h = $('#bb-hunt'); if (h) h.onclick = () => enterField(r, state.player.at, id, () => arrive(id));
+    const p = $('#bb-gps'); if (p) p.onclick = () => verifyGPS(id);
+    placeBubble();
+  }
+  // 말풍선을 장소 위(자리가 없으면 아래)에 붙임. 지도가 움직이면 따라감
+  function placeBubble() {
+    const b = $('#bubble');
+    if (b.hidden) return;
+    const pt = WORLDMAP.screenOf(selected);
+    if (!pt) { b.style.visibility = 'hidden'; return; }
+    const mv = $('#map-view'), W = mv.clientWidth, H = mv.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight;
+    const above = pt.y - 34 - bh > 4;
+    const x = Math.max(4, Math.min(W - bw - 4, pt.x - bw / 2)), y = above ? pt.y - 34 - bh : Math.min(H - bh - 4, pt.y + 10);
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.visibility = '';
+    b.classList.toggle('below', !above);
+    b.style.setProperty('--tail', Math.max(10, Math.min(bw - 10, pt.x - x)) + 'px');
   }
 
   // ---------- 이동과 도착 ----------
@@ -380,6 +381,7 @@
   function travel(id) {
     if (walk || FIELD.active() || MINIGAME.active() || WORLDMAP.busy) return;
     if (id !== 'base' && !isReachable(id)) return;
+    selected = null; WORLDMAP.select(null); $('#bubble').hidden = true;
     if (state.player.at === id) { arrive(id); return; }
     // 가는 길에 아직 돌파하지 않은 필드가 있으면, 그 필드부터 지나간다
     const path = pathTo(state.player.at, id);
@@ -496,7 +498,7 @@
 
   // ---------- 현장 인증 (GPS) ----------
   function verifyGPS(id) {
-    const s = spotById[id], btn = $('#btn-gps');
+    const s = spotById[id], btn = $('#bb-gps') || document.createElement('button');
     if (!navigator.geolocation) { toast('이 브라우저는 위치를 지원하지 않아요.'); return; }
     btn.disabled = true; btn.textContent = '📍 위치 확인 중…';
     navigator.geolocation.getCurrentPosition((p) => {
@@ -923,6 +925,7 @@
   function loop(t) {
     if ($('#title-screen').classList.contains('active')) TITLE_ART.draw(titleCtx, t);
     if (!$('#vn').hidden) ART.drawScene(vnBg, vn.scene, t);
+    if (selected) placeBubble();
     if (walk && t - walk.start >= walk.dur) { const id = walk.id; walk = null; state.player.at = id; save(); arrive(id); }
     requestAnimationFrame(loop);
   }

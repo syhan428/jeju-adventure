@@ -602,7 +602,7 @@ const WORLDMAP = (() => {
     const pointers = new Map();
     let drag = null, moved = false;
     viewEl.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button, #bubble')) return;
       viewEl.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       tween = null; moved = false; follow = false;
@@ -1064,8 +1064,11 @@ const WORLDMAP = (() => {
     if (cur.base) { const s = toScreen(cur.base.x, cur.base.y), dd = Math.hypot(sx - s.x, sy - (s.y - 5 * cur.scale)); if (dd < Math.max(28, 9 * cur.scale) && dd < bd) best = { id: 'base' }; }
     return best;
   }
+  let lastTap = {};
   function tap(sx, sy) {
-    const d = pick(sx, sy);
+    const d = pick(sx, sy), now = performance.now();
+    if (d && d.id && lastTap.id === d.id && now - lastTap.t < 450) { lastTap = {}; selectedId = d.id; H.onDouble && H.onDouble(d.id); return; }
+    lastTap = { id: d && d.id, t: now };
     if (d && d.village) { if (d.village.ch > 1) { H.onLockedVillage && H.onLockedVillage(d.village); return; } enterVillage(d.village); return; }
     selectedId = d ? d.id : null;
     H.onSelect && H.onSelect(selectedId);
@@ -1158,8 +1161,18 @@ const WORLDMAP = (() => {
     WORLD.scale = WORLD.minScale || 1; clampCam(WORLD);
     requestAnimationFrame(frame);
   }
+  // 장소가 지금 화면 어디에 있는지 (말풍선 위치용)
+  function screenOf(id) {
+    if (!id || !VW) return null;
+    if (cur.kind === 'village') {
+      const p = ptOf(cur, id); if (!p) return null;
+      return toScreen(p.x, p.y + (p.fy || 0));
+    }
+    if (!REMOTE_IDS.includes(id)) return null;
+    const d = destById[id], p = wproj(d.lat, d.lon); return toScreen(p.x, p.y);
+  }
   return {
-    init, show, openWorld, setLevel, resize, refresh: setUI,
+    init, show, openWorld, screenOf, setLevel, resize, refresh: setUI,
     villageOf: (id) => villageOf[id] || null,
     mode: () => (cur.kind === 'world' ? 'world' : cur.v.id),
     select: (id) => { selectedId = id; },
