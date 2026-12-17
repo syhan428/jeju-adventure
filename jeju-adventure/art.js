@@ -858,7 +858,7 @@ const ART = (() => {
       R(ctx, 14, 16, 3, 4, O); R(ctx, 24, 16, 3, 4, O); P(ctx, 14, 16, '#ffffff'); P(ctx, 24, 16, '#ffffff');
       R(ctx, 18, 23, 4, 4, O); R(ctx, 19, 24, 2, 2, '#7a2a22');
     } else {
-      R(ctx, 14, 17, 3, 3, O); R(ctx, 24, 17, 3, 3, O); P(ctx, 14, 17, '#ffffff'); P(ctx, 24, 17, '#ffffff');
+      R(ctx, 13, 18, 5, 1, O); P(ctx, 13, 17, O); R(ctx, 23, 18, 5, 1, O); P(ctx, 27, 17, O);
       R(ctx, 17, 24, 6, 1, O); P(ctx, 16, 23, O); P(ctx, 23, 23, O);
     }
     R(ctx, 19, 19, 2, 3, '#d9a57c'); P(ctx, 20, 22, '#c48e66');
