@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추천 결과 시험 · 오늘 제주</title>
+<style>
+  body { margin:0; background:#FBF6EE; color:#3B3F45; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.5; }
+  .wrap { max-width:1100px; margin:0 auto; padding:24px 20px 40px; }
+  h1 { margin:0 0 4px; font-size:26px; } h2 { font-size:18px; margin:26px 0 8px; }
+  .sub { color:#6B6F75; font-size:14px; margin:0 0 14px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #E6DED2; font-size:14px; }
+  th, td { padding:9px 12px; border-bottom:1px solid #E6DED2; text-align:left; vertical-align:top; }
+  th { background:#F4EEE3; white-space:nowrap; }
+  td.n { white-space:nowrap; font-weight:700; }
+  .s { color:#1E6FB8; font-weight:700; }
+  .why { font-size:12px; color:#6B6F75; display:block; }
+  .flag { background:#FDECEC; color:#8C1D18; border-radius:8px; padding:8px 12px; margin:6px 0; font-size:14px; }
+  .good { background:#E9F5EC; color:#1E5B2E; border-radius:8px; padding:8px 12px; margin:6px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>추천 결과 시험</h1>
+  <p class="sub">서로 다른 취향 5가지를 <a href="recommend.js">recommend.js</a>의 점수 규칙으로 돌린 결과예요. 상위 3곳만 보여요.</p>
+  <div id="checks"></div>
+  <table>
+    <thead><tr><th>취향</th><th>답</th><th>1위</th><th>2위</th><th>3위</th></tr></thead>
+    <tbody id="body"></tbody>
+  </table>
+  <h2>겹침 점검</h2>
+  <table><thead><tr><th>오름</th><th>1~3위에 오른 횟수</th></tr></thead><tbody id="freq"></tbody></table>
+</div>
+<script src="recommend.js"></script>
+<script>
+const CASES = [
+  { name:'A 혼자 짧게 바다', a:{ who:'혼자요', walk:'조금만요', time:'1~2시간', view:'바다 🌊' } },
+  { name:'B 아이랑 숲 (비)', a:{ who:'아이랑요', walk:'조금만요', time:'반나절', view:'숲길 🌲' }, ctx:{ rain:true } },
+  { name:'C 커플 노을', a:{ who:'둘이요', walk:'적당히요', time:'반나절', view:'일출·노을 🌅' } },
+  { name:'D 친구 하루 억새', a:{ who:'친구랑요', walk:'잘 걸어요', time:'하루 종일', view:'억새·들판 🌾' } },
+  { name:'E 혼자 오래 숲길', a:{ who:'혼자요', walk:'잘 걸어요', time:'하루 종일', view:'숲길 🌲' } }
+];
+fetch('oreums.json').then((r) => r.json()).then((j) => {
+  const list = j.oreums, freq = {}, tops = [];
+  document.getElementById('body').innerHTML = CASES.map((c) => {
+    const r = Recommend.recommend(list, c.a, c.ctx, 3); tops.push(r);
+    r.forEach((x) => freq[x.o.name] = (freq[x.o.name] || 0) + 1);
+    const ans = Object.values(c.a).join(' · ') + (c.ctx && c.ctx.rain ? ' · 비' : '');
+    return `<tr><td class="n">${c.name}</td><td>${ans}</td>` + r.map((x) =>
+      `<td><b>${x.o.name}</b> <span class="s">${x.score}점</span><br>${x.o.region} · ${x.o.minutes}분 · ${x.o.difficulty}<span class="why">${x.why.join(', ')}</span></td>`).join('') + '</tr>';
+  }).join('');
+  document.getElementById('freq').innerHTML = Object.entries(freq).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${k}</td><td>${v} / 5</td></tr>`).join('');
+  const c = document.getElementById('checks');
+  const top1 = tops.map((r) => r[0].o.name), uniq = new Set(top1).size;
+  const crowd = Object.entries(freq).filter(([, v]) => v >= 3);
+  c.innerHTML = `<div class="${uniq >= 4 ? 'good' : 'flag'}">1위가 서로 다른 오름: ${uniq} / 5 (${top1.join(', ')}) · B와 E는 둘 다 숲길을 골라서 1위가 같아도 이상하지 않아요</div>` +
+    (crowd.length ? `<div class="flag">3번 이상 나온 오름: ${crowd.map(([k, v]) => k + ' ' + v + '번').join(', ')}</div>` : '<div class="good">3번 이상 겹치는 오름은 없어요.</div>');
+});
+</script>
+</body>
+</html>
