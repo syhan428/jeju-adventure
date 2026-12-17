@@ -5,6 +5,7 @@ const FIELD = (() => {
   const TS = 16, COLS = 11, VW = COLS * TS;
   const $ = (s) => document.querySelector(s);
   const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  const P = (c, x, y, col) => R(c, x, y, 1, 1, col);
   const hash = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
   const THEMES = {
@@ -135,12 +136,54 @@ const FIELD = (() => {
     for (const [x, y, w, h] of list) R(c, ox + x - 1, oy + y - 1, w + 2, h + 2, O);
     for (const [x, y, w, h, col] of list) if (col) R(c, ox + x, oy + y, w, h, col);
   }
-  function drawHero(c, p, t) {
+  // 모자 (머리 꼭대기 y-16 기준, 머리 폭 x-6..x+6)
+  function drawHat(c, x, y, hat, dir) {
+    const side = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    switch (hat) {
+      case 'galot':
+        parts(c, [[-6, -18, 12, 4, '#a0643a']], x, y); R(c, x - 6, y - 18, 12, 1, '#c4864e');
+        if (dir !== 'down') R(c, x - side * 5 - 1, y - 15, 2, 4, '#a0643a');
+        break;
+      case 'crab':
+        parts(c, [[-6, -19, 12, 4, '#e5573c'], [-4, -22, 2, 3], [2, -22, 2, 3], [-9, -20, 3, 3, '#e5573c'], [6, -20, 3, 3, '#e5573c']], x, y);
+        R(c, x - 6, y - 19, 12, 1, '#ff8a62'); P(c, x - 4, y - 22, '#ffffff'); P(c, x + 2, y - 22, '#ffffff');
+        break;
+      case 'gull':
+        parts(c, [[-1, -24, 3, 8, '#ffffff'], [2, -22, 2, 5, '#e3e9f2']], x, y); P(c, x, y - 24, '#555b70');
+        break;
+      case 'bee':
+        R(c, x - 4, y - 22, 1, 5, O); R(c, x + 3, y - 22, 1, 5, O);
+        parts(c, [[-5, -24, 2, 2, '#ffcf3a'], [3, -24, 2, 2, '#ffcf3a']], x, y);
+        break;
+      case 'kid': case 'stonehat': {
+        const big = hat === 'stonehat';
+        parts(c, [[-7, -18, 14, 3, '#7d7f8a'], [-4, big ? -24 : -22, 8, big ? 6 : 4, '#8d8f9a']], x, y);
+        R(c, x - 4, y - (big ? 24 : 22), 3, 1, '#a6a8b4'); R(c, x - 7, y - 16, 14, 1, '#5c5e6a');
+        if (big) { R(c, x - 3, y - 21, 1, 1, '#5c5e6a'); R(c, x + 2, y - 22, 1, 1, '#5c5e6a'); }
+        break; }
+      case 'pig':
+        parts(c, [[-7, -19, 4, 4, '#2b2730'], [3, -19, 4, 4, '#2b2730']], x, y);
+        R(c, x - 6, y - 18, 2, 2, '#e79a9a'); R(c, x + 4, y - 18, 2, 2, '#e79a9a');
+        break;
+      case 'goggles':
+        if (dir === 'up') { R(c, x - 6, y - 12, 12, 2, '#2b2730'); break; }
+        parts(c, side ? [[side > 0 ? 0 : -6, -13, 6, 4, '#7fd0e8']] : [[-6, -13, 5, 4, '#7fd0e8'], [1, -13, 5, 4, '#7fd0e8']], x, y);
+        R(c, x - 6, y - 13, 12, 1, '#2b2730');
+        break;
+      case 'gyulhat':
+        parts(c, [[-6, -21, 12, 6, '#ff9a1f'], [-1, -24, 3, 3, '#3f8a34']], x, y);
+        R(c, x - 5, y - 21, 4, 2, '#ffd27a'); R(c, x - 6, y - 16, 12, 1, '#d06a10'); P(c, x + 2, y - 23, '#62a845');
+        break;
+    }
+  }
+  function drawHero(c, p, t, look) {
+    look = look || START_EQUIP;
+    const capeC = (EQUIPS[look.cape] || EQUIPS.red).cape, sw = (EQUIPS[look.sword] || EQUIPS.wood).col;
     const x = Math.round(p.x), y = Math.round(p.y), step = p.moving ? Math.floor(t / 140) % 2 : 0;
     if (p.inv > 0 && Math.floor(t / 70) % 2) return;
     shadowAt(c, x, y + 7, 12);
     const sway = p.moving ? (step ? 1 : -1) : 0;
-    const CAPE = '#c8312b', CAPEL = '#e85046', CAPED = '#951f1b', SKIN = '#f2c39a', HAIR = '#6b3f22', HAIRL = '#8a5630', SHIRT = '#f1ece0', PANTS = '#3b3346';
+    const [CAPE, CAPEL, CAPED] = capeC, SKIN = '#f2c39a', HAIR = '#6b3f22', HAIRL = '#8a5630', SHIRT = '#f1ece0', PANTS = '#3b3346';
     const legs = [[-4, 4, 3, 4 - step, PANTS], [1, 4, 3, 3 + step, PANTS]];
     if (p.dir === 'up') {
       parts(c, [...legs, [-6 + sway, -6, 12, 11, CAPE], [-5, -15, 10, 9, HAIR], [-1, -18, 2, 3, HAIR]], x, y);
@@ -157,13 +200,16 @@ const FIELD = (() => {
       R(c, x - 4, y, 8, 1, '#8a5a2b');
       R(c, x + (s > 0 ? 2 : -3), y - 11, 1, 3, O); R(c, x + (s > 0 ? 4 : -5), y - 9, 1, 1, '#e8a888');
     }
+    // 손에 든 칼 (휘두를 때는 숨김)
+    if (!(p.swing > 0) && p.dir !== 'up') { const hx = p.dir === 'left' ? x - 7 : x + 6; R(c, hx - 1, y - 9, 3, 9, O); R(c, hx, y - 8, 1, 6, sw); R(c, hx - 1, y - 2, 3, 1, '#6b4423'); P(c, hx, y - 8, '#ffffff'); }
+    drawHat(c, x, y, look.hat, p.dir);
     // 칼 휘두르기
     if (p.swing > 0) {
       const k = 1 - p.swing / 0.18, d = DIRS[p.dir];
       const cx = x + d[0] * 10, cy = y - 4 + d[1] * 10, base = Math.atan2(d[1], d[0]);
       for (let i = -4; i <= 4; i++) {
         const a = base + i * 0.26 + (k - 0.5) * 0.9;
-        c.fillStyle = `rgba(150,210,255,${(0.9 - k * 0.6).toFixed(2)})`; c.fillRect(Math.round(cx + Math.cos(a) * 9), Math.round(cy + Math.sin(a) * 9), 2, 2);
+        c.fillStyle = (sw === '#c8a060' ? 'rgba(150,210,255,' : sw === '#ff9a1f' ? 'rgba(255,170,60,' : 'rgba(190,195,220,') + (0.9 - k * 0.6).toFixed(2) + ')'; c.fillRect(Math.round(cx + Math.cos(a) * 9), Math.round(cy + Math.sin(a) * 9), 2, 2);
         c.fillStyle = `rgba(255,255,255,${(0.95 - k * 0.6).toFixed(2)})`; c.fillRect(Math.round(cx + Math.cos(a) * 7), Math.round(cy + Math.sin(a) * 7), 2, 2);
       }
     }
@@ -247,6 +293,7 @@ const FIELD = (() => {
     rows.forEach((row, ty) => [...row].forEach((ch, tx) => {
       const cx = tx * TS + 8, cy = ty * TS + 8;
       if (ch === 'S') { F.p.x = cx; F.p.y = cy; }
+      else if (ch === 'X') F.chest = { x: cx, y: cy, open: !!opts.secretOpen };
       else if (ch === 'n') F.signAt[tx + ',' + ty] = route.signs?.[signIdx++] || '';
       else if (ch === 'B') { if (!opts.cleared && route.boss) spawn(route.boss, cx + 8, cy + 8); }
       else if (m.mobs?.[ch]) spawn(m.mobs[ch], cx, cy);
@@ -258,9 +305,9 @@ const FIELD = (() => {
     hud();
     requestAnimationFrame(tick);
   }
-  const maxHp = (lv) => Math.min(10, 4 + lv);
+  const maxHp = (lv) => Math.min(12, Math.min(10, 4 + lv) + ((F && F.opts.hpBonus) || 0));
   const needExp = (lv) => 6 + lv * 6;
-  const atk = () => 1 + Math.floor((F.lv - 1) / 3);
+  const atk = () => 1 + Math.floor((F.lv - 1) / 3) + (F.opts.atkBonus || 0);
 
   function spawn(type, x, y) {
     const d = MOBS[type];
@@ -342,6 +389,15 @@ const FIELD = (() => {
       if (!g.hit && Math.abs(d - g.r) < 5) { g.hit = true; hurt(1, g.x, g.y); }
     }
     F.rings = F.rings.filter((g) => g.life > 0);
+    // 숨은 상자
+    const chest = F.chest;
+    if (chest && !chest.open && Math.hypot(chest.x - p.x, chest.y - p.y) < 13) {
+      chest.open = true; F.opts.onSecret?.();
+      for (let i = 0; i < SECRET_REWARD.tangerine; i++) F.drops.push({ x: chest.x + (Math.random() - .5) * 22, y: chest.y + 8 + Math.random() * 8, t: 0 });
+      F.drops.push({ x: chest.x - 7, y: chest.y + 12, t: 0, shard: true });
+      F.drops.push({ x: chest.x + 7, y: chest.y + 12, t: 0, item: 'choco', col: '#ff9d2e' });
+      showBig('✨ 숨은 상자를 찾았다!<br><small>도감 「숨은 비밀」에 기록됐어요</small>', 1800);
+    }
     // 귤 줍기
     for (const d of F.drops) {
       d.t += dt; const dist = Math.hypot(d.x - p.x, d.y - p.y);
@@ -349,6 +405,11 @@ const FIELD = (() => {
       if (dist < 7 && d.t > 0.3) {
         d.got = true;
         if (d.heart) { p.hp = Math.min(p.maxHp, p.hp + 1); floatText(p.x, p.y - 14, '+1 ❤', '#ff7a8a'); }
+        else if (d.shard) { F.opts.onShard?.(1); floatText(p.x, p.y - 14, '+1 하르방 조각', '#d8dae6', 1.3); }
+        else if (d.item) {
+          const first = F.opts.onLoot?.(d.item);
+          floatText(p.x, p.y - 16, (first ? 'NEW! ' : '') + SPECIALTIES.find((s) => s.id === d.item).name, '#ffe14a', 1.6);
+        }
         else { F.gold += 1; F.opts.onTangerine?.(1); }
         hud();
       }
@@ -451,6 +512,10 @@ const FIELD = (() => {
   function kill(e) {
     const d = MOBS[e.type];
     e.dead = true; F.kills++;
+    F.opts.onKill?.(e.type);
+    const sp = SPEC_BY_MOB[e.type];
+    if (sp && Math.random() < sp.rate) F.drops.push({ x: e.x, y: e.y - 4, t: 0, item: sp.id, col: sp.col });
+    if (e.boss) for (let i = 0; i < BOSS_REWARD.shards; i++) F.drops.push({ x: e.x + (i - 1) * 10, y: e.y + 8, t: 0, shard: true });
     for (let i = 0; i < d.drop; i++) F.drops.push({ x: e.x + (Math.random() - .5) * 14, y: e.y + (Math.random() - .5) * 10, t: 0 });
     if (!e.boss && Math.random() < 0.22) F.drops.push({ x: e.x, y: e.y, t: 0, heart: true });
     gainExp(d.exp, e.x, e.y);
@@ -506,12 +571,31 @@ const FIELD = (() => {
         if (!F.gateOpen) { R(c, x, y, TS, TS, '#2c2238'); R(c, x + 1, y + 2, 14, 3, '#3e3150'); R(c, x + 1, y + 8, 14, 3, '#3e3150'); c.fillStyle = `rgba(200,60,255,${(0.25 + 0.2 * Math.sin(now / 200)).toFixed(2)})`; c.fillRect(x, y, TS, TS); }
       }
     }
-    // 귤
-    for (const d of F.drops) { const bob = Math.round(Math.sin(now / 150 + d.x) * 1); if (d.heart) { R(c, d.x - 3, d.y - 2 + bob, 2, 2, '#ff4d5e'); R(c, d.x + 1, d.y - 2 + bob, 2, 2, '#ff4d5e'); R(c, d.x - 3, d.y + bob, 6, 1, '#ff4d5e'); R(c, d.x - 2, d.y + 1 + bob, 4, 1, '#ff4d5e'); R(c, d.x - 1, d.y + 2 + bob, 2, 1, '#ff4d5e'); continue; } R(c, d.x - 2, d.y - 2 + bob, 4, 4, '#ff9a1f'); R(c, d.x - 1, d.y - 3 + bob, 2, 1, '#4f8f38'); R(c, d.x - 1, d.y - 1 + bob, 1, 1, '#ffd27a'); }
+    // 숨은 상자
+    if (F.chest) {
+      const { x, y } = F.chest, cx = x - 7, cy = y - 5;
+      if (F.chest.open) { R(c, cx - 1, cy + 2, 16, 10, O); R(c, cx, cy + 3, 14, 8, '#6b4423'); R(c, cx, cy + 3, 14, 2, '#3a2412'); }
+      else {
+        shadowAt(c, x, y + 6, 14);
+        R(c, cx - 1, cy - 1, 16, 13, O); R(c, cx, cy, 14, 11, '#a0643a'); R(c, cx, cy, 14, 4, '#c4864e'); R(c, cx, cy + 4, 14, 1, O);
+        R(c, cx + 6, cy + 3, 2, 3, '#ffcf4a'); R(c, cx, cy + 10, 14, 1, '#6b4423');
+        if (Math.floor(now / 400) % 3 === 0) { R(c, cx + 12, cy - 3, 1, 3, '#ffffff'); R(c, cx + 11, cy - 2, 3, 1, '#ffffff'); }
+      }
+    }
+    // 귤·조각·특산물
+    for (const d of F.drops) {
+      const bob = Math.round(Math.sin(now / 150 + d.x) * 1);
+      if (d.shard) { R(c, d.x - 3, d.y - 4 + bob, 6, 7, O); R(c, d.x - 2, d.y - 3 + bob, 4, 5, '#8d8f9a'); R(c, d.x - 2, d.y - 3 + bob, 2, 2, '#d8dae6'); continue; }
+      if (d.item) {
+        R(c, d.x - 4, d.y - 4 + bob, 8, 8, O); R(c, d.x - 3, d.y - 3 + bob, 6, 6, d.col); R(c, d.x - 3, d.y - 3 + bob, 2, 2, '#ffffff');
+        if (Math.floor(now / 200) % 2) { R(c, d.x + 4, d.y - 7 + bob, 1, 3, '#ffe14a'); R(c, d.x + 3, d.y - 6 + bob, 3, 1, '#ffe14a'); }
+        continue;
+      }
+      if (d.heart) { R(c, d.x - 3, d.y - 2 + bob, 2, 2, '#ff4d5e'); R(c, d.x + 1, d.y - 2 + bob, 2, 2, '#ff4d5e'); R(c, d.x - 3, d.y + bob, 6, 1, '#ff4d5e'); R(c, d.x - 2, d.y + 1 + bob, 4, 1, '#ff4d5e'); R(c, d.x - 1, d.y + 2 + bob, 2, 1, '#ff4d5e'); continue; } R(c, d.x - 2, d.y - 2 + bob, 4, 4, '#ff9a1f'); R(c, d.x - 1, d.y - 3 + bob, 2, 1, '#4f8f38'); R(c, d.x - 1, d.y - 1 + bob, 1, 1, '#ffd27a'); }
     // 충격파
     for (const g of F.rings) { c.strokeStyle = `rgba(160,80,255,${(g.life).toFixed(2)})`; c.lineWidth = 2; c.beginPath(); c.ellipse(g.x, g.y, g.r, g.r * 0.6, 0, 0, Math.PI * 2); c.stroke(); }
     // 몹 + 주인공 (y 순서)
-    const all = [...F.mobs.map((e) => ({ y: e.y, f: () => drawMob(c, e, now) })), { y: F.p.y, f: () => drawHero(c, F.p, now) }];
+    const all = [...F.mobs.map((e) => ({ y: e.y, f: () => drawMob(c, e, now) })), { y: F.p.y, f: () => drawHero(c, F.p, now, F.opts.look) }];
     all.sort((a, b) => a.y - b.y).forEach((o) => o.f());
     // 보스 경고
     for (const e of F.mobs) if (e.tell > 0) { c.fillStyle = '#ff3030'; c.font = 'bold 10px monospace'; c.fillText('!', e.x - 2, e.y - 26); }
@@ -577,5 +661,8 @@ const FIELD = (() => {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupInput); else setupInput();
 
-  return { start, MOBS, active: () => !!F, _debug: () => F, _attack: attack };
+  // 도감·옷장용 그림
+  function drawMobIcon(c, type, x, y, t = 0) { drawMob(c, { type, x, y, seed: 0, hitT: 0, hp: 1, maxHp: 1, face: 1, tell: 0, boss: type === 'shubar' }, t); }
+  function drawHeroIcon(c, look, x, y, dir = 'down') { drawHero(c, { x, y, dir, inv: 0, swing: 0, moving: false }, 0, look); }
+  return { start, MOBS, drawMobIcon, drawHeroIcon, active: () => !!F, _debug: () => F, _attack: attack };
 })();

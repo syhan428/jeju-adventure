@@ -25,6 +25,14 @@
     lv: 1, exp: 0,          // 필드 사냥 레벨
     routes: {},             // 돌파한 필드: routeId -> 날짜
     loop: 1,                // 회차 (올레 19·20코스는 2회차에 열림)
+    shards: 0,              // 🗿 하르방 조각 (귀한 재화)
+    kills: {},              // 몬스터 도감: type -> 잡은 수
+    dexClaimed: {},         // type -> 받은 별 보상 수
+    items: {},              // 특산물: id -> 모은 수
+    delivered: {},          // 사장님께 처음 보여 드린 특산물
+    secrets: {},            // 숨은 상자: routeId -> 날짜
+    owned: { wood: 1, red: 1, none: 1 }, // 가진 장비
+    equip: { ...START_EQUIP },
   });
   let state = load();
   function load() {
@@ -394,13 +402,35 @@
     const pa = pos(a); state.player.x = pa.x; state.player.y = pa.y; state.player.at = a;
     FIELD.start(route, {
       lv: state.lv, exp: state.exp, cleared: !!state.routes[route.id], firstTime: !Object.keys(state.routes).length,
+      look: state.equip, atkBonus: EQUIPS[state.equip.sword].atk || 0, hpBonus: EQUIPS[state.equip.hat].hp || 0, secretOpen: !!state.secrets[route.id],
       onExp: (lv, exp) => { state.lv = lv; state.exp = exp; save(); },
       onTangerine: (n) => { addTangerine(n); save(); },
-      onClear: () => { state.routes[route.id] = state.routes[route.id] || today(); const pb = pos(b); state.player.x = pb.x; state.player.y = pb.y; state.player.at = b; save(); renderAll(); centerOn(pb.x, pb.y); then(); },
-      onFail: () => { save(); renderAll(); toast('정신을 차려 보니 출발했던 곳이다. 레벨을 올려서 다시 가 보자!', 3000); },
-      onQuit: () => { save(); renderAll(); },
+      onKill: (type) => {
+        state.kills[type] = (state.kills[type] || 0) + 1;
+        if (type === 'shubar' && gainEquip(BOSS_REWARD.equip)) news.push(`🎁 보스 보상 「${EQUIPS[BOSS_REWARD.equip].name}」! 가방에서 써 보세요.`);
+        save();
+      },
+      onLoot: (id) => {
+        const first = !state.items[id];
+        state.items[id] = (state.items[id] || 0) + 1;
+        if (first) news.push(`📖 특산물 「${SPECIALTIES.find((s) => s.id === id).name}」 등록! 사장님께 보여 드리자.`);
+        save(); return first;
+      },
+      onShard: (n) => { state.shards += n; save(); },
+      onSecret: () => { state.secrets[route.id] = today(); save(); },
+      onClear: () => { state.routes[route.id] = state.routes[route.id] || today(); const pb = pos(b); state.player.x = pb.x; state.player.y = pb.y; state.player.at = b; save(); renderAll(); centerOn(pb.x, pb.y); then(); flushNews(); },
+      onFail: () => { save(); renderAll(); toast('정신을 차려 보니 출발했던 곳이다. 레벨을 올려서 다시 가 보자!', 3000); flushNews(3100); },
+      onQuit: () => { save(); renderAll(); flushNews(); },
     });
   }
+  // 필드에서 생긴 소식은 필드를 나온 뒤에 차례로 알려 준다
+  let news = [];
+  function flushNews(delay = 0) {
+    const list = news; news = [];
+    if (claimable()) list.push('📖 도감에 받을 보상이 있어요!');
+    list.forEach((m, i) => setTimeout(() => toast(m, 2600), delay + i * 2700));
+  }
+  function gainEquip(id) { if (state.owned[id]) return false; state.owned[id] = today(); return true; }
 
   function travel(id) {
     if (walk || FIELD.active()) return;
@@ -535,6 +565,14 @@
     } else {
       lines.push({ who: 'owner', face: 'smile', bg: 'shop', text: '왔어요? 들어와서 좀 쉬다 가요.' });
       if (q) lines.push({ who: 'owner', face: 'basic', text: `지금 부탁한 건 「${q.title}」! ${spotById[q.spot].name}, 기억하지요?` });
+    }
+    // 처음 모은 특산물을 사장님께 보여 드리기
+    for (const sp of SPECIALTIES) {
+      if (!state.items[sp.id] || state.delivered[sp.id]) continue;
+      state.delivered[sp.id] = today(); state.shards += 1;
+      lines.push({ who: 'sys', bg: 'shop', text: `${sp.name}을(를) 사장님께 보여 드렸다.` },
+        { who: 'owner', face: 'smile', text: sp.owner },
+        { who: 'sys', text: '사장님이 고맙다며 🗿 하르방 조각 1개를 주셨다!' });
     }
     const d = dailyToday();
     if (d && Object.keys(d.done).length === d.spots.length && !d.bragged) {
@@ -711,21 +749,177 @@
     }
   }
 
+  // ---------- 도감 (몬스터 · 특산물 · 장소 스탬프 · 숨은 비밀) ----------
+  const MOB_ORDER = Object.keys(MOB_DEX);
+  const mobName = (t) => (t === 'shubar' ? MONSTER_NAME : FIELD.MOBS[t].name);
+  const tiersOf = (t) => (MOB_DEX[t].boss ? [1] : DEX_TIERS);
+  function tierReward(t, i) {
+    if (MOB_DEX[t].boss) return { tangerine: 50 };
+    return [{ tangerine: 20 }, { shards: 1 }, { equip: MOB_DEX[t].hat || MOB_DEX[t].cape }][i];
+  }
+  const rewardText = (r) => (r.tangerine ? `🍊${r.tangerine}` : r.shards ? `🗿${r.shards}` : `🎁 ${EQUIPS[r.equip].name}`);
+  const starsOf = (t) => tiersOf(t).filter((n) => (state.kills[t] || 0) >= n).length;
+  const claimable = () => MOB_ORDER.some((t) => starsOf(t) > (state.dexClaimed[t] || 0));
+  function claimDex(t) {
+    const i = state.dexClaimed[t] || 0;
+    if (starsOf(t) <= i) return;
+    const r = tierReward(t, i);
+    if (r.tangerine) addTangerine(r.tangerine);
+    if (r.shards) state.shards += r.shards;
+    if (r.equip) gainEquip(r.equip);
+    state.dexClaimed[t] = i + 1;
+    save(); renderAll();
+    toast(`${mobName(t)} ${'★'.repeat(i + 1)} 보상: ${rewardText(r)}!${r.equip ? ' 가방에서 써 보세요.' : ''}`);
+  }
+  let dexPage = 'mob';
+  const iconURL = (draw, w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d')); return cv.toDataURL(); };
+  const mobIcon = {}, mobShadow = {};
+  function mobImg(t, known) {
+    const cache = known ? mobIcon : mobShadow;
+    if (!cache[t]) cache[t] = iconURL((c) => {
+      const big = t === 'shubar';
+      FIELD.drawMobIcon(c, t, 20, big ? 34 : 22, 0);
+      if (!known) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#2a2a44'; c.fillRect(0, 0, 40, 40); }
+    }, 40, 40);
+    return cache[t];
+  }
+  function dexCounts() {
+    const mob = MOB_ORDER.filter((t) => state.kills[t]).length;
+    const spec = SPECIALTIES.filter((s) => state.items[s.id]).length;
+    const spot = SPOTS.filter((s) => state.explored[s.id] || state.verified[s.id]).length;
+    const sec = ROUTES.filter((r) => state.secrets[r.id]).length;
+    return { mob, spec, spot, sec, all: mob + spec + spot + sec, max: MOB_ORDER.length + SPECIALTIES.length + SPOTS.length + ROUTES.length };
+  }
   function renderDex() {
-    $('#dex-grid').innerHTML = SPOTS.map((s) => {
-      const cat = CATEGORIES[s.cat], ex = state.explored[s.id], vf = state.verified[s.id];
-      return ex || vf
-        ? `<div class="card done"><img class="pix" src="${ART.sceneImage(s.scene)}" alt=""><span class="chip" style="background:${cat.color}">${cat.label}</span>${vf ? '<span class="chip gold">★ 현장</span>' : ''}<b>${s.name}</b>${s.summary}</div>`
-        : `<div class="card locked"><img class="pix" src="${ART.sceneImage(s.scene)}" alt=""><span class="chip" style="background:${cat.color}">${cat.label}</span><b>???</b><span class="muted">아직 탐험하지 않은 곳</span></div>`;
-    }).join('');
+    const k = dexCounts();
+    $('#dex-total').textContent = `${k.all} / ${k.max}`;
+    $('#dex-total-bar').style.width = (k.all / k.max * 100) + '%';
+    const tabs = [['mob', `몬스터 ${k.mob}/${MOB_ORDER.length}`], ['spec', `특산물 ${k.spec}/${SPECIALTIES.length}`], ['spot', `스탬프 ${k.spot}/${SPOTS.length}`], ['sec', `비밀 ${k.sec}/${ROUTES.length}`]];
+    $('#dex-tabs').innerHTML = tabs.map(([id, l]) => `<button class="${dexPage === id ? 'on' : ''}${id === 'mob' && claimable() ? ' dot' : ''}" data-p="${id}">${l}</button>`).join('');
+    $('#dex-tabs').querySelectorAll('button').forEach((b) => (b.onclick = () => { dexPage = b.dataset.p; renderDex(); }));
+    let html = '';
+    if (dexPage === 'mob') {
+      html = MOB_ORDER.map((t) => {
+        const n = state.kills[t] || 0, tiers = tiersOf(t), st = starsOf(t), got = state.dexClaimed[t] || 0;
+        if (!n) return `<div class="dcard locked"><img class="pix" src="${mobImg(t, false)}" alt=""><b>???</b><span class="muted">아직 만나지 못했어요</span></div>`;
+        const next = tiers[st], can = st > got;
+        const stars = tiers.map((_, i) => `<i class="${i < st ? 'on' : ''}">★</i>`).join('');
+        return `<div class="dcard${can ? ' can' : ''}"><img class="pix" src="${mobImg(t, true)}" alt=""><b>${mobName(t)}</b><span class="stars">${stars}</span>
+          <span class="muted">${MOB_DEX[t].desc}</span><span class="cnt">잡은 수 ${n}${next ? ` · 다음 ★ ${next}마리` : ' · 완성!'}</span>
+          ${can ? `<button class="pixel-btn small primary" data-claim="${t}">보상 받기 ${rewardText(tierReward(t, got))}</button>` : got < tiers.length ? `<span class="muted">다음 보상: ${rewardText(tierReward(t, got))}</span>` : '<span class="muted">보상을 모두 받았어요</span>'}</div>`;
+      }).join('');
+    } else if (dexPage === 'spec') {
+      html = SPECIALTIES.map((s) => {
+        const n = state.items[s.id] || 0;
+        const where = s.secret ? '숨은 상자에서 나와요' : `${mobName(s.mob)}이(가) ${s.rate >= 1 ? '꼭' : '가끔'} 떨어뜨려요`;
+        const sw = `<span class="swatch" style="background:${n ? s.col : '#2a2a44'}"></span>`;
+        return n
+          ? `<div class="dcard">${sw}<b>${s.name}</b><span class="muted">${s.desc}</span><span class="cnt">모은 수 ${n}${state.delivered[s.id] ? ' · 사장님께 보여 드림 ✓' : ' · 사장님께 보여 드리면 🗿1'}</span></div>`
+          : `<div class="dcard locked">${sw}<b>???</b><span class="muted">힌트: ${where}</span></div>`;
+      }).join('');
+    } else if (dexPage === 'spot') {
+      html = SPOTS.map((s) => {
+        const cat = CATEGORIES[s.cat], ex = state.explored[s.id], vf = state.verified[s.id];
+        return ex || vf
+          ? `<div class="card done"><img class="pix" src="${ART.sceneImage(s.scene)}" alt=""><span class="chip" style="background:${cat.color}">${cat.label}</span>${vf ? '<span class="chip gold">★ 현장</span>' : ''}<b>${s.name}</b>${s.summary}</div>`
+          : `<div class="card locked"><img class="pix" src="${ART.sceneImage(s.scene)}" alt=""><span class="chip" style="background:${cat.color}">${cat.label}</span><b>???</b><span class="muted">아직 탐험하지 않은 곳</span></div>`;
+      }).join('');
+    } else {
+      html = ROUTES.map((r) => state.secrets[r.id]
+        ? `<div class="dcard"><span class="swatch chest open"></span><b>${r.name}의 숨은 상자</b><span class="muted">${r.area} · ${r.no}</span><span class="cnt">찾은 날 ${state.secrets[r.id]}</span></div>`
+        : `<div class="dcard locked"><span class="swatch chest"></span><b>???</b><span class="muted">「${r.name}」 어딘가 구석에 숨어 있어요</span></div>`).join('');
+    }
+    $('#dex-grid').className = dexPage === 'spot' ? 'grid-spot' : 'grid-dex';
+    $('#dex-grid').innerHTML = html;
+    $('#dex-grid').querySelectorAll('[data-claim]').forEach((b) => (b.onclick = () => claimDex(b.dataset.claim)));
+  }
+
+  // ---------- 가방 (옷장 · 가게 · 뽑기) ----------
+  let bagPage = 'wear';
+  const SLOT_NAME = { hat: '모자', cape: '망토', sword: '칼' };
+  const statText = (e) => (e.atk ? `공격 +${e.atk}` : e.hp ? `체력 +${e.hp}` : e.slot === 'cape' ? '모양' : '기본');
+  const FROM_TEXT = { start: '처음부터', shop: '가게', dex: '몬스터 도감 ★★★', boss: '보스 처치', gacha: '뽑기' };
+  const lookWith = (id) => ({ ...state.equip, [EQUIPS[id].slot]: id });
+  const heroImg = (look, dir = 'down') => iconURL((c) => FIELD.drawHeroIcon(c, look, 14, 26, dir), 28, 30);
+  function itemCard(id, extra) {
+    const e = EQUIPS[id], on = state.equip[e.slot] === id;
+    return `<div class="icard${on ? ' on' : ''}" data-id="${id}"><img class="pix" src="${heroImg(lookWith(id), e.slot === 'cape' ? 'up' : 'down')}" alt=""><b>${e.name}</b><span class="muted">${SLOT_NAME[e.slot]} · ${statText(e)}</span>${extra || ''}</div>`;
+  }
+  function renderBag() {
+    const atk = 1 + Math.floor((state.lv - 1) / 3) + (EQUIPS[state.equip.sword].atk || 0);
+    const hp = Math.min(12, Math.min(10, 4 + state.lv) + (EQUIPS[state.equip.hat].hp || 0));
+    $('#bag-hero').innerHTML = ['down', 'left', 'up'].map((d) => `<img class="pix" src="${heroImg(state.equip, d)}" alt="">`).join('');
+    $('#bag-stats').innerHTML = `<b>${state.playerName || '용사'}</b> Lv.${state.lv}<br>⚔ 공격 ${atk} · ❤ 체력 ${hp}칸<br>🍊 ${state.tangerine} · 🗿 ${state.shards}`;
+    const tabs = [['wear', '옷장'], ['shop', '사장님 가게'], ['gacha', '하르방 뽑기']];
+    $('#bag-tabs').innerHTML = tabs.map(([id, l]) => `<button class="${bagPage === id ? 'on' : ''}" data-p="${id}">${l}</button>`).join('');
+    $('#bag-tabs').querySelectorAll('button').forEach((b) => (b.onclick = () => { bagPage = b.dataset.p; renderBag(); }));
+    const box = $('#bag-body');
+    if (bagPage === 'wear') {
+      box.innerHTML = ['sword', 'hat', 'cape'].map((slot) => {
+        const ids = Object.keys(EQUIPS).filter((id) => EQUIPS[id].slot === slot);
+        const mine = ids.filter((id) => state.owned[id]);
+        return `<h3>${SLOT_NAME[slot]} <span class="muted">${mine.length}/${ids.length}</span></h3><div class="grid-items">${
+          ids.map((id) => (state.owned[id] ? itemCard(id, state.equip[EQUIPS[id].slot] === id ? '<span class="tag">입는 중</span>' : '')
+            : `<div class="icard locked"><span class="q">?</span><b>???</b><span class="muted">${FROM_TEXT[EQUIPS[id].from]}</span></div>`)).join('')}</div>`;
+      }).join('');
+      box.querySelectorAll('.icard[data-id]').forEach((el) => (el.onclick = () => {
+        const id = el.dataset.id; state.equip[EQUIPS[id].slot] = id; save(); renderAll(); toast(`${EQUIPS[id].name} 장착!`, 1400);
+      }));
+    } else if (bagPage === 'shop') {
+      const ids = Object.keys(EQUIPS).filter((id) => EQUIPS[id].from === 'shop');
+      box.innerHTML = `<p class="muted">사장님: "사냥하다 모은 귤로 사 가요. 제주 사람은 귤이 돈이라!"</p><div class="grid-items">${ids.map((id) => {
+        const own = state.owned[id], p = EQUIPS[id].price;
+        return itemCard(id, own ? '<span class="tag">가지고 있음</span>' : `<button class="pixel-btn small${state.tangerine >= p ? ' primary' : ''}" data-buy="${id}">🍊 ${p}</button>`);
+      }).join('')}</div>`;
+      box.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = (ev) => {
+        ev.stopPropagation();
+        const id = b.dataset.buy, p = EQUIPS[id].price;
+        if (state.tangerine < p) { toast(`귤이 ${p - state.tangerine}개 모자라요. 사냥하러 가 볼까요?`); return; }
+        state.tangerine -= p; gainEquip(id); state.equip[EQUIPS[id].slot] = id; save(); renderAll();
+        toast(`${EQUIPS[id].name}을(를) 샀다! 바로 입었어요.`);
+      }));
+    } else {
+      box.innerHTML = `<div class="gacha"><div id="gacha-stage"><canvas id="gacha-cv" width="32" height="32"></canvas><p id="gacha-msg">하르방 조각 ${GACHA_COST}개를 넣으면<br>돌하르방이 선물을 하나 줘요.</p></div>
+        <button class="pixel-btn primary" id="btn-gacha"${state.shards < GACHA_COST ? ' disabled' : ''}>🗿 ${GACHA_COST}개로 뽑기 (가진 조각 ${state.shards})</button>
+        <p class="muted">이미 가진 걸 뽑으면 🍊${GACHA_DUP_REFUND}으로 바꿔 줘요.</p></div>
+        <h3>뽑기에서 나오는 것</h3><div class="grid-items">${GACHA_POOL.map((id) => (state.owned[id] ? itemCard(id, '<span class="tag">가지고 있음</span>') : `<div class="icard locked"><span class="q">?</span><b>${EQUIPS[id].name}</b><span class="muted">${SLOT_NAME[EQUIPS[id].slot]}</span></div>`)).join('')}</div>`;
+      drawGachaStatue(0);
+      $('#btn-gacha').onclick = pullGacha;
+    }
+  }
+  function drawGachaStatue(shake) {
+    const cv = $('#gacha-cv'); if (!cv) return;
+    const c = cv.getContext("2d"); c.clearRect(0, 0, 32, 32);
+    FIELD.drawMobIcon(c, "kid", 16 + shake, 24, 0);
+  }
+  function pullGacha() {
+    if (state.shards < GACHA_COST) return;
+    state.shards -= GACHA_COST;
+    const id = GACHA_POOL[Math.floor(Math.random() * GACHA_POOL.length)];
+    const dup = !gainEquip(id);
+    if (dup) addTangerine(GACHA_DUP_REFUND);
+    save();
+    const btn = $('#btn-gacha'); btn.disabled = true;
+    $('#gacha-msg').innerHTML = '두근두근…';
+    let k = 0;
+    const iv = setInterval(() => {
+      drawGachaStatue(k % 2 ? 2 : -2); k++;
+      if (k < 12) return;
+      clearInterval(iv);
+      const e = EQUIPS[id];
+      $('#gacha-stage').innerHTML = `<img class="pix gacha-got" src="${heroImg(lookWith(id), e.slot === 'cape' ? 'up' : 'down')}" alt=""><p id="gacha-msg">${dup ? `「${e.name}」… 이미 있다! 🍊${GACHA_DUP_REFUND}으로 바꿨어요.` : `✨ NEW! 「${e.name}」 (${SLOT_NAME[e.slot]} · ${statText(e)})`}</p>`;
+      setTimeout(() => { renderAll(); }, 1800);
+    }, 90);
   }
 
   function renderAll() {
     const n = Object.keys(state.explored).length, v = Object.keys(state.verified).length;
     $('#progress-text').textContent = `탐험 ${n}/${SPOTS.length} · ★${v}`;
-    $('#tangerine').textContent = `Lv.${state.lv} · 🍊 ${state.tangerine}`;
+    $('#tangerine').textContent = `Lv.${state.lv} · 🍊 ${state.tangerine} · 🗿 ${state.shards}`;
     $('#progress-bar').style.width = (n / SPOTS.length * 100) + '%';
-    renderHits(); renderSpotPanel(); renderQuest(); renderDex();
+    document.querySelector('.tabbar [data-tab="dex"]').classList.toggle('dot', claimable());
+    ART.setCape(EQUIPS[state.equip.cape].cape);
+    renderHits(); renderSpotPanel(); renderQuest(); renderDex(); renderBag();
   }
 
   function switchTab(name) {

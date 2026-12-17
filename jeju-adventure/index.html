@@ -68,9 +68,22 @@
 
     <div id="tab-dex" class="tab">
       <div class="panel">
-        <h2>명소 도감</h2>
-        <p class="muted">게임에서 탐험하면 기록되고, 실제로 방문해 현장 인증하면 ★ 도장이 찍혀요.</p>
+        <h2>제주 도감 <span id="dex-total" class="muted"></span></h2>
+        <div class="dex-bar"><div id="dex-total-bar"></div></div>
+        <div id="dex-tabs" class="subtabs"></div>
         <div id="dex-grid"></div>
+        <p class="muted small-note">스탬프: 게임에서 탐험하면 기록되고, 실제로 방문해 현장 인증하면 ★ 도장이 찍혀요.</p>
+      </div>
+    </div>
+
+    <div id="tab-bag" class="tab">
+      <div class="panel bag-top">
+        <div id="bag-hero"></div>
+        <p id="bag-stats"></p>
+      </div>
+      <div class="panel">
+        <div id="bag-tabs" class="subtabs"></div>
+        <div id="bag-body"></div>
       </div>
     </div>
 
@@ -93,6 +106,7 @@
       <button data-tab="map" class="active">지도</button>
       <button data-tab="quest">퀘스트</button>
       <button data-tab="dex">도감</button>
+      <button data-tab="bag">가방</button>
       <button data-tab="settings">설정</button>
     </nav>
   </section>
@@ -140,6 +154,7 @@
 </div>
 <script src="data.js"></script>
 <script src="art.js"></script>
+<script src="loot-data.js"></script>
 <script src="field-data.js"></script>
 <script src="field.js"></script>
 <script src="title-art.js"></script>

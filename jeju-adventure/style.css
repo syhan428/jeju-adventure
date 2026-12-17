@@ -223,3 +223,49 @@ button { font-family: inherit; }
 #field-help { position: absolute; left: 0; right: 0; bottom: 120px; margin: 0; text-align: center; font-size: 12px; color: #fff; text-shadow: 1px 1px 0 #000; pointer-events: none; animation: help-blink 1.2s steps(2) infinite; }
 @keyframes help-blink { 50% { opacity: .55; } }
 .route-line { margin: 6px 0; padding: 5px 8px; font-size: 12px; background: rgba(200,49,43,.18); box-shadow: inset 3px 0 0 #c8312b; }
+
+/* 도감 · 가방 */
+.tabbar button.dot::after, .subtabs button.dot::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 3px; vertical-align: top; background: #ff4d5e; box-shadow: 0 0 0 1px #000; }
+.dex-bar { height: 6px; background: #12142a; box-shadow: 0 0 0 1px var(--dim); margin: 4px 0 10px; }
+#dex-total-bar { height: 100%; width: 0; background: var(--accent); }
+.subtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.subtabs button { flex: 1; min-width: 70px; padding: 7px 4px; font-size: 11px; color: var(--dim); background: #12142a; border: 0; box-shadow: 0 0 0 1px #3d4278; cursor: pointer; }
+.subtabs button.on { color: #1a1426; background: var(--accent); box-shadow: 0 0 0 1px #000; }
+#dex-grid.grid-spot { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+#dex-grid.grid-dex { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.dcard { display: grid; grid-template-columns: 52px 1fr; column-gap: 10px; row-gap: 2px; align-items: start; padding: 8px; background: #1b1f3b; box-shadow: 0 0 0 2px #3d4278; font-size: 12px; }
+.dcard > img, .dcard > .swatch { grid-row: 1 / span 5; width: 52px; height: 52px; background: #3a7f4a; box-shadow: 0 0 0 2px #000; }
+.dcard > b, .dcard > span, .dcard > button { grid-column: 2; }
+.dcard > button { justify-self: start; margin: 4px 0 0; }
+.dcard.locked { opacity: .7; }
+.dcard.locked > img { background: #262a4f; }
+.dcard.can { box-shadow: 0 0 0 2px var(--accent); animation: can-glow 1s steps(2) infinite; }
+@keyframes can-glow { 50% { box-shadow: 0 0 0 2px #fff; } }
+.dcard .stars i { font-style: normal; color: #4a4a6a; margin-right: 1px; }
+.dcard .stars i.on { color: var(--accent); }
+.dcard .cnt { color: #9fe870; font-size: 11px; }
+.swatch { display: block; position: relative; }
+.swatch::after { content: ''; position: absolute; left: 30%; top: 30%; width: 20%; height: 20%; background: rgba(255,255,255,.7); }
+.swatch.chest { background: #a0643a !important; }
+.swatch.chest::after { left: 0; top: 40%; width: 100%; height: 8%; background: #1a1426; }
+.swatch.chest.open { background: #6b4423 !important; }
+.small-note { font-size: 10px; margin-top: 10px; }
+.bag-top { display: flex; align-items: center; gap: 12px; }
+#bag-hero { display: flex; gap: 2px; background: #6aab4a; padding: 4px; box-shadow: 0 0 0 2px #000; }
+#bag-hero img { width: 42px; height: 45px; }
+#bag-stats { margin: 0; font-size: 12px; line-height: 1.7; }
+#bag-body h3 { font-size: 13px; margin: 12px 0 6px; }
+.grid-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.icard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 6px 4px; background: #1b1f3b; box-shadow: 0 0 0 2px #3d4278; font-size: 11px; cursor: pointer; }
+.icard img { width: 56px; height: 60px; background: #6aab4a; }
+.icard.on { box-shadow: 0 0 0 2px var(--accent); }
+.icard.locked { cursor: default; opacity: .6; }
+.icard .q { display: flex; align-items: center; justify-content: center; width: 56px; height: 60px; background: #262a4f; font-size: 22px; color: var(--dim); }
+.icard .tag { font-size: 10px; color: var(--accent); }
+.icard .pixel-btn { margin: 4px 0 0; padding: 5px 8px; }
+.gacha { text-align: center; }
+#gacha-stage { padding: 10px; background: radial-gradient(#3d4278, #1b1f3b); box-shadow: 0 0 0 2px #000; }
+#gacha-cv, .gacha-got { width: 128px; height: 128px; image-rendering: pixelated; }
+.gacha-got { width: 112px; height: 120px; animation: got-pop .4s steps(4); }
+@keyframes got-pop { from { transform: scale(.3); } to { transform: scale(1); } }
+#gacha-msg { margin: 6px 0 0; font-size: 13px; color: var(--accent); }

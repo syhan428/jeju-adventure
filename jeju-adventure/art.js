@@ -424,6 +424,8 @@ const ART = (() => {
     const b = Math.floor(t / 180) % 4 < 2 ? 0 : 1;
     sprite(ctx, Math.round(x) - 1, Math.round(y) - 20 - b, ['kkk', 'kyk', 'kyk', 'kyk', 'kkk', 'kyk', 'kkk'], { k: '#1b1f3b', y: '#ffcf4a' });
   }
+  let heroCape = '#c8312b';
+  const setCape = (cols) => { heroCape = cols[0]; };
   function hero(ctx, x, y, t, walking) {
     x = Math.round(x); y = Math.round(y);
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x - 2, y, 5, 1);
@@ -431,7 +433,7 @@ const ART = (() => {
     spriteO(ctx, x - 3, y - 10 + bob, [
       '..hhh..', '.hhhhh.', '.hsesh.', '..sss..', '.cwwwc.', 'cwwbwwc', '.cwwwc.',
       f ? '.b...b.' : '..b.b..', f ? '.k...k.' : '..k.k..',
-    ], { h: '#6b3f22', s: '#f2c49b', e: '#1b1f3b', c: '#c8312b', w: '#f1ece0', b: '#8a5a2b', y: '#ffcf4a', k: '#3b3346' });
+    ], { h: '#6b3f22', s: '#f2c49b', e: '#1b1f3b', c: heroCape, w: '#f1ece0', b: '#8a5a2b', y: '#ffcf4a', k: '#3b3346' });
   }
 
   // ---------- 장소 풍경 (192x120) ----------
@@ -900,5 +902,5 @@ const ART = (() => {
     rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') P(ctx, x, y, '#14121e'); if (c === 'r') P(ctx, x, y, '#ff4d4d'); }));
   }
 
-  return { buildMap, drawMapLife, signpost, exclaim, hero, drawScene, sceneImage, drawOwner, plotLine, drawShabu, drawShadowMonster, SW, SH };
+  return { buildMap, drawMapLife, signpost, exclaim, hero, setCape, drawScene, sceneImage, drawOwner, plotLine, drawShabu, drawShadowMonster, SW, SH };
 })();
