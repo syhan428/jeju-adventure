@@ -64,11 +64,20 @@
   .final p { margin:0 0 18px; color:#E6DED2; }
   footer { border-top:1px solid var(--line); padding:20px 0 40px; font-size:13px; color:var(--muted); }
   footer a { margin-right:12px; }
+  .shots { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; align-items:start; }
+  .shots figure { margin:0; text-align:center; }
+  .shots img { display:block; width:100%; border-radius:18px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(59,63,69,.12); background:#fff; }
+  .shots figcaption { margin-top:10px; font-size:14px; color:#4a4e54; }
+  .shots figcaption b { display:block; color:var(--basalt); font-size:15px; }
+  .shots .mid { margin-top:0; }
+  .feature-tag { display:inline-block; font-size:12px; font-weight:800; color:#fff; background:var(--sea); border-radius:999px; padding:3px 11px; margin-bottom:8px; }
   @media (max-width:760px) {
     .hero { grid-template-columns:1fr; }
     .phone { transform:none; }
     .steps, .feat { grid-template-columns:1fr; }
     .gallery { grid-template-columns:repeat(2,1fr); }
+    .shots { grid-template-columns:1fr; max-width:340px; margin:0 auto; }
+    .shots .mid { margin-top:0; }
   }
 </style>
 </head>
@@ -76,7 +85,7 @@
 <div class="wrap">
   <header class="nav">
     <a class="logo" href="#top">🍊 오늘 제주<small>Jeju Today</small></a>
-    <a class="btn sm main" href="taste.html">시작하기</a>
+    <a class="btn sm main" href="taste.html">지금 써 보기</a>
   </header>
 
   <main id="top">
@@ -86,7 +95,7 @@
         <h1>아침 <em>3분</em>이면<br>오늘 하루 끝</h1>
         <p class="lead">어디를 갈지 검색하느라 아침을 다 쓰지 마세요. 질문 4개에 답하면 고 사장님이 오늘 가기 좋은 오름 세 곳을 골라 드려요.</p>
         <div class="cta">
-          <a class="btn main" href="taste.html">취향 알려 주고 추천 받기</a>
+          <a class="btn main" href="taste.html">지금 써 보기</a>
           <a class="btn" href="#how">어떻게 쓰나요?</a>
         </div>
       </div>
@@ -101,6 +110,28 @@
         </div>
       </div>
     </div>
+
+    <section id="feature">
+      <span class="feature-tag">새 기능</span>
+      <h2>취향만 고르면 오름 3곳을 추천해 드려요</h2>
+      <p class="sub">질문 4개에 버튼만 누르면, 오늘 조건에 맞는 오름이 그림과 함께 나와요. 아래는 실제 앱 화면이에요.</p>
+      <div class="shots">
+        <figure>
+          <img src="../images/landing/shot-taste.jpg" alt="취향 입력 화면: 누구와 가나요? 질문과 선택 버튼 4개" loading="lazy">
+          <figcaption><b>① 취향을 골라요</b>질문 하나에 버튼만 누르면 돼요.</figcaption>
+        </figure>
+        <figure class="mid">
+          <img src="../images/landing/shot-result.jpg" alt="추천 결과 화면: 성산일출봉 그림과 오르는 시간, 난이도, 추천 이유" loading="lazy">
+          <figcaption><b>② 세 곳을 받아요</b>그림, 시간, 난이도, 이유가 한눈에 보여요.</figcaption>
+        </figure>
+        <figure>
+          <img src="../images/landing/shot-result2.jpg" alt="추천 결과 화면: 용눈이오름 카드와 다음 오름 그림" loading="lazy">
+          <figcaption><b>③ 아래로 넘겨 봐요</b>둘째, 셋째 오름도 같은 모양이에요.</figcaption>
+        </figure>
+      </div>
+      <p class="note">앱 화면을 그대로 캡처했어요. 그림은 AI로 만든 일러스트고, 이 결과는 규칙으로 골랐어요.</p>
+      <p style="margin:18px 0 0"><a class="btn main" href="taste.html">지금 써 보기</a></p>
+    </section>
 
     <section id="how">
       <h2>이렇게 써요</h2>
@@ -149,7 +180,7 @@
     <div class="final">
       <h2>오늘은 어느 오름으로 갈까요?</h2>
       <p>질문 4개면 끝나요.</p>
-      <a class="btn main" href="taste.html">지금 시작하기</a>
+      <a class="btn main" href="taste.html">지금 써 보기</a>
     </div>
   </main>
 
