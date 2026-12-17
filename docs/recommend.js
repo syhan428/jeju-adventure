@@ -55,5 +55,5 @@
       .slice(0, n || 3);
   }
 
-  root.Recommend = { score, recommend };
+  root.Recommend = { score, recommend, VIEW };
 })(typeof window !== 'undefined' ? window : globalThis);

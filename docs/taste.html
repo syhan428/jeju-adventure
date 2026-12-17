@@ -113,7 +113,9 @@ $('back').addEventListener('click', () => {
   if (done) done = false; else if (i > 0) i--; else { location.href = 'home.html'; return; }
   render();
 });
-$('go').addEventListener('click', () => { done = true; render(); });
+$('go').addEventListener('click', () => {
+  location.href = 'result.html?' + new URLSearchParams({ who: ans.who, walk: ans.walk, time: ans.time, view: ans.view });
+});
 render();
 </script>
 </body>

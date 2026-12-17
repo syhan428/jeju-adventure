@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추천 결과 · 오늘 제주</title>
+<style>
+  :root { --tangerine:#F08A24; --sea:#1E6FB8; --basalt:#3B3F45; --cream:#FBF6EE; --line:#E6DED2; --muted:#6B6F75; }
+  * { box-sizing: border-box; }
+  html, body { min-height:100%; }
+  body { margin:0; background:#E9E2D6; color:var(--basalt); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; display:flex; justify-content:center; }
+  .app { width:100%; max-width:430px; min-height:100vh; background:var(--cream); padding:18px 20px 28px; }
+  .top { display:flex; align-items:center; margin-bottom:12px; }
+  .top a { color:var(--basalt); text-decoration:none; font-size:15px; padding:8px 4px; min-width:56px; }
+  .host { display:flex; gap:10px; align-items:flex-start; margin-bottom:16px; }
+  .face { flex:none; width:46px; height:46px; border-radius:50%; background:var(--tangerine); display:grid; place-items:center; font-size:23px; }
+  .bubble { background:#fff; border-radius:4px 16px 16px 16px; padding:10px 14px; box-shadow:0 1px 0 var(--line); font-weight:600; }
+  .bubble .who { display:block; font-size:12px; color:var(--muted); font-weight:500; }
+  h1 { margin:0 0 6px; font-size:22px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { font-size:12px; background:#F4EEE3; border-radius:999px; padding:2px 10px; }
+  .src { font-size:13px; border-radius:10px; padding:8px 12px; margin-bottom:14px; }
+  .src.ai { background:#EEF4FB; color:var(--sea); }
+  .src.rule { background:#FEF1E3; color:#9A4F06; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .card.first { border:2px solid var(--tangerine); }
+  .head { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .num { flex:none; width:28px; height:28px; border-radius:50%; background:var(--sea); color:#fff; display:grid; place-items:center; font-weight:700; }
+  .card h2 { margin:0; font-size:18px; }
+  .meta { font-size:12px; color:var(--muted); margin:0 0 8px; }
+  .reason { font-weight:600; margin:0 0 6px; }
+  .course { margin:0; font-size:14px; color:#4a4e54; }
+  .check { margin-top:8px; font-size:12px; color:#9A4F06; }
+  .note { font-size:13px; color:var(--muted); margin:8px 0; }
+  .again { display:block; text-align:center; text-decoration:none; border:2px solid var(--basalt); color:var(--basalt); border-radius:14px; padding:14px; font-weight:800; margin-top:16px; }
+  #load { color:var(--muted); }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top"><a href="taste.html">← 다시 고르기</a></div>
+  <div class="host">
+    <div class="face" aria-hidden="true">🍊</div>
+    <div class="bubble"><span class="who">고 사장님</span><span id="say">찾아볼게요. 잠깐만요.</span></div>
+  </div>
+  <h1>오늘 이 세 곳 어때요?</h1>
+  <div class="chips" id="chips"></div>
+  <div id="src"></div>
+  <div id="list"><p id="load">찾는 중…</p></div>
+  <div class="note" id="note"></div>
+  <a class="again" href="taste.html">취향 다시 고르기</a>
+</main>
+
+<script src="config.js"></script>
+<script src="recommend.js"></script>
+<script src="ai.js"></script>
+<script>
+const p = new URLSearchParams(location.search);
+const answers = { who: p.get('who'), walk: p.get('walk'), time: p.get('time'), view: p.get('view') };
+const ctx = { rain: p.get('rain') === '1' };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const $ = (id) => document.getElementById(id);
+
+async function main() {
+  if (!answers.who || !answers.walk || !answers.time || !answers.view) {
+    $('list').innerHTML = '<p>고른 취향이 없어요. 처음부터 골라 볼까요?</p>'; $('say').textContent = '아직 취향을 못 들었어요.'; return;
+  }
+  $('chips').innerHTML = Object.values(answers).concat(ctx.rain ? ['비 오는 날'] : []).map((a) => `<span class="chip">${esc(a)}</span>`).join('');
+  const list = (await fetch(AI_CONFIG.oreumsPath).then((r) => r.json())).oreums;
+  const res = await AIRecommend.getRecommendations(list, answers, ctx);
+  $('say').textContent = res.items.length ? '이렇게 다녀와 보세요.' : '맞는 곳을 못 찾았어요.';
+  $('src').innerHTML = res.source === 'ai'
+    ? '<div class="src ai">🤖 AI가 골랐어요</div>'
+    : `<div class="src rule">📏 규칙으로 골랐어요 <small>(${esc(res.fallbackReason)})</small></div>`;
+  $('list').innerHTML = res.items.map((it, i) => `<article class="card ${i === 0 ? 'first' : ''}">
+    <div class="head"><span class="num">${i + 1}</span><h2>${esc(it.name)}</h2></div>
+    <p class="meta">${esc(it.o.region)} · 대략 ${it.o.minutes}분 · ${esc(it.o.difficulty)}</p>
+    <p class="reason">${esc(it.reason)}</p>
+    <p class="course">${esc(it.course)}</p>
+    ${it.o.needsCheck ? '<p class="check">⚠ 시간·운영 정보는 대략이에요. 가기 전에 확인해요.</p>' : ''}
+  </article>`).join('');
+  $('note').textContent = res.note || '';
+}
+main().catch((e) => { $('list').innerHTML = '<p>불러오지 못했어요. 서버(미리보기)로 열어 주세요.</p>'; console.error(e); });
+</script>
+</body>
+</html>
