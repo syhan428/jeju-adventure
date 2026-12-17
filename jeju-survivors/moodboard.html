@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 침공 · 무드보드</title>
+<meta name="claude:search" content="제주를 침공하는 16비트 뱀서라이크 게임의 무드보드. 5개 지역(북·동·서·남·한라산) 장면 시안, 적 40종 도트, 보스 5명(신화 주인공), 주인공 후보, 팔레트.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #14112a; color: #f4e9d0; font-family: 'Galmuri11', 'Malgun Gothic', monospace; line-height: 1.6; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { font-family: 'Galmuri14', 'Galmuri11', monospace; font-size: 28px; color: #ffcf4a; margin: 0 0 4px; text-shadow: 3px 3px 0 #6a2a8a; }
+  h2 { font-family: 'Galmuri14', 'Galmuri11', monospace; font-size: 19px; color: #ffcf4a; margin: 44px 0 6px; padding-bottom: 6px; border-bottom: 3px solid #3a2f66; }
+  h3 { font-size: 15px; margin: 22px 0 8px; color: #f4e9d0; }
+  p, li { font-size: 13px; color: #cfc6e6; }
+  .sub { color: #a59ccb; font-size: 13px; margin: 0 0 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .chip { padding: 4px 10px; font-size: 12px; background: #2a2150; color: #ffe9a8; box-shadow: 0 0 0 2px #4a3a88; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+  .scene { background: #1d1840; padding: 10px; box-shadow: 0 0 0 3px #3a2f66; }
+  .scene canvas { display: block; width: 100%; image-rendering: pixelated; }
+  .scene .cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; gap: 8px; }
+  .scene .cap b { color: #ffcf4a; font-size: 14px; }
+  .scene .cap span { color: #a59ccb; text-align: right; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .card { background: #1d1840; padding: 10px 8px 8px; text-align: center; box-shadow: 0 0 0 2px #3a2f66; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .card canvas { image-rendering: pixelated; display: block; margin: 0 auto 8px; }
+  .card .nm { font-size: 12px; color: #fff3d0; }
+  .card .ty { font-size: 10px; color: #a59ccb; }
+  .stagehead { display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; font-family: 'Galmuri14', monospace; font-size: 16px; }
+  .stagehead i { display: inline-block; width: 14px; height: 14px; }
+  .stagehead small { font-family: 'Galmuri11', monospace; font-size: 12px; color: #a59ccb; }
+  .boss { width: 205px; }
+  .boss .ti { font-size: 10px; color: #ff9ac0; margin: 2px 0; }
+  .boss .ds { font-size: 11px; color: #cfc6e6; text-align: left; margin-top: 6px; line-height: 1.5; }
+  .sw { display: flex; gap: 0; margin: 6px 0 14px; }
+  .sw div { width: 42px; height: 30px; box-shadow: 0 0 0 1px #14112a inset; }
+  .pal { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .pal .p { background: #1d1840; padding: 10px; box-shadow: 0 0 0 2px #3a2f66; }
+  .pal .p b { font-size: 13px; color: #ffcf4a; display: block; }
+  .pal .p span { font-size: 11px; color: #a59ccb; }
+  .rules { columns: 2 340px; column-gap: 28px; }
+  .rules li { margin-bottom: 4px; break-inside: avoid; }
+  .compare { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; background: #1d1840; padding: 14px; box-shadow: 0 0 0 2px #3a2f66; }
+  .compare canvas { image-rendering: pixelated; }
+  .compare small { display: block; font-size: 11px; color: #a59ccb; margin-top: 6px; text-align: center; }
+  a { color: #7fc8f8; }
+  .note { background: #2a2150; padding: 10px 14px; font-size: 12px; box-shadow: 0 0 0 2px #4a3a88; margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>제주 침공 · 무드보드</h1>
+  <p class="sub">제주를 정복하러 온 악당의 16비트 서바이벌 · 기획서 v0.1과 함께 보세요 (<a href="기획서.md">기획서.md</a> · <a href="map.html">제주 지도</a>)</p>
+  <div class="chips">
+    <span class="chip">16비트 도트</span><span class="chip">자동 공격 서바이벌</span><span class="chip">현무암 검정</span><span class="chip">제주 바다 쪽빛</span>
+    <span class="chip">귤 주황</span><span class="chip">침공의 보라</span><span class="chip">신화는 진지하게</span><span class="chip">현대 소재는 웃기게</span>
+  </div>
+  <div class="note">모든 그림은 <b>코드로 그린 임시 도트</b>예요. 마음에 드는 분위기·색·크기를 골라 주시면 그 방향으로 다듬거나, 이 시안을 그림 AI에 넘길 참고 이미지로 쓸 수 있어요.</div>
+
+  <h2>1. 제주 5구역 (정복 지도)</h2>
+  <p class="sub">제주 어드벤쳐의 해안선 그대로 · 한라산 정상 기준으로 동서남북 4구역 + 한라산 중심부</p>
+  <div class="grid2">
+    <div class="scene"><canvas id="island" width="288" height="168"></canvas>
+      <div class="cap"><b>정복 지도</b><span>구역마다 보스가 있고, 쓰러뜨리면 깃발이 꽂혀요</span></div></div>
+    <div>
+      <div class="pal" id="zones"></div>
+    </div>
+  </div>
+
+  <h2>2. 장면 시안 (게임 화면 분위기)</h2>
+  <p class="sub">주인공(가운데) · 몰려오는 적 · 경험치 귤 조각 · 공격 이펙트 · 위쪽 HUD. 지역마다 팔레트와 지형 규칙이 달라요.</p>
+  <div class="grid2" id="scenes"></div>
+
+  <h2>3. 적 도감 — 일반 30종 · 엘리트 5종</h2>
+  <p class="sub">전부 제주 소재. 우리는 침입자, 섬이 방어군을 내보내요. (확대 ×3~4배 표시)</p>
+  <div id="enemies"></div>
+
+  <h2>4. 보스 5명 — 각 지역의 신화 주인공</h2>
+  <p class="sub">신화 인물은 위엄 있게. 쓰러뜨리면 그 신의 힘을 빼앗아 쓰는 구조예요.</p>
+  <div class="row" id="bosses"></div>
+
+  <h2>5. 주인공(악당) 후보</h2>
+  <p class="sub">기획서의 질문 1 — 어떤 악당으로 제주를 칠까요? 이름은 직접 입력할 수 있어요.</p>
+  <div class="row" id="players"></div>
+
+  <h2>6. 스타일 규칙 · 팔레트</h2>
+  <div class="compare" id="compare"></div>
+  <h3>스테이지 팔레트</h3>
+  <div class="pal" id="palettes"></div>
+  <h3>규칙</h3>
+  <ul class="rules">
+    <li>논리 해상도 <b>320×180</b>, 정수 배율로만 확대 (흐려짐 없음)</li>
+    <li>캐릭터 16×16 · 엘리트 24~32 · 보스 48~56 · 타일 16×16</li>
+    <li>모든 스프라이트에 <b>1px 어두운 보라 외곽선</b> (#1b1428)</li>
+    <li>3톤 셰이딩 (왼쪽 위에서 빛): 밝음 · 기본 · 어두움</li>
+    <li>발 밑에 <b>타원 그림자</b> 1개 — 바닥과 분리</li>
+    <li>지역별 제한 팔레트, 적은 배경과 <b>대비되는 색</b></li>
+    <li>피격은 흰색 1프레임 플래시, 경험치는 파랑→초록→빨강</li>
+    <li>도트 폰트 갈무리 (Galmuri)</li>
+  </ul>
+</div>
+
+<script src="jeju-coast.js"></script>
+<script src="sprites.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+function mul(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hexRgb(c) { return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); }
+
+// ---------------- 구역 정보 ----------------
+const ZONES = [
+  { id: 'N', name: '북', place: '제주시 · 함덕 · 용두암', boss: '삼성혈 삼신인', color: '#6f9ccc', pal: ['#2a86c4', '#6f9ccc', '#4a4858', '#e8e0c0', '#3f9a4a', '#c24a3d'], at: [126.53, 33.50], icon: 'crab', mood: '푸른 바다 + 항구 도시 · 렌터카 도로' },
+  { id: 'E', name: '동', place: '구좌 · 송당 · 성산 · 우도', boss: '백주또', color: '#d4b04a', pal: ['#c8a84a', '#f2dc8a', '#8a5a34', '#ff9d2e', '#5a3d8a', '#4b9445'], at: [126.81, 33.42], icon: 'pony', mood: '일출 · 황금 억새 · 오름' },
+  { id: 'W', name: '서', place: '한림 · 애월 · 협재 · 비양도', boss: '영등할망', color: '#e08aa8', pal: ['#3ad0c8', '#e8d8a0', '#e08aa8', '#9a5aa8', '#f4f6fb', '#6cc060'], at: [126.28, 33.40], icon: 'windmill', mood: '노을 · 에메랄드 바다 · 풍력발전기 · 바람' },
+  { id: 'S', name: '남', place: '서귀포 · 중문 · 산방산', boss: '자청비', color: '#f0902e', pal: ['#6db54e', '#ff9d2e', '#3a9ee8', '#f2d83a', '#5c5a6a', '#3a8a3a'], at: [126.52, 33.26], icon: 'tangerine', mood: '감귤밭 · 폭포 · 주상절리 · 돌담' },
+  { id: 'H', name: '한라산', place: '영실 · 윗세오름 · 백록담', boss: '설문대할망', color: '#e8f0fa', pal: ['#e8f0fa', '#9ab8e0', '#2f6a44', '#e8532a', '#7a6e66', '#ffe15a'], at: [126.5326, 33.3617], icon: 'deer', mood: '눈 · 구상나무 · 안개 · 용암' },
+];
+
+// ---------------- 1. 제주 구역도 ----------------
+function drawIsland() {
+  const cv = $('island'), W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+  const lon0 = 126.125, lat1 = 33.585, k = 0.835, ppl = W / 0.86, ppt = ppl / k;
+  const proj = (lon, lat) => [(lon - lon0) * ppl, (lat1 - lat) * ppt];
+  const m = document.createElement('canvas'); m.width = W; m.height = H;
+  const mx = m.getContext('2d'); mx.fillStyle = '#fff'; mx.beginPath();
+  JEJU_COAST.forEach(ring => ring.forEach(([lo, la], i) => { const [x, y] = proj(lo, la); i ? mx.lineTo(x, y) : mx.moveTo(x, y); }));
+  mx.fill('nonzero');
+  const d = mx.getImageData(0, 0, W, H).data;
+  const land = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 127;
+  const S = [126.5326, 33.3617];
+  const zoneAt = (x, y) => {
+    const lon = lon0 + x / ppl, lat = lat1 - y / ppt;
+    const dx = (lon - S[0]) * k, dy = lat - S[1];
+    if (Math.hypot(dx, dy) < 0.068) return 4;
+    const az = Math.atan2(dx, dy) * 180 / Math.PI;
+    if (az >= -45 && az < 45) return 0; if (az >= 45 && az < 135) return 1; if (az < -45 && az >= -135) return 2; return 3;
+  };
+  // 바다
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const w = (x + y * 2 + (y % 4 < 2 ? 3 : 0)) % 14 === 0;
+    ctx.fillStyle = w ? '#2a6cc0' : ((x + y) % 2 === 0 && (x * 7 + y * 13) % 5 === 0 ? '#1f5fb0' : '#1a58aa');
+    ctx.fillRect(x, y, 1, 1);
+  }
+  // 육지
+  const rnd = mul(7);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!land(x, y)) continue;
+    const z = zoneAt(x, y), base = hexRgb(ZONES[z].color);
+    let f = 1;
+    const edge = !land(x - 1, y) || !land(x + 1, y) || !land(x, y - 1) || !land(x, y + 1);
+    if (edge) f = 0.5; else if (!land(x - 2, y) || !land(x, y - 2) || !land(x + 2, y) || !land(x, y + 2)) f = 1.12;
+    else f = 0.94 + ((x * 3 + y * 5) % 7 === 0 ? 0.08 : 0);
+    // 구역 경계 선
+    const zb = zoneAt(x + 1, y) !== z || zoneAt(x, y + 1) !== z;
+    if (zb && !edge) f = 0.62;
+    ctx.fillStyle = `rgb(${base.map(v => Math.min(255, v * f)).join(',')})`; ctx.fillRect(x, y, 1, 1);
+  }
+  // 바다 쪽 거품 테두리
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!land(x, y) && (land(x - 1, y) || land(x + 1, y) || land(x, y - 1) || land(x, y + 1))) { ctx.fillStyle = '#7fc8f8'; ctx.fillRect(x, y, 1, 1); }
+  // 아이콘 + 라벨
+  ZONES.forEach(z => {
+    const [x, y] = proj(...z.at), s = SPR[z.icon];
+    ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2));
+    ctx.font = '9px Galmuri9, Galmuri11, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const ty = Math.round(y + s.height / 2 + 1);
+    ctx.fillStyle = '#14112a'; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => ctx.fillText(z.name, x + a, ty + b));
+    ctx.fillStyle = '#fff3d0'; ctx.fillText(z.name, x, ty);
+  });
+  // 깃발 (북은 정복 예시)
+  const [fx, fy] = proj(126.43, 33.52);
+  ctx.fillStyle = '#14112a'; ctx.fillRect(fx, fy - 8, 1, 9); ctx.fillStyle = '#e8453c'; ctx.fillRect(fx + 1, fy - 8, 5, 3); ctx.fillStyle = '#ffd24a'; ctx.fillRect(fx + 2, fy - 7, 1, 1);
+}
+
+function drawZoneCards() {
+  $('zones').innerHTML = ZONES.map((z, i) => `<div class="p"><b><i style="display:inline-block;width:10px;height:10px;background:${z.color};margin-right:6px"></i>${i + 1}. ${z.name} · ${z.place}</b>
+    <span>보스: ${z.boss}<br>${z.mood}</span></div>`).join('');
+}
+
+// ---------------- 2. 장면 ----------------
+const LW = 256, LH = 144;
+const SCENES = {
+  N: {
+    name: '북 · 제주시 항구', note: '렌터카 도로 · 경고선이 뜨면 돌진',
+    bg(c, r) {
+      c.fillStyle = '#5f9a5c'; c.fillRect(0, 0, LW, LH); speckle(c, r, '#6fae68', '#528a52', 500);
+      c.fillStyle = '#2a86c4'; c.fillRect(0, 0, LW, 26);       // 바다
+      for (let x = 0; x < LW; x += 1) for (let y = 0; y < 26; y++) if ((x + y * 3) % 11 === 0) { c.fillStyle = '#4aa4dc'; c.fillRect(x, y, 2, 1); }
+      c.fillStyle = '#e9fbff'; for (let x = 0; x < LW; x++) c.fillRect(x, 24 + Math.round(Math.sin(x / 5) * 1), 1, 1);
+      c.fillStyle = '#4a4858'; c.fillRect(0, 98, LW, 24);      // 도로
+      c.fillStyle = '#5a5868'; c.fillRect(0, 98, LW, 1); c.fillStyle = '#34323e'; c.fillRect(0, 121, LW, 1);
+      c.fillStyle = '#e8e0c0'; for (let x = 4; x < LW; x += 20) c.fillRect(x, 109, 11, 1);
+      c.fillStyle = 'rgba(232,69,60,.28)'; c.fillRect(150, 100, 106, 9);   // 경고선
+      c.fillStyle = '#ffd24a'; for (let x = 150; x < LW; x += 8) c.fillRect(x, 100, 4, 1), c.fillRect(x + 4, 108, 4, 1);
+    },
+    decor: [['d_palm', 20, 52], ['d_palm', 232, 60], ['d_palm', 52, 132], ['d_rock', 200, 36], ['d_rock', 12, 30], ['d_palm', 214, 136]],
+    enemies: [['crab', 60, 70], ['crab', 76, 84], ['crab', 90, 62], ['crab', 48, 92], ['crab', 190, 80], ['crab', 210, 94], ['gull', 100, 42], ['gull', 170, 50], ['gull', 150, 30], ['rentcar', 190, 104], ['harbang', 168, 66], ['haenyeo', 70, 110], ['wisp', 36, 60], ['wisp', 112, 124]],
+    gems: [[100, 90, 1], [112, 100, 1], [96, 106, 2], [150, 88, 1], [140, 120, 1]],
+    fx: 'flame', player: 'p_demon',
+  },
+  E: {
+    name: '동 · 송당 오름', note: '억새밭 이속↓ · 오름 정상 경험치↑',
+    bg(c, r) {
+      c.fillStyle = '#c8a84a'; c.fillRect(0, 0, LW, LH); speckle(c, r, '#dcc060', '#b08c36', 600);
+      [[40, 110, 50, 26], [210, 40, 44, 22]].forEach(([x, y, w, h]) => { c.fillStyle = '#e4c668'; ellipse(c, x, y, w, h); c.fillStyle = '#f2dc8a'; ellipse(c, x - 4, y - 3, w * .55, h * .5); });   // 오름
+      c.fillStyle = '#ffd9a0'; ellipse(c, 210, 40, 14, 6); // 정상 빛
+      c.fillStyle = 'rgba(255,130,50,.22)'; c.fillRect(0, 0, LW, LH);
+    },
+    decor: (() => { const r = mul(5), a = []; for (let i = 0; i < 38; i++) a.push(['d_eoksae', Math.floor(r() * 230) + 12, Math.floor(r() * 130) + 14]); a.push(['d_tree', 236, 100], ['d_tree', 12, 40]); return a; })(),
+    enemies: [['pony', 180, 74], ['pony', 190, 94], ['pony', 70, 52], ['eoksae', 100, 70], ['eoksae', 118, 100], ['eoksae', 60, 100], ['bomal', 130, 56], ['bomal', 140, 52], ['bomal', 148, 60], ['bomal', 80, 124], ['bomal', 90, 130], ['bomal', 70, 128], ['bomal', 164, 120], ['peanut', 36, 76], ['peanut', 220, 126], ['snake', 150, 128], ['urchin', 40, 124], ['urchin', 226, 80]],
+    gems: [[105, 86, 1], [114, 92, 2], [96, 84, 1], [150, 70, 3], [128, 108, 1]],
+    fx: 'orbit', player: 'p_demon',
+  },
+  W: {
+    name: '서 · 협재 노을', note: '주기적 돌풍 · 화살표 예고',
+    bg(c, r) {
+      c.fillStyle = '#e8d8a0'; c.fillRect(0, 0, LW, LH); speckle(c, r, '#f4e8bc', '#d4c080', 500);
+      c.fillStyle = '#3ad0c8'; c.beginPath(); c.moveTo(0, 0); c.lineTo(LW, 0); c.lineTo(LW, 18); c.lineTo(150, 30); c.lineTo(70, 52); c.lineTo(0, 70); c.fill();
+      c.fillStyle = '#8ae8e0'; c.beginPath(); c.moveTo(0, 56); c.lineTo(70, 40); c.lineTo(150, 18); c.lineTo(LW, 8); c.lineTo(LW, 4); c.lineTo(150, 12); c.lineTo(70, 34); c.lineTo(0, 50); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0, 71); c.lineTo(70, 53); c.lineTo(150, 31); c.lineTo(LW, 19); c.lineTo(LW, 21); c.lineTo(150, 33); c.lineTo(70, 55); c.lineTo(0, 73); c.fill();
+      c.fillStyle = 'rgba(216,70,150,.2)'; c.fillRect(0, 0, LW, LH);
+      c.fillStyle = 'rgba(255,255,255,.5)'; [[20, 100, 22], [90, 116, 30], [170, 128, 24], [200, 96, 18], [40, 130, 20]].forEach(([x, y, l]) => c.fillRect(x, y, l, 1));
+    },
+    decor: [['d_turbine', 22, 46], ['d_turbine', 232, 80], ['d_turbine', 206, 130], ['d_rock', 120, 60], ['d_rock', 34, 126], ['d_tree', 10, 100]],
+    enemies: [['windmill', 190, 70], ['hanchi', 90, 66], ['hanchi', 150, 52], ['hanchi', 60, 84], ['cabbage', 70, 104], ['cabbage', 86, 118], ['cabbage', 180, 112], ['deer', 40, 90], ['deer', 216, 56], ['windspirit', 168, 92], ['windspirit', 56, 60], ['lava', 110, 116], ['lava', 120, 124], ['lava', 100, 128], ['lava', 160, 126]],
+    gems: [[108, 80, 1], [92, 92, 1], [122, 100, 2], [164, 76, 2], [140, 130, 1]],
+    fx: 'wind', player: 'p_demon',
+  },
+  S: {
+    name: '남 · 서귀포 귤밭', note: '돌담 미로 · 귤나무를 부수면 회복',
+    bg(c, r) {
+      c.fillStyle = '#6db54e'; c.fillRect(0, 0, LW, LH); speckle(c, r, '#7cc45a', '#5fa544', 600);
+      c.fillStyle = '#3a9ee8'; ellipse(c, 214, 36, 40, 22); c.fillStyle = '#5ad0ff'; ellipse(c, 208, 32, 26, 12); c.fillStyle = '#cff4ff'; ellipse(c, 204, 28, 10, 4);
+      c.fillStyle = '#f2d83a'; for (let i = 0; i < 80; i++) { const x = r() * 90 + 4, y = r() * 24 + 112; c.fillRect(x, y, 2, 2); }   // 유채
+      c.fillStyle = 'rgba(255,170,40,.07)'; c.fillRect(0, 0, LW, LH);
+    },
+    decor: [['d_wall', 10, 58], ['d_wall', 34, 58], ['d_wall', 58, 58], ['d_wall', 150, 108], ['d_wall', 174, 108], ['d_wall', 198, 108], ['d_citrus', 22, 84], ['d_citrus', 232, 100], ['d_citrus', 70, 134], ['d_citrus', 140, 36], ['d_citrus', 214, 134]],
+    enemies: [['tangerine', 80, 76], ['tangerine', 96, 70], ['tangerine', 88, 90], ['tangerine', 168, 80], ['tangerine', 62, 104], ['tangerine', 112, 120], ['tangerine', 150, 126], ['pig', 40, 96], ['pig', 196, 84], ['drop', 190, 56], ['drop', 232, 44], ['golem', 52, 36], ['dolphin', 214, 40], ['eel', 126, 56]],
+    gems: [[112, 84, 1], [104, 96, 1], [124, 90, 2], [154, 90, 1], [90, 116, 3]],
+    fx: 'mikan', player: 'p_demon',
+  },
+  H: {
+    name: '한라산 · 영실', note: '고도 상승 · 눈보라와 안개가 짙어짐',
+    bg(c, r) {
+      c.fillStyle = '#e8f0fa'; c.fillRect(0, 0, LW, LH); speckle(c, r, '#ffffff', '#c8d8ec', 700);
+      c.fillStyle = '#9ab8e0'; for (let i = 0; i < 20; i++) c.fillRect(r() * LW, r() * LH, 3, 1);
+      c.fillStyle = '#6a2a20'; ellipse(c, 224, 118, 40, 22); c.fillStyle = '#e8532a'; ellipse(c, 224, 118, 32, 16); c.fillStyle = '#ffb03a'; ellipse(c, 224, 118, 20, 9); c.fillStyle = '#ffe9a0'; ellipse(c, 222, 117, 8, 3);
+      c.fillStyle = 'rgba(210,225,255,.35)'; ellipse(c, 40, 100, 50, 14); ellipse(c, 180, 30, 60, 12);
+    },
+    decor: [['d_firsnow', 14, 40], ['d_firsnow', 40, 130], ['d_firsnow', 232, 40], ['d_firsnow', 120, 28], ['d_firsnow', 214, 74], ['d_rock', 70, 60], ['d_rock', 180, 138], ['d_rock', 20, 84]],
+    enemies: [['deer', 70, 80], ['deer', 190, 96], ['fir', 90, 70], ['fir', 150, 118], ['fir', 60, 110], ['ogbaek', 160, 70], ['ogbaek', 40, 64], ['crow', 100, 40], ['crow', 116, 36], ['crow', 132, 44], ['crow', 108, 52], ['crow', 190, 40], ['fog', 60, 130], ['fog', 200, 60], ['snowharbang', 224, 96]],
+    gems: [[108, 86, 1], [100, 98, 2], [120, 104, 2], [150, 90, 3], [132, 74, 1]],
+    fx: 'bolt', player: 'p_demon',
+  },
+};
+
+function speckle(c, r, a, b, n) { for (let i = 0; i < n; i++) { c.fillStyle = r() < .5 ? a : b; c.fillRect(Math.floor(r() * LW), Math.floor(r() * LH), r() < .3 ? 2 : 1, 1); } }
+function ellipse(c, cx, cy, rx, ry) { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); c.fillRect(cx - w, cy + y, w * 2, 1); } }
+
+function drawScene(id, cfg, cvs) {
+  const c = cvs.getContext('2d'), r = mul(id.charCodeAt(0) * 31);
+  c.imageSmoothingEnabled = false;
+  cfg.bg(c, r);
+  const items = [];
+  cfg.decor.forEach(([n, x, y]) => items.push({ s: SPR[n], x, y }));
+  cfg.enemies.forEach(([n, x, y]) => items.push({ s: SPR[n], x, y, shadow: true }));
+  items.push({ s: SPR[cfg.player], x: 128, y: 82, shadow: true, player: true });
+  items.sort((a, b) => a.y - b.y);
+  const px = 128, py = 82;
+  // 이펙트(아래층)
+  if (cfg.fx === 'wind') { c.fillStyle = 'rgba(255,255,255,.8)'; [[30, 20], [80, 70], [140, 40], [60, 118], [190, 100], [110, 14], [20, 96]].forEach(([x, y]) => { c.fillRect(x, y, 14, 1); c.fillRect(x + 14, y - 1, 3, 1); c.fillRect(x + 12, y + 1, 3, 1); }); }
+  cfg.gems.forEach(([x, y, t]) => { const s = SPR['gem' + t]; c.drawImage(s, x - s.width / 2 | 0, y - s.height / 2 | 0); });
+  items.forEach(it => {
+    const s = it.s;
+    if (it.shadow) c.drawImage(SPR.shadow, Math.round(it.x - 8), Math.round(it.y + s.height / 2 - 4));
+    c.drawImage(s, Math.round(it.x - s.width / 2), Math.round(it.y - s.height / 2));
+  });
+  // 공격 이펙트
+  if (cfg.fx === 'flame') { [[160, 74], [100, 62], [148, 100]].forEach(([x, y]) => { c.fillStyle = '#1b1428'; ellipse(c, x, y, 5, 4); c.fillStyle = '#6a2aa8'; ellipse(c, x, y, 4, 3); c.fillStyle = '#ff8a3a'; ellipse(c, x, y, 2, 2); c.fillStyle = '#ffe9a0'; c.fillRect(x, y, 1, 1); }); }
+  if (cfg.fx === 'orbit') { for (let i = 0; i < 4; i++) { const t = i / 4 * 6.283 + .6, x = px + Math.cos(t) * 26, y = py + Math.sin(t) * 22; c.fillStyle = '#1b1428'; ellipse(c, x | 0, y | 0, 4, 5); c.fillStyle = '#3b9fe8'; ellipse(c, x | 0, y | 0, 3, 4); c.fillStyle = '#bff1ff'; ellipse(c, x | 0, y | 0, 1, 2); } }
+  if (cfg.fx === 'mikan') { [[150, 62], [172, 92], [108, 108]].forEach(([x, y]) => c.drawImage(SPR.mikan, x, y)); c.strokeStyle = 'rgba(255,200,80,.8)'; c.setLineDash([2, 3]); c.beginPath(); c.arc(190, 100, 14, 0, 6.3); c.stroke(); c.setLineDash([]); }
+  if (cfg.fx === 'bolt') { c.strokeStyle = '#1b1428'; c.lineWidth = 3; zig(c, px + 6, py - 4, 190, 70); c.strokeStyle = '#ffe15a'; c.lineWidth = 1; zig(c, px + 6, py - 4, 190, 70); }
+  // 피해 숫자
+  c.font = '8px Galmuri9, Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  [[165, 62, '42'], [96, 58, '18'], [150, 104, '67!']].forEach(([x, y, t]) => { c.fillStyle = '#1b1428'; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => c.fillText(t, x + a, y + b)); c.fillStyle = t.endsWith('!') ? '#ffe15a' : '#fff'; c.fillText(t, x, y); });
+  // 내 HP바
+  c.fillStyle = '#1b1428'; c.fillRect(px - 9, py + 14, 18, 4); c.fillStyle = '#6a2a3a'; c.fillRect(px - 8, py + 15, 16, 2); c.fillStyle = '#ff4a5a'; c.fillRect(px - 8, py + 15, 11, 2);
+  // HUD
+  c.fillStyle = '#14112a'; c.fillRect(0, 0, LW, 8); c.fillStyle = '#2a2150'; c.fillRect(0, 7, LW, 1); c.fillStyle = '#5ad0ff'; c.fillRect(0, 0, 150, 7); c.fillStyle = '#bff1ff'; c.fillRect(0, 0, 150, 1);
+  c.textAlign = 'left'; hudText(c, 'LV 7', 3, 4); c.textAlign = 'center'; hudText(c, '04:32', 128, 14); c.textAlign = 'right'; hudText(c, '☠ 128', LW - 3, 14); hudText(c, '🍊 34', LW - 3, 24);
+}
+function hudText(c, t, x, y) { c.fillStyle = '#1b1428'; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => c.fillText(t, x + a, y + b)); c.fillStyle = '#fff3d0'; c.fillText(t, x, y); }
+function zig(c, x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); const n = 6; for (let i = 1; i < n; i++) { const t = i / n; c.lineTo(x0 + (x1 - x0) * t + (i % 2 ? -4 : 4), y0 + (y1 - y0) * t + (i % 2 ? 4 : -4)); } c.lineTo(x1, y1); c.stroke(); }
+
+function buildScenes() {
+  $('scenes').innerHTML = '';
+  ZONES.forEach(z => {
+    const cfg = SCENES[z.id];
+    const div = document.createElement('div'); div.className = 'scene';
+    const cv = document.createElement('canvas'); cv.width = LW; cv.height = LH; div.appendChild(cv);
+    div.insertAdjacentHTML('beforeend', `<div class="cap"><b>${cfg.name}</b><span>${cfg.note}</span></div>`);
+    $('scenes').appendChild(div); drawScene(z.id, cfg, cv);
+  });
+}
+
+// ---------------- 3. 적 도감 ----------------
+const ENEMIES = {
+  N: [['crab', '깅이', '군집'], ['gull', '갈매기', '비행'], ['rentcar', '렌터카 허', '돌진'], ['harbang', '돌하르방', '탱커'], ['haenyeo', '성난 해녀', '원거리'], ['wisp', '도채비불', '특수'], ['e_dragon', '용두암의 용', '엘리트']],
+  E: [['pony', '조랑말', '돌진'], ['eoksae', '억새 정령', '군집'], ['bomal', '보말', '군집'], ['peanut', '우도 땅콩', '원거리'], ['snake', '김녕굴 구렁이', '특수'], ['urchin', '성게', '탱커'], ['e_sorosocheon', '소로소천국', '엘리트']],
+  W: [['windmill', '풍력 발전기', '고정'], ['hanchi', '한치', '비행'], ['cabbage', '한림 양배추', '돌진'], ['deer', '곶자왈 노루', '돌진'], ['windspirit', '영등바람', '특수'], ['lava', '용암 슬라임', '군집'], ['e_dokkaebi', '곶자왈 도채비', '엘리트']],
+  S: [['tangerine', '감귤', '군집'], ['pig', '흑돼지', '돌진'], ['drop', '물방울 정령', '원거리'], ['golem', '주상절리 골렘', '탱커'], ['dolphin', '남방큰돌고래', '점프'], ['eel', '무태장어', '특수'], ['e_sanbangdeok', '산방덕', '엘리트']],
+  H: [['deer', '한라산 노루', '돌진'], ['fir', '구상나무 정령', '군집'], ['ogbaek', '오백장군', '탱커'], ['crow', '까마귀', '비행'], ['fog', '안개 유령', '특수'], ['snowharbang', '눈 하르방', '탱커'], ['e_whitedeer', '백록', '엘리트']],
+};
+function card(name, sub, sprite, scale, cls) {
+  const d = document.createElement('div'); d.className = 'card ' + (cls || '');
+  const c = document.createElement('canvas'); c.width = sprite.width; c.height = sprite.height; c.getContext('2d').drawImage(sprite, 0, 0);
+  c.style.width = sprite.width * scale + 'px'; c.style.height = sprite.height * scale + 'px';
+  d.appendChild(c); d.insertAdjacentHTML('beforeend', `<div class="nm">${name}</div><div class="ty">${sub}</div>`);
+  return d;
+}
+function buildEnemies() {
+  const box = $('enemies'); box.innerHTML = '';
+  ZONES.forEach(z => {
+    box.insertAdjacentHTML('beforeend', `<div class="stagehead"><i style="background:${z.color}"></i>${z.name} <small>${z.place} · 보스 ${z.boss}</small></div>`);
+    const row = document.createElement('div'); row.className = 'row'; row.style.alignItems = 'flex-end';
+    ENEMIES[z.id].forEach(([k, n, t]) => { const s = SPR[k]; row.appendChild(card(n, t, s, s.width > 26 ? 3 : 4)); });
+    box.appendChild(row);
+  });
+}
+
+// ---------------- 4. 보스 ----------------
+const BOSSES = [
+  ['b_samsin', '삼성혈 삼신인', '북 · 탐라 건국신화', '고을나·양을나·부을나. 땅의 세 구멍에서 솟아난 세 형제. 셋이 HP를 나눠 쓰고, 마지막엔 하나로 합쳐진다.'],
+  ['b_baekjutto', '백주또', '동 · 송당 본향당', '제주 신들의 어머니. 자녀 신의 분신을 소환하고, 억새 불바다로 전장을 태운다.'],
+  ['b_yeongdeung', '영등할망', '서 · 바람의 여신', '2월에 바람을 몰고 와 바다에 씨앗을 뿌리는 신. 바람으로 밀고, 씨앗을 폭발시킨다.'],
+  ['b_jacheongbi', '자청비', '남 · 농경의 여신', '환생꽃으로 쓰러진 졸개를 되살리는 검 잘 쓰는 여신. 꽃을 먼저 부숴야 한다.'],
+  ['b_seolmundae', '설문대할망', '한라산 · 거인 여신', '한라산을 베개 삼아 누운 거인. 치마폭 흙으로 오름을 쌓고, 마지막에 산이 깨어난다.'],
+];
+function buildBosses() {
+  const row = $('bosses'); row.innerHTML = '';
+  BOSSES.forEach(([k, n, t, d]) => {
+    const s = SPR[k], e = card(n, '', s, 3, 'boss');
+    e.querySelector('.ty').outerHTML = `<div class="ti">${t}</div>`;
+    e.insertAdjacentHTML('beforeend', `<div class="ds">${d}</div>`);
+    row.appendChild(e);
+  });
+}
+
+// ---------------- 5. 주인공 후보 ----------------
+function buildPlayers() {
+  const row = $('players'); row.innerHTML = '';
+  [['p_demon', '이세계 마왕', '검은 망토에 뿔. 정통 악당. 이름 입력해서 사용', '추천'], ['p_tourist', '관광객 악당', '밀짚모자 · 캐리어 · 렌터카. 오버투어리즘 풍자 코미디', ''], ['p_dragon', '흑룡', '용두암의 용과 대비되는 침략자 용. 귀엽고 센 느낌', '']].forEach(([k, n, d, tag]) => {
+    const s = SPR[k], e = card(n + (tag ? ' ⭐' : ''), d, s, 6, 'boss'); e.style.width = '230px';
+    e.querySelector('.ty').style.cssText = 'font-size:11px;line-height:1.5;margin-top:4px;';
+    row.appendChild(e);
+  });
+}
+
+// ---------------- 6. 스타일 / 팔레트 ----------------
+function buildStyle() {
+  const cmp = $('compare'); cmp.innerHTML = '';
+  [['1×', 1], ['2×', 2], ['4× (실제 확대)', 4]].forEach(([l, sc]) => {
+    const s = SPR.p_demon, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
+    c.style.width = s.width * sc + 'px'; c.style.height = s.height * sc + 'px';
+    const w = document.createElement('div'); w.appendChild(c); w.insertAdjacentHTML('beforeend', `<small>${l}</small>`); cmp.appendChild(w);
+  });
+  cmp.insertAdjacentHTML('beforeend', '<div style="flex:1;min-width:220px;font-size:12px;color:#cfc6e6">외곽선 1px + 3톤 셰이딩 + 발 밑 그림자. 위 마왕은 16×20 도트.<br>흐려짐 없이 정수 배율로만 확대합니다.</div>');
+  $('palettes').innerHTML = ZONES.map(z => `<div class="p"><b>${z.name} · ${z.mood.split(' · ')[0]}</b><div class="sw">${z.pal.map(c => `<div style="background:${c}" title="${c}"></div>`).join('')}</div><span>${z.pal.join(' ')}</span></div>`).join('');
+}
+
+function build() { drawIsland(); drawZoneCards(); buildScenes(); buildEnemies(); buildBosses(); buildPlayers(); buildStyle(); }
+build();
+if (document.fonts && document.fonts.load) {
+  Promise.all(['8px Galmuri9', '9px Galmuri9', '12px Galmuri11'].map(f => document.fonts.load(f, '가나다0123456789☠🍊'))).then(() => { drawIsland(); buildScenes(); }).catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -24,6 +24,12 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "ai-test/server.ps1", "-Port", "8770"],
       "port": 8770
+    },
+    {
+      "name": "survivors",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "jeju-adventure/serve.ps1", "-Port", "8771", "-Root", "jeju-survivors"],
+      "port": 8771
     }
   ]
 }
