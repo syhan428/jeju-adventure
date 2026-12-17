@@ -12,6 +12,7 @@ const FIELD = (() => {
     sand:  { g: '#f0dcaa', d: '#e0c78f', l: '#f8ebc6' },
     grass: { g: '#7cbd58', d: '#62a045', l: '#94d06c' },
     dirt:  { g: '#c9a46f', d: '#ad8857', l: '#dcbb88' },
+    cave:  { g: '#4a4252', d: '#3a3342', l: '#5c5466' },
   };
   const SOLID = new Set(['#', 'T', 'q', '~', 'o', 'h', 'n', 'G']);
 
@@ -23,8 +24,13 @@ const FIELD = (() => {
     kid:    { name: '꼬마르방', hp: 3, spd: 14, dmg: 1, exp: 6, drop: 2, r: 6 },
     crow:   { name: '돌담까마귀', hp: 2, spd: 28, dmg: 1, exp: 4, drop: 1, r: 5, fly: true },
     pig:    { name: '꼬마 도새기', hp: 3, spd: 16, dmg: 1, exp: 6, drop: 2, r: 6 },
-    shubar: { name: '', hp: 12, spd: 15, dmg: 1, exp: 40, drop: 15, r: 12, boss: true },
+    bat:    { name: '동굴박쥐', hp: 2, spd: 32, dmg: 1, exp: 5, drop: 1, r: 5, fly: true },
+    shubar: { name: '', hp: 12, spd: 15, dmg: 1, exp: 40, drop: 15, r: 12, boss: true,
+      wake: '슈바르방이 깨어났다!', defeat: '슈바르방의 붉은 눈빛이 사라졌다…<br><small>검은 기운이 빠져나가고, 순한 돌하르방으로 돌아왔다! 위쪽 문이 열렸다.</small>' },
+    snake:  { name: '김녕굴 큰 뱀', hp: 44, spd: 34, dmg: 1, exp: 160, drop: 40, r: 9, boss: true,
+      wake: '굴 깊은 곳에서 거대한 뱀이 고개를 들었다!', defeat: '큰 뱀의 몸에서 검은 기운이 빠져나간다…<br><small>뱀은 조용히 굴 깊은 곳으로 돌아갔다. 길이 열렸다!</small>' },
   };
+  MOBS.shubar.name = typeof MONSTER_NAME !== 'undefined' ? MONSTER_NAME : '슈바르방';
 
   let F = null; // 지금 필드 상태
   const keys = new Set();
@@ -36,7 +42,7 @@ const FIELD = (() => {
     return m.rows[ty][tx];
   }
   const isW = (ch) => ch === '~' || ch === 'w';
-  const DITHER = { sand: '#e3c584', grass: '#6aab4a', dirt: '#b8915c' };
+  const DITHER = { sand: '#e3c584', grass: '#6aab4a', dirt: '#b8915c', cave: '#403848' };
   function drawGround(c, m, x, y, tx, ty) {
     const th = THEMES[m.theme];
     R(c, x, y, TS, TS, th.g);
@@ -234,6 +240,46 @@ const FIELD = (() => {
         parts(c, [[-4, -3 + bob, 9, 6, body], [4, -2 + bob, 3, 2, '#f5a23a'], [-11, wy + bob, 7, 3, wing], [4, wy + bob, 7, 3, wing]], x, y);
         R(c, x - 4, y + 2 + bob, 9, 1, gull ? '#cfd8e6' : '#22222f'); R(c, x + 2, y - 2 + bob, 1, 1, gull ? O : '#ff4040');
         R(c, x - 11, wy + bob, 1, 1, gull ? '#555b70' : '#22222f'); R(c, x + 10, wy + bob, 1, 1, gull ? '#555b70' : '#22222f');
+        break; }
+      case 'bat': {
+        const bob = Math.round(Math.sin(t / 200 + e.seed * 9) * 2), wy = f ? -6 : 0;
+        c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(x - 3, y + 9, 6, 2);
+        parts(c, [[-3, -3 + bob, 7, 6, '#3a2f4a'], [-10, wy - 1 + bob, 7, 3, '#5a4a70'], [4, wy - 1 + bob, 7, 3, '#5a4a70'], [-3, -6 + bob, 2, 3, '#3a2f4a'], [2, -6 + bob, 2, 3, '#3a2f4a']], x, y);
+        R(c, x - 2, y - 1 + bob, 1, 1, '#ff4040'); R(c, x + 2, y - 1 + bob, 1, 1, '#ff4040'); R(c, x - 1, y + 1 + bob, 3, 1, '#e8e0f0');
+        break; }
+      case 'snake': { // 김녕굴 큰 뱀
+        const tr = e.trail && e.trail.length ? e.trail : Array.from({ length: 67 }, (_, i) => ({ x: x - i * 0.35, y: y + Math.sin(i / 9) * 6 + i * 0.1 }));
+        const glow = (e.tell > 0 || e.lunge > 0) && Math.floor(t / 60) % 2;
+        c.fillStyle = `rgba(150,60,220,${(0.12 + 0.06 * Math.sin(t / 250)).toFixed(2)})`; c.fillRect(x - 18, y - 18, 36, 36);
+        const blob = (bx, by, r, col, hi) => {
+          bx = Math.round(bx); by = Math.round(by);
+          for (let yy = -r - 1; yy <= r + 1; yy++) { const w = Math.round(Math.sqrt(Math.max(0, (r + 1) ** 2 - yy * yy))); R(c, bx - w, by + yy, w * 2 + 1, 1, O); }
+          for (let yy = -r; yy <= r; yy++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - yy * yy))); R(c, bx - w, by + yy, w * 2 + 1, 1, col); }
+          R(c, bx - Math.round(r / 2), by - Math.round(r / 2), Math.max(1, Math.round(r / 2)), 1, hi);
+        };
+        // 꼬리부터 머리 쪽으로: 외곽선을 먼저 다 그리고 몸을 덮어서 하나로 이어진 몸통처럼
+        const segs = [];
+        for (let i = Math.min(tr.length - 1, 66); i >= 2; i -= 2) { const k = i / 66; segs.push({ s: tr[i], r: Math.max(2, Math.round(7 - k * 5)), i }); }
+        segs.forEach(({ s, r }) => shadowAt(c, s.x, s.y + r, r * 2));
+        segs.forEach(({ s, r }) => { const bx = Math.round(s.x), by = Math.round(s.y); for (let yy = -r - 1; yy <= r + 1; yy++) { const w = Math.round(Math.sqrt(Math.max(0, (r + 1) ** 2 - yy * yy))); R(c, bx - w, by + yy, w * 2 + 1, 1, O); } });
+        segs.forEach(({ s, r, i }) => {
+          const bx = Math.round(s.x), by = Math.round(s.y), band = Math.floor(i / 8) % 2;
+          for (let yy = -r; yy <= r; yy++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - yy * yy))); R(c, bx - w, by + yy, w * 2 + 1, 1, yy > r / 3 ? '#c8b860' : band ? '#2f5a34' : '#4a7a40'); }
+          if (i % 8 === 0 && r > 3) { R(c, bx - 1, by - Math.round(r / 2), 2, 2, '#e0c040'); }
+        });
+        // 머리: 넓적한 삼각 머리 + 노란 눈 + 날름거리는 혀
+        const tg = F && F.p ? F.p : { x: x + 10, y: y + 4 }, a = Math.atan2(tg.y - y, tg.x - x), ex = Math.cos(a), ey = Math.sin(a);
+        shadowAt(c, x, y + 9, 20);
+        const hc = glow ? '#8a3ab0' : '#3f7038', hl = glow ? '#b070d0' : '#6aa050';
+        for (let yy = -8; yy <= 8; yy++) for (let xx = -11; xx <= 11; xx++) {
+          const fx = xx * ex + yy * ey, fy = -xx * ey + yy * ex; // 머리 방향 좌표
+          const wdt = 7 - Math.max(0, fx) * 0.45 + Math.min(0, fx) * 0.2;
+          if (fx < -8 || fx > 10 || Math.abs(fy) > wdt + 1) continue;
+          R(c, x + xx, y + yy, 1, 1, Math.abs(fy) > wdt || fx > 9 || fx < -7 ? O : fy < -2 ? hl : hc);
+        }
+        const eye = (side) => { const px = Math.round(x + ex * 3 - ey * 4 * side), py = Math.round(y + ey * 3 + ex * 4 * side); R(c, px - 1, py - 1, 3, 3, O); R(c, px, py - 1, 2, 2, '#ffe040'); P(c, px, py, '#c01010'); };
+        eye(1); eye(-1);
+        if (Math.floor(t / 250) % 3 !== 0) { const tx0 = x + ex * 10, ty0 = y + ey * 10; for (let j = 0; j < 5; j++) P(c, Math.round(tx0 + ex * j), Math.round(ty0 + ey * j), '#ff4060'); P(c, Math.round(tx0 + ex * 6 - ey * 2), Math.round(ty0 + ey * 6 + ex * 2), '#ff4060'); P(c, Math.round(tx0 + ex * 6 + ey * 2), Math.round(ty0 + ey * 6 - ex * 2), '#ff4060'); }
         break; }
       case 'bee':
         c.fillStyle = 'rgba(60,35,25,.2)'; c.fillRect(x - 2, y + 7, 5, 1);
@@ -446,7 +492,7 @@ const FIELD = (() => {
       case 'crab':
         if (dist < 48) chase(d.spd); else { e.vy *= 0.2; wander(d.spd * 0.7); }
         break;
-      case 'gull': case 'crow':
+      case 'gull': case 'crow': case 'bat':
         if (e.mode === 'dive') { move(e, e.vx * dt, e.vy * dt, e.r, true); if (e.t > 0.6) { e.mode = 'idle'; e.t = 0; e.cool = 1.6 + Math.random(); } }
         else if (dist < 70 && e.cool <= 0) { e.mode = 'dive'; e.t = 0; e.vx = dx / dist * 95; e.vy = dy / dist * 95; }
         else wander(d.spd * 0.6);
@@ -466,7 +512,7 @@ const FIELD = (() => {
         break;
       case 'shubar':
         if (dist > 90) break; // 아레나에 들어오기 전엔 가만히
-        if (!e.awake) { e.awake = true; $('#field-boss').hidden = false; floatText(e.x, e.y - 26, '슈바르방이 깨어났다!', '#ff7070', 1.6); }
+        if (!wakeBoss(e)) break;
         if (e.tell > 0) {
           e.tell -= dt;
           if (e.tell <= 0) {
@@ -479,8 +525,57 @@ const FIELD = (() => {
         else chase(d.spd * (e.hp < e.maxHp / 2 ? 1.4 : 1));
         $('#field-boss-bar').style.width = (100 * e.hp / e.maxHp) + '%';
         break;
+      case 'snake': { // 김녕굴 큰 뱀: 꼬리가 따라오고, 독 부채꼴 · 독 고리 · 돌진
+        e.trail = e.trail || [];
+        if (dist > 110 && !e.awake) break;
+        wakeBoss(e);
+        const rage = e.hp < e.maxHp / 2;
+        const shoot = (a, sp, big) => F.shots.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 3, dmg: 1, fly: true, col: big ? '#9be05a' : '#c46bff', big });
+        if (e.lunge > 0) {
+          e.lunge -= dt; move(e, e.vx * dt, e.vy * dt, e.r, false);
+          if (e.lunge <= 0) { e.cool = rage ? 0.9 : 1.4; for (let i = 0; i < 8; i++) shoot(i * Math.PI / 4, 40, false); }
+        } else if (e.tell > 0) {
+          e.tell -= dt;
+          if (e.tell <= 0) {
+            F.shake = 0.2;
+            const a0 = Math.atan2(dy, dx);
+            if (e.next === 'fan') { const n = rage ? 9 : 7; for (let i = 0; i < n; i++) shoot(a0 + (i - (n - 1) / 2) * 0.2, 62, true); e.cool = rage ? 1.3 : 1.9; }
+            else if (e.next === 'ring') {
+              const n = rage ? 18 : 14, off = Math.random();
+              for (let i = 0; i < n; i++) shoot(off + i * Math.PI * 2 / n, 46, false);
+              if (rage) setTimeout(() => { if (F && !e.dead) for (let i = 0; i < n; i++) shoot(off + (i + 0.5) * Math.PI * 2 / n, 46, false); }, 380);
+              e.cool = rage ? 1.4 : 2;
+            } else { e.lunge = 0.5; const l = dist || 1; e.vx = dx / l * 150; e.vy = dy / l * 150; }
+          }
+        } else if (e.cool <= 0) {
+          const pick = Math.random(); e.next = pick < 0.4 ? 'fan' : pick < 0.75 ? 'ring' : 'lunge';
+          e.tell = e.next === 'lunge' ? 0.7 : 0.5;
+        } else {
+          // 좌우로 몸을 흔들며 다가옴
+          const a = Math.atan2(dy, dx) + Math.sin(now / 300) * 0.9;
+          if (dist > 34) move(e, Math.cos(a) * d.spd * (rage ? 1.3 : 1) * dt, Math.sin(a) * d.spd * (rage ? 1.3 : 1) * dt, e.r, false);
+          else move(e, -dx / dist * 20 * dt, -dy / dist * 20 * dt, e.r, false);
+        }
+        // 꼬리: 머리가 지나간 자리를 따라감
+        const last = e.trail[0];
+        if (!last || Math.hypot(last.x - e.x, last.y - e.y) > 2) { e.trail.unshift({ x: e.x, y: e.y }); if (e.trail.length > 70) e.trail.pop(); }
+        for (let i = 12; i < e.trail.length; i += 12) { const s = e.trail[i]; if (Math.hypot(p.x - s.x, p.y - s.y) < 8) hurt(1, s.x, s.y); }
+        // 체력이 줄 때마다 하트를 하나씩
+        const q = Math.floor(4 * e.hp / e.maxHp);
+        if (e.q === undefined) e.q = q;
+        if (q < e.q) { e.q = q; F.drops.push({ x: F.p.x + (Math.random() - .5) * 40, y: F.p.y - 20, t: 0, heart: true }); }
+        $('#field-boss-bar').style.width = (100 * e.hp / e.maxHp) + '%';
+        break; }
     }
-    if (dist < e.r + 5 && !(e.type === 'shubar' && !e.awake)) hurt(MOBS[e.type].dmg, e.x, e.y);
+    if (dist < e.r + 5 && !(e.boss && !e.awake)) hurt(MOBS[e.type].dmg, e.x, e.y);
+  }
+  function wakeBoss(e) {
+    if (e.awake) return true;
+    e.awake = true;
+    $('#field-boss-name').textContent = MOBS[e.type].name;
+    $('#field-boss').hidden = false;
+    floatText(e.x, e.y - 26, MOBS[e.type].wake, '#ff7070', 1.8);
+    return true;
   }
 
   function hurt(n, fx, fy) {
@@ -500,7 +595,7 @@ const FIELD = (() => {
     const hx = p.x + d[0] * 11, hy = p.y - 3 + d[1] * 11;
     for (const e of F.mobs) {
       if (Math.hypot(e.x - hx, e.y - hy) > 10 + e.r) continue;
-      if (e.type === 'shubar' && !e.awake) continue;
+      if (e.boss && !e.awake) continue;
       const dmg = atk();
       e.hp -= dmg; e.hitT = 0.25;
       const a = Math.atan2(e.y - p.y, e.x - p.x), kb = e.boss ? 40 : 130; e.kb = [Math.cos(a) * kb, Math.sin(a) * kb];
@@ -515,13 +610,13 @@ const FIELD = (() => {
     F.opts.onKill?.(e.type);
     const sp = SPEC_BY_MOB[e.type];
     if (sp && Math.random() < sp.rate) F.drops.push({ x: e.x, y: e.y - 4, t: 0, item: sp.id, col: sp.col });
-    if (e.boss) for (let i = 0; i < BOSS_REWARD.shards; i++) F.drops.push({ x: e.x + (i - 1) * 10, y: e.y + 8, t: 0, shard: true });
+    if (e.boss) for (let i = 0; i < (BOSS_REWARD[e.type]?.shards || 0); i++) F.drops.push({ x: e.x + (i - 2) * 8, y: e.y + 8, t: 0, shard: true });
     for (let i = 0; i < d.drop; i++) F.drops.push({ x: e.x + (Math.random() - .5) * 14, y: e.y + (Math.random() - .5) * 10, t: 0 });
     if (!e.boss && Math.random() < 0.22) F.drops.push({ x: e.x, y: e.y, t: 0, heart: true });
     gainExp(d.exp, e.x, e.y);
     if (e.boss) {
       F.gateOpen = true; $('#field-boss').hidden = true; F.shots = []; F.rings = [];
-      showBig('슈바르방의 붉은 눈빛이 사라졌다…<br><small>검은 기운이 빠져나가고, 순한 돌하르방으로 돌아왔다! 위쪽 문이 열렸다.</small>', 3200);
+      showBig(d.defeat, 3200);
     }
   }
 
@@ -600,7 +695,16 @@ const FIELD = (() => {
     // 보스 경고
     for (const e of F.mobs) if (e.tell > 0) { c.fillStyle = '#ff3030'; c.font = 'bold 10px monospace'; c.fillText('!', e.x - 2, e.y - 26); }
     // 탄
-    for (const s of F.shots) { if (s.big) { R(c, s.x - 2, s.y - 2, 5, 5, s.col); R(c, s.x - 1, s.y - 2, 2, 1, '#8a8894'); } else R(c, s.x - 1, s.y - 1, 2, 2, s.col); }
+    for (const s of F.shots) {
+      if (s.big) { R(c, s.x - 3, s.y - 3, 7, 7, O); R(c, s.x - 2, s.y - 2, 5, 5, s.col); R(c, s.x - 1, s.y - 2, 2, 1, '#ffffff'); }
+      else { R(c, s.x - 2, s.y - 2, 5, 5, O); R(c, s.x - 1, s.y - 1, 3, 3, s.col); }
+    }
+    // 동굴: 주인공 둘레만 밝게
+    if (F.m.theme === 'cave') {
+      const g = c.createRadialGradient(F.p.x, F.p.y - 4, 30, F.p.x, F.p.y - 4, 120);
+      g.addColorStop(0, 'rgba(8,6,16,0)'); g.addColorStop(1, 'rgba(8,6,16,.82)');
+      c.fillStyle = g; c.fillRect(0, cy - 10, VW, F.VH + 20);
+    }
     // 떠오르는 글자
     c.font = 'bold 8px monospace'; c.textAlign = 'center';
     for (const t of F.texts) { c.fillStyle = '#1b1f3b'; c.fillText(t.s, t.x + 1, t.y + 1); c.fillStyle = t.col; c.fillText(t.s, t.x, t.y); }
@@ -662,7 +766,7 @@ const FIELD = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupInput); else setupInput();
 
   // 도감·옷장용 그림
-  function drawMobIcon(c, type, x, y, t = 0) { drawMob(c, { type, x, y, seed: 0, hitT: 0, hp: 1, maxHp: 1, face: 1, tell: 0, boss: type === 'shubar' }, t); }
+  function drawMobIcon(c, type, x, y, t = 0) { drawMob(c, { type, x, y, seed: 0, hitT: 0, hp: 1, maxHp: 1, face: 1, tell: 0, boss: !!MOBS[type].boss }, t); }
   function drawHeroIcon(c, look, x, y, dir = 'down') { drawHero(c, { x, y, dir, inv: 0, swing: 0, moving: false }, 0, look); }
   return { start, MOBS, drawMobIcon, drawHeroIcon, active: () => !!F, _debug: () => F, _attack: attack };
 })();

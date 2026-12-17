@@ -56,14 +56,6 @@
   }
   const fmtDist = (m) => (m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`);
   const radiusOf = (s) => (s.cat === 'oreum' ? 300 : 200);
-  const project = (lat, lon) => ({
-    x: (lon - BOUNDS.lonMin) / (BOUNDS.lonMax - BOUNDS.lonMin) * W,
-    y: (BOUNDS.latMax - lat) / (BOUNDS.latMax - BOUNDS.latMin) * H,
-  });
-  function pos(id) {
-    const s = spotById[id], p = project(s.lat, s.lon);
-    return { x: p.x + (s.nx || 0), y: p.y + (s.ny || 0) };
-  }
   const isExplored = (id) => id === 'base' || (id === 'uofn' ? !!state.homeFound : !!state.explored[id]);
   const neighbors = (id) => EDGES.filter((e) => e.includes(id)).map((e) => (e[0] === id ? e[1] : e[0]));
   // 제주열방대학은 사장님 기본 훈련을 다 마치고 전직 퀘스트를 받아야 길이 열림
@@ -128,11 +120,12 @@
     $('#vn-input').hidden = true; vn.waitInput = false;
     const nameEl = $('#vn-name'), textEl = $('#vn-text');
     textEl.className = L.who === 'sys' ? 'sys' : L.who === 'nar' ? 'nar' : L.who === 'msg' ? 'msg' : '';
-    nameEl.textContent = L.who === 'owner' ? OWNER : L.who === 'me' ? (state.playerName || '나') : L.who === 'msg' ? '📱 ' + (L.from || '메시지') : '';
+    nameEl.textContent = L.who === 'owner' ? OWNER : L.who === 'gansa' ? GANSA : L.who === 'me' ? (state.playerName || '나') : L.who === 'msg' ? '📱 ' + (L.from || '메시지') : '';
     nameEl.className = 'nametag' + (L.who === 'me' ? ' me' : L.who === 'msg' ? ' msg' : '');
-    const showOwner = L.who === 'owner';
+    const showOwner = L.who === 'owner' || L.who === 'gansa';
     $('#vn-sprite').style.display = showOwner ? 'block' : 'none';
-    if (showOwner) ART.drawOwner(vnSprite, L.face);
+    if (L.who === 'owner') ART.drawOwner(vnSprite, L.face);
+    else if (L.who === 'gansa') ART.drawGansa(vnSprite, L.face);
     vn.full = fillText(L.text); vn.typing = true;
     let n = 0; textEl.textContent = '';
     clearInterval(vn.timer);
@@ -192,168 +185,100 @@
     if (!$('#vn').hidden && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); advance(); }
   });
 
-  // ---------- 지도 ----------
-  const MAP = ART.buildMap(W, H, project, SPOTS, BASE, HOME);
-  const mapCtx = $('#map').getContext('2d');
-  const view = $('#map-view'), world = $('#world');
-  const ZOOMS = [0, 2, 3]; // 0 = 화면에 맞추기
-  let zoomIdx = 1, scale = 2, cam = { x: 0, y: 0 };
-  const edgeAnim = {};
-  let selected = null, walk = null;
-
-  function applyCam() {
-    const vw = view.clientWidth, vh = view.clientHeight, ww = W * scale, wh = H * scale;
-    cam.x = ww <= vw ? (vw - ww) / 2 : Math.min(0, Math.max(vw - ww, cam.x));
-    cam.y = wh <= vh ? (vh - wh) / 2 : Math.min(0, Math.max(vh - wh, cam.y));
-    world.style.width = ww + 'px'; world.style.height = wh + 'px';
-    world.style.transform = `translate(${Math.round(cam.x)}px, ${Math.round(cam.y)}px)`;
-  }
-  function setZoom(i, focus) {
-    zoomIdx = Math.max(0, Math.min(ZOOMS.length - 1, i));
-    const f = focus || { x: (view.clientWidth / 2 - cam.x) / scale, y: (view.clientHeight / 2 - cam.y) / scale };
-    scale = ZOOMS[zoomIdx] || view.clientWidth / W;
-    centerOn(f.x, f.y);
-  }
-  function centerOn(x, y) { cam.x = view.clientWidth / 2 - x * scale; cam.y = view.clientHeight / 2 - y * scale; applyCam(); }
-  $('#zoom-in').onclick = () => setZoom(zoomIdx + 1);
-  $('#zoom-out').onclick = () => setZoom(zoomIdx - 1);
-  $('#zoom-me').onclick = () => centerOn(state.player.x, state.player.y);
-  window.addEventListener('resize', () => setZoom(zoomIdx));
-
-  // 드래그로 지도 이동
-  let drag = null, dragged = false;
-  view.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.zoom')) return;
-    drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!dragged && Math.hypot(dx, dy) > 5) { dragged = true; view.classList.add('dragging'); hideTip(); }
-    if (dragged) { cam.x = drag.cx + dx; cam.y = drag.cy + dy; applyCam(); }
-  });
-  window.addEventListener('pointerup', () => { drag = null; view.classList.remove('dragging'); });
-  view.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
-
+  // ---------- 지도 (2단: 섬 전체 ↔ 마을. worldmap.js) ----------
+  let selected = null, walk = null, pendingUnlock = false, pendingChapter = false;
+  const worldOpen = () => !!state.worldOpen;
   function spotState(id) {
     if (state.verified[id]) return 'verified';
     if (state.explored[id]) return 'done';
     return isReachable(id) ? 'open' : 'locked';
   }
+  // 퀘스트: spots(목표 장소들)를 다 가 보면 달성 → reportAt(보고할 곳)에서 보고
+  const questOf = () => MAIN_QUESTS[state.quest.index];
+  const spotsOf = (q) => q.spots || [q.spot];
+  const reportAt = (q) => q.reportAt || (q.giver === 'gansa' ? 'uofn' : 'base');
+  const placeName = (id) => spotById[id].name;
+  const reportHint = (q) => (reportAt(q) === 'uofn' ? '제주열방대학 운영처로 돌아가 이용원 간사님께 이야기하자.' : '제주복진으로 돌아가 사장님께 이야기하자.');
   function questTarget() {
-    const q = MAIN_QUESTS[state.quest.index];
+    const q = questOf();
     if (!q) return null;
-    return state.quest.stage === 'report' ? 'base' : q.spot;
+    if (state.quest.stage === 'report') return reportAt(q);
+    return spotsOf(q).find((id) => !isExplored(id)) || spotsOf(q)[0];
   }
   const dailyToday = () => (state.daily && state.daily.date === today() ? state.daily : null);
+  const mapActive = () => $('#game-screen').classList.contains('active') && $('#tab-map').classList.contains('active') && !FIELD.active() && !MINIGAME.active();
 
-  function drawMap(t) {
-    const ctx = mapCtx;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(MAP.canvas, 0, 0);
-    ART.drawMapLife(ctx, MAP, t);
-    // 길: 탐험한 곳끼리는 밝은 길, 탐험한 곳에서 이어진 곳은 점선
-    EDGES.forEach(([a, b]) => {
-      const pa = pos(a), pb = pos(b), ea = isExplored(a), eb = isExplored(b);
-      if (ea && eb) {
-        const key = a + '-' + b, start = edgeAnim[key];
-        const len = ART.plotLine(pa.x, pa.y, pb.x, pb.y, () => {});
-        const lim = start ? Math.floor(len * Math.min(1, (t - start) / 1000)) : len;
-        ART.plotLine(pa.x, pa.y, pb.x, pb.y, (x, y, i) => {
-          if (i > lim || i % 4 === 3) return;
-          ctx.fillStyle = '#7a4a2a'; ctx.fillRect(x, y + 1, 1, 1);
-          ctx.fillStyle = '#ffe9a8'; ctx.fillRect(x, y, 1, 1);
-        });
-      } else if (ea || eb) {
-        ART.plotLine(pa.x, pa.y, pb.x, pb.y, (x, y, i) => { if (i % 5 < 2) { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(x, y, 1, 1); } });
-      }
-    });
-    // 표지판
-    const daily = dailyToday();
-    SPOTS.forEach((s) => {
-      const p = pos(s.id);
-      ART.signpost(ctx, p.x, p.y, CATEGORIES[s.cat].color, spotState(s.id), t);
-    });
-    const target = questTarget();
-    if (target) { const p = pos(target); ART.exclaim(ctx, p.x, p.y - (target === 'base' ? 4 : 0), t); }
-    if (daily) daily.spots.forEach((id) => {
-      if (daily.done[id]) return;
-      const p = pos(id);
-      if (Math.floor(t / 400) % 2) { ctx.fillStyle = '#ffcf4a'; ctx.fillRect(Math.round(p.x) - 5, Math.round(p.y) + 2, 11, 1); }
-    });
-    // 주인공
-    if (walk) {
-      const k = Math.min(1, (t - walk.start) / walk.dur);
-      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      state.player.x = walk.from.x + (walk.to.x - walk.from.x) * e;
-      state.player.y = walk.from.y + (walk.to.y - walk.from.y) * e;
-      const want = { x: view.clientWidth / 2 - state.player.x * scale, y: view.clientHeight / 2 - state.player.y * scale };
-      cam.x += (want.x - cam.x) * 0.12; cam.y += (want.y - cam.y) * 0.12; applyCam();
-      if (k >= 1) { const id = walk.id; walk = null; state.player.at = id; save(); arrive(id); }
-    }
-    ART.hero(ctx, state.player.x, state.player.y + 1, t, !!walk);
+  WORLDMAP.init({
+    view: $('#map-view'), canvas: $('#map'), fade: $('#map-fade'), back: $('#map-back'), place: $('#map-place'),
+    zoomIn: $('#zoom-in'), zoomOut: $('#zoom-out'), zoomMe: $('#zoom-me'),
+    hooks: {
+      active: mapActive,
+      worldOpen,
+      spotView: (id) => ({
+        show: id === 'uofn' ? homeUnlocked() : true,
+        state: id === 'base' ? 'done' : id === 'uofn' ? (state.homeFound ? 'done' : isReachable('uofn') ? 'open' : 'locked') : spotState(id),
+        quest: questTarget() === id,
+      }),
+      playerAt: () => (walk ? null : state.player && state.player.at),
+      walk: () => (walk ? { from: walk.from, to: walk.id, k: Math.min(1, (performance.now() - walk.start) / walk.dur) } : null),
+      cape: () => EQUIPS[state.equip.cape].cape[0],
+      questSpot: questTarget,
+      onSelect: (id) => { selected = id; renderSpotPanel(); },
+      onLockedVillage: (v) => toast(`${v.name}: ${v.ch}장 지역이에요. 아직 준비 중!`),
+    },
+  });
+  // 섬 지도가 처음 열릴 때 (열방대학 도착)
+  function unlockWorld() {
+    pendingUnlock = false;
+    switchTab('map');
+    setTimeout(async () => {
+      await WORLDMAP.openWorld();
+      const mv = $('#map-view'); mv.classList.remove('unlock'); void mv.offsetWidth; mv.classList.add('unlock');
+      toast('🗺 섬 지도가 열렸다! 마을을 눌러 들어가고, ◀ 제주 전체로 나와요.', 3600);
+    }, 250);
   }
+  function chapterReveal() {
+    pendingChapter = false;
+    switchTab('map');
+    setTimeout(async () => {
+      await WORLDMAP.openWorld(0.01);
+      WORLDMAP.setLevel(2, true);
+      toast('🌅 2장 「해 뜨는 동쪽」 지역이 보이기 시작했다! (준비 중)', 3600);
+    }, 250);
+  }
+  const afterScene = () => { renderAll(); if (pendingUnlock) unlockWorld(); else if (pendingChapter) chapterReveal(); };
 
-  // 클릭 영역 + 툴팁
-  function renderHits() {
-    const box = $('#hits'); box.innerHTML = '';
-    [BASE, HOME, ...SPOTS].forEach((s) => {
-      const p = pos(s.id);
-      const b = document.createElement('button');
-      b.className = 'hit' + (selected === s.id ? ' selected' : '');
-      b.style.left = (p.x / W * 100) + '%'; b.style.top = (p.y / H * 100) + '%';
-      b.setAttribute('aria-label', s.name);
-      const label = document.createElement('span'); label.className = 'label'; label.textContent = s.name;
-      b.appendChild(label);
-      b.addEventListener('click', () => selectSpot(s.id));
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !drag) showTip(s.id, b); });
-      b.addEventListener('pointerleave', hideTip);
-      box.appendChild(b);
-    });
-  }
   function statusText(id) {
     if (id === 'base') return '사장님 가게 · 언제든 돌아올 수 있는 거점';
-    if (id === 'uofn') return state.homeFound ? '🏠 첫 번째 베이스' : isReachable('uofn') ? '갈 수 있어요' : '🔒 아직 길이 없어요';
+    if (id === 'uofn') return state.homeFound ? '🏠 첫 번째 베이스 · 운영처' : isReachable('uofn') ? '갈 수 있어요' : '🔒 아직 길이 없어요';
     const st = spotState(id);
-    return st === 'verified' ? '★ 현장 인증 완료' : st === 'done' ? '✓ 탐험 완료' : st === 'open' ? '갈 수 있어요' : loopLocked(id) ? '🔒 2회차에 열려요' : '🔒 아직 길이 없어요';
-  }
-  function showTip(id, el) {
-    const s = spotById[id], tip = $('#tooltip');
-    const img = id === 'base' ? ART.sceneImage({ type: 'shop' }) : id === 'uofn' ? ART.sceneImage({ type: 'campus' }) : ART.sceneImage(s.scene);
-    tip.innerHTML = `<img class="pix" src="${img}" alt=""><b>${s.name}</b>
-      ${s.cat ? `<span class="chip" style="background:${CATEGORIES[s.cat].color}">${CATEGORIES[s.cat].label}</span>` : ''}
-      <span class="muted">${statusText(id)}</span><br>${s.summary || '복진 사장님이 기다리는 바닷가 가게.'}<br><span class="muted">눌러서 자세히 보기</span>`;
-    tip.hidden = false;
-    const vr = view.getBoundingClientRect(), r = el.getBoundingClientRect();
-    let x = r.left - vr.left + r.width / 2 - 105, y = r.top - vr.top + r.height + 6;
-    if (y + tip.offsetHeight > vr.height) y = r.top - vr.top - tip.offsetHeight - 6;
-    tip.style.left = Math.max(4, Math.min(vr.width - 214, x)) + 'px';
-    tip.style.top = Math.max(4, y) + 'px';
-  }
-  function hideTip() { $('#tooltip').hidden = true; }
-
-  function selectSpot(id) {
-    selected = id; hideTip();
-    renderHits(); renderSpotPanel();
+    return st === 'verified' ? '★ 현장 인증 완료' : st === 'done' ? '✓ 탐험 완료' : st === 'open' ? '갈 수 있어요' : loopLocked(id) ? '🔒 2회차에 열려요' : '🔒 이어진 곳을 먼저 탐험';
   }
 
   function renderSpotPanel() {
     const panel = $('#spot-panel');
-    if (!selected) { panel.innerHTML = '<p class="muted">지도를 끌어서 둘러보고, 장소를 눌러보세요. 길이 이어진 곳만 갈 수 있어요.</p>'; return; }
-    const s = spotById[selected], here = state.player.at === s.id;
+    if (!selected) {
+      const t = questTarget();
+      panel.innerHTML = `<p class="muted">${worldOpen() ? '마을을 누르면 마을 지도로 들어가요. 깃발을 눌러 장소를 골라요.' : '지도를 끌어서 둘러보고, 깃발을 눌러보세요. 길이 이어진 곳만 갈 수 있어요.'}</p>
+        ${t ? `<div class="btn-row"><button class="pixel-btn" id="btn-target">❗ 목표: ${placeName(t)}</button></div>` : ''}`;
+      const bt = $('#btn-target'); if (bt) bt.onclick = () => WORLDMAP.show(t, { select: true });
+      return;
+    }
+    const s = spotById[selected], here = !!state.player && state.player.at === s.id;
     if (s.id === 'base') {
       panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage({ type: 'shop' })}" alt="">
-        <h3>${s.name}</h3><p class="muted">${statusText('base')} (가게 위치는 임시)</p>
-        <p>사장님께 퀘스트를 보고하고, 오늘의 코스와 먹을 것을 추천받을 수 있어요.</p>
-        <div class="btn-row"><button class="pixel-btn primary" id="btn-go">${here ? '💬 사장님과 이야기' : '🚶 가게로 돌아가기'}</button></div>`;
+        <h3>${s.name}</h3><p class="muted">${statusText('base')}</p>
+        <p>사장님께 특산물을 보여 드리고, 오늘의 코스와 먹을 것을 추천받을 수 있어요.</p>
+        <div class="btn-row"><button class="pixel-btn primary" id="btn-go">${here ? '💬 사장님과 이야기' : '🚶 가게로 가기'}</button></div>`;
     } else if (s.id === 'uofn') {
       const open = isReachable('uofn');
       panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage({ type: 'campus' })}" alt="">
         <h3>${s.name}</h3><p class="muted">${statusText('uofn')}</p>
         <p>${s.summary}</p>
-        <p class="muted">안의 시설은 앞으로 하나씩 열려요. (위치: 조천읍 북흘로, 근사 좌표)</p>
+        ${state.homeFound ? '<p class="muted">운영처의 이용원 간사님이 섬 탐험 의뢰를 줘요.</p>' : ''}
+        ${routeLine('uofn')}
         <div class="btn-row"><button class="pixel-btn primary" id="btn-go" ${open ? '' : 'disabled'}>
-          ${!open ? (homeUnlocked() ? '🔒 서우봉을 먼저 탐험' : '🔒 사장님 기본 훈련을 먼저 마치기') : here ? '🏠 들어가서 쉬기' : state.homeFound ? '🚶 베이스로 돌아가기' : '🚶 찾아가기'}</button></div>`;
+          ${!open ? (homeUnlocked() ? '🔒 서우봉을 먼저 탐험' : '🔒 사장님 기본 훈련을 먼저 마치기') : here ? '🏠 운영처에 들르기' : state.homeFound ? '🚶 베이스로 가기' : '🚶 찾아가기'}</button></div>`;
     } else {
       const cat = CATEGORIES[s.cat], st = spotState(s.id);
       panel.innerHTML = `<img class="pix scene-img" src="${ART.sceneImage(s.scene)}" alt="">
@@ -389,17 +314,37 @@
     const at = state.player.at, path = at ? pathTo(at, id) : [];
     for (let i = 1; i < path.length; i++) {
       const r = routeBetween(path[i - 1], path[i]);
-      if (r && !state.routes[r.id]) return `<p class="route-line">🗡 가는 길: <b>${r.name}</b> (${[...new Set(Object.values(r.mobs).map((m) => FIELD.MOBS[m].name))].join(' · ')}${r.boss ? ' · 보스 ' + MONSTER_NAME : ''})</p>`;
+      if (!r || state.routes[r.id]) continue;
+      if (r.minigame) return `<p class="route-line">⛰ 가는 길: <b>${r.name}</b> (미니게임 · 굴러오는 돌 피하기)</p>`;
+      return `<p class="route-line">🗡 가는 길: <b>${r.name}</b> (${[...new Set(Object.values(r.mobs).map((m) => FIELD.MOBS[m].name))].join(' · ')}${r.boss ? ' · 보스 ' + FIELD.MOBS[r.boss].name : ''})</p>`;
     }
     return '';
   }
   function huntBtn(id) {
     const r = state.player.at && routeBetween(state.player.at, id);
-    return r && state.routes[r.id] ? `<button class="pixel-btn" id="btn-hunt">🗡 ${r.name} 사냥하며 가기</button>` : '';
+    return r && !r.minigame && state.routes[r.id] ? `<button class="pixel-btn" id="btn-hunt">🗡 ${r.name} 사냥하며 가기</button>` : '';
   }
   // 필드에 들어가기: 다 지나가면 b에 도착한 것으로 하고 then()
   function enterField(route, a, b, then) {
-    const pa = pos(a); state.player.x = pa.x; state.player.y = pa.y; state.player.at = a;
+    state.player.at = a;
+    const cleared = () => {
+      const first = !state.routes[route.id];
+      state.routes[route.id] = state.routes[route.id] || today(); state.player.at = b;
+      if (first) state.lastCleared = route.id;
+      save(); renderAll(); WORLDMAP.show(b, { instant: true }); then(); flushNews();
+    };
+    if (route.minigame) {
+      MINIGAME.start(route, {
+        onClear: (n) => {
+          addTangerine(n);
+          if (!state.routes[route.id]) { state.shards += 1; news.push(`⛰ 정상 기념! 🗿 하르방 조각 +1, 🍊 +${n}`); }
+          cleared();
+        },
+        onFail: () => { save(); renderAll(); toast('미끄러져 내려왔다… 다시 도전해 보자!', 2600); },
+        onQuit: () => { save(); renderAll(); },
+      });
+      return;
+    }
     FIELD.start(route, {
       lv: state.lv, exp: state.exp, cleared: !!state.routes[route.id], firstTime: !Object.keys(state.routes).length,
       look: state.equip, atkBonus: EQUIPS[state.equip.sword].atk || 0, hpBonus: EQUIPS[state.equip.hat].hp || 0, secretOpen: !!state.secrets[route.id],
@@ -407,7 +352,7 @@
       onTangerine: (n) => { addTangerine(n); save(); },
       onKill: (type) => {
         state.kills[type] = (state.kills[type] || 0) + 1;
-        if (type === 'shubar' && gainEquip(BOSS_REWARD.equip)) news.push(`🎁 보스 보상 「${EQUIPS[BOSS_REWARD.equip].name}」! 가방에서 써 보세요.`);
+        const br = BOSS_REWARD[type]; if (br && gainEquip(br.equip)) news.push(`🎁 보스 보상 「${EQUIPS[br.equip].name}」! 가방에서 써 보세요.`);
         save();
       },
       onLoot: (id) => {
@@ -418,8 +363,8 @@
       },
       onShard: (n) => { state.shards += n; save(); },
       onSecret: () => { state.secrets[route.id] = today(); save(); },
-      onClear: () => { state.routes[route.id] = state.routes[route.id] || today(); const pb = pos(b); state.player.x = pb.x; state.player.y = pb.y; state.player.at = b; save(); renderAll(); centerOn(pb.x, pb.y); then(); flushNews(); },
-      onFail: () => { save(); renderAll(); toast('정신을 차려 보니 출발했던 곳이다. 레벨을 올려서 다시 가 보자!', 3000); flushNews(3100); },
+      onClear: cleared,
+      onFail: () => { save(); renderAll(); toast('정신을 차려 보니 출발했던 곳이다. 레벨을 올리고 장비를 챙겨서 다시 가 보자!', 3000); flushNews(3100); },
       onQuit: () => { save(); renderAll(); flushNews(); },
     });
   }
@@ -433,7 +378,7 @@
   function gainEquip(id) { if (state.owned[id]) return false; state.owned[id] = today(); return true; }
 
   function travel(id) {
-    if (walk || FIELD.active()) return;
+    if (walk || FIELD.active() || MINIGAME.active() || WORLDMAP.busy) return;
     if (id !== 'base' && !isReachable(id)) return;
     if (state.player.at === id) { arrive(id); return; }
     // 가는 길에 아직 돌파하지 않은 필드가 있으면, 그 필드부터 지나간다
@@ -442,12 +387,18 @@
       const r = routeBetween(path[i - 1], path[i]);
       if (r && !state.routes[r.id]) { const b = path[i]; enterField(r, path[i - 1], b, () => (b === id ? arrive(id) : travel(id))); return; }
     }
-    const to = pos(id), from = { x: state.player.x, y: state.player.y };
-    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    const from = state.player.at, vf = WORLDMAP.villageOf(from);
     switchTab('map');
-    if (scale < 2) setZoom(1, from);
-    walk = { from, to, id, start: performance.now(), dur: Math.max(600, Math.min(2600, dist * 22)) };
-    state.player.at = null;
+    if (vf && vf === WORLDMAP.villageOf(id)) {
+      // 같은 마을 안: 지도 위를 걸어감
+      WORLDMAP.show(from, { instant: true });
+      walk = { from, id, start: performance.now(), dur: 1500 };
+    } else {
+      // 다른 마을·외딴 명소: 이미 뚫은 길이면 바로 이동
+      state.player.at = id; save();
+      toast(`🚶 ${placeName(id)}(으)로 이동!`, 1400);
+      WORLDMAP.show(id).then(() => setTimeout(() => arrive(id), 350));
+    }
   }
 
   function arrive(id) {
@@ -458,22 +409,25 @@
   }
 
   function arriveHome() {
-    const first = !state.homeFound;
-    if (first) {
-      state.homeFound = true;
-      const now = performance.now();
-      EDGES.forEach(([a, b]) => { if ((a === 'uofn' || b === 'uofn') && isExplored(a) && isExplored(b)) edgeAnim[a + '-' + b] = now; });
+    const first = !state.homeFound, q = questOf();
+    state.homeFound = true;
+    const qa = questArrive('uofn');
+    let lines;
+    if (first && q && q.id === 'q-home') lines = qa; // 첫 도착 장면은 전직 퀘스트 보고에 들어 있음
+    else {
+      lines = [...(first ? HOME_ARRIVE : qa.length ? [] : HOME_REVISIT), ...qa];
+      const cur = questOf();
+      if (!qa.length && cur && cur.giver === 'gansa' && state.quest.stage === 'go' && worldOpen()) {
+        lines.push({ who: 'gansa', face: 'smile', text: `지금 의뢰는 「${cur.title}」이에요. ${placeName(questTarget())}, 잘 부탁해요!` });
+      }
     }
-    const lines = [...(first ? HOME_ARRIVE : HOME_REVISIT), ...questProgress('uofn')];
     save();
-    playScene(lines, renderAll);
+    playScene(lines, afterScene);
   }
 
   function markExplored(id) {
     const before = new Set(SPOTS.filter((s) => isReachable(s.id)).map((s) => s.id));
     state.explored[id] = today();
-    const now = performance.now();
-    EDGES.forEach(([a, b]) => { if ((a === id || b === id) && isExplored(a) && isExplored(b)) edgeAnim[a + '-' + b] = now; });
     return SPOTS.filter((s) => isReachable(s.id) && !before.has(s.id)).map((s) => s.name);
   }
 
@@ -482,11 +436,12 @@
     const opened = markExplored(id);
     addTangerine(10);
     const lines = s.feel.map((l, i) => (i === 0 ? { ...l, bg: 'spot:' + id } : l));
+    if (id === 'manjang' && state.kills.snake) lines.unshift(...SNAKE_AFTER);
     lines.push({ who: 'sys', text: `📖 도감에 「${s.name}」 기록! +10🍊` });
-    lines.push(...questProgress(id), ...dailyProgress(id, 'game'));
+    lines.push(...questArrive(id), ...dailyProgress(id, 'game'));
     if (opened.length) lines.push({ who: 'sys', text: `새로운 길이 열렸다: ${opened.join(', ')}` });
     save();
-    playScene(lines, renderAll);
+    playScene(lines, afterScene);
   }
 
   function revisit(id) {
@@ -494,17 +449,35 @@
     const lines = [
       { who: 'nar', bg: 'spot:' + id, text: s.feel[s.feel.length - 1].text },
       { who: 'me', text: '다시 와도 좋다. 처음보다 조금 더 익숙해졌다.' },
-      ...dailyProgress(id, 'game'),
+      ...questArrive(id), ...dailyProgress(id, 'game'),
     ];
     save();
-    playScene(lines, renderAll);
+    playScene(lines, afterScene);
   }
 
-  function questProgress(id) {
-    const q = MAIN_QUESTS[state.quest.index];
-    if (!q || state.quest.stage !== 'go' || q.spot !== id) return [];
-    state.quest.stage = 'report';
-    return [{ who: 'sys', text: `✅ 「${q.title}」 달성! 가게로 돌아가 사장님께 이야기하자.` }];
+  // 장소에 도착했을 때 퀘스트 진행: 목표를 다 돌았으면 달성, 보고할 곳이면 바로 보고
+  function questArrive(id) {
+    const q = questOf();
+    if (!q) return [];
+    const out = [];
+    if (state.quest.stage === 'go' && spotsOf(q).includes(id) && spotsOf(q).every(isExplored)) {
+      state.quest.stage = 'report';
+      if (reportAt(q) !== id) out.push({ who: 'sys', text: `✅ 「${q.title}」 달성! ${reportHint(q)}` });
+    } else if (state.quest.stage === 'go' && spotsOf(q).includes(id)) {
+      const left = spotsOf(q).filter((s) => !isExplored(s)).map(placeName);
+      out.push({ who: 'sys', text: `의뢰 진행: 남은 곳 ${left.join(', ')}` });
+    }
+    if (state.quest.stage === 'report' && reportAt(q) === id) out.push(...finishQuest());
+    return out;
+  }
+  function finishQuest() {
+    const q = questOf(), out = [...q.report];
+    state.quest.index++; state.quest.stage = 'go';
+    if (q.unlockWorld && !state.worldOpen) { state.worldOpen = true; pendingUnlock = true; }
+    const next = questOf();
+    if (next) out.push(...next.give, { who: 'sys', text: `메인 퀘스트 「${next.title}」를 받았다!` });
+    else if (!state.chapterCleared) { state.chapterCleared = true; pendingChapter = true; }
+    return out;
   }
 
   function dailyProgress(id, how) {
@@ -537,7 +510,7 @@
           { who: 'nar', bg: 'spot:' + id, text: `화면 속이 아니라, 진짜 ${s.name}에 서 있다.` },
           { who: 'me', text: '직접 와보니 훨씬 좋다. 이 기분은 꼭 남겨둬야지.' },
           { who: 'sys', text: `★ 현장 인증 도장 획득! +100🍊` },
-          ...questProgress(id), ...dailyProgress(id, 'gps'),
+          ...questArrive(id), ...dailyProgress(id, 'gps'),
         ];
         if (opened.length) lines.push({ who: 'sys', text: `새로운 길이 열렸다: ${opened.join(', ')}` });
         save();
@@ -554,17 +527,12 @@
 
   // ---------- 사장님 ----------
   function talkToOwner() {
-    const q = MAIN_QUESTS[state.quest.index];
-    let lines = [];
-    if (q && state.quest.stage === 'report') {
-      lines.push(...q.report);
-      state.quest.index++; state.quest.stage = 'go';
-      const next = MAIN_QUESTS[state.quest.index];
-      if (next) lines.push(...next.give, { who: 'sys', text: `메인 퀘스트 「${next.title}」를 받았다!` });
-      else if (!state.chapterCleared) { state.chapterCleared = true; lines.push(...CHAPTER_CLEAR); }
-    } else {
+    const q = questOf();
+    let lines = questArrive('base');
+    if (!lines.length) {
       lines.push({ who: 'owner', face: 'smile', bg: 'shop', text: '왔어요? 들어와서 좀 쉬다 가요.' });
-      if (q) lines.push({ who: 'owner', face: 'basic', text: `지금 부탁한 건 「${q.title}」! ${spotById[q.spot].name}, 기억하지요?` });
+      if (q && q.giver === 'gansa') lines.push({ who: 'owner', face: 'basic', text: `간사님 의뢰는 잘 되어 감수과? 「${q.title}」! 무리하지 말고예.` });
+      else if (q) lines.push({ who: 'owner', face: 'basic', text: `지금 부탁한 건 「${q.title}」! ${placeName(questTarget())}, 기억하지요?` });
     }
     // 처음 모은 특산물을 사장님께 보여 드리기
     for (const sp of SPECIALTIES) {
@@ -581,8 +549,9 @@
     }
     save();
     playScene(lines, () => {
-      renderAll();
-      if (!dailyToday()) getDailyQuest();
+      const busy = pendingUnlock || pendingChapter;
+      afterScene();
+      if (!busy && worldOpen() && !dailyToday()) getDailyQuest();
     });
   }
 
@@ -715,20 +684,24 @@
 
   // ---------- 화면 그리기 ----------
   function renderQuest() {
-    const q = MAIN_QUESTS[state.quest.index];
+    const q = questOf();
     let html = '<h2>메인 퀘스트</h2>';
     if (q) {
-      const report = state.quest.stage === 'report';
+      const report = state.quest.stage === 'report', ra = reportAt(q);
+      const who = ra === 'uofn' ? '이용원 간사님' : '사장님';
       html += `<h3>${q.title}</h3>
-        <p>${report ? '✅ 달성! <span class="quest-target">제주복진</span>으로 돌아가 사장님께 이야기하기' : `목표: <span class="quest-target">${spotById[q.spot].name}</span> 탐험하기`}</p>
+        <p class="muted">의뢰: ${q.giver === 'gansa' ? '이용원 간사 (운영처)' : OWNER}</p>
+        ${report ? `<p>✅ 달성! <span class="quest-target">${placeName(ra)}</span>에서 ${who}께 이야기하기</p>`
+          : `<ul class="info">${spotsOf(q).map((id) => `<li>${isExplored(id) && id !== 'base' ? '✓' : '▢'} <span class="quest-target">${placeName(id)}</span> ${id === 'base' ? '가기' : '탐험하기'}</li>`).join('')}</ul>`}
+        ${q.id === 'q-boss' && !report ? `<p class="note">⚠ 보스: ${FIELD.MOBS.snake.name} · 권장 Lv.6 · 지금 Lv.${state.lv}</p>` : ''}
         <p class="muted">1장 진행 ${state.quest.index}/${MAIN_QUESTS.length}</p>
         <div class="btn-row"><button class="pixel-btn" id="btn-goto">지도에서 보기</button></div>`;
     } else {
-      html += '<h3>1장 클리어!</h3><p class="muted">동쪽 지역은 계속 자유롭게 탐험할 수 있어요. 다음 지역은 다음 업데이트에서.</p>';
+      html += '<h3>🎉 1장 「표류, 함덕」 클리어!</h3><p class="muted">1장 지역은 계속 자유롭게 탐험하고 사냥할 수 있어요. 도감을 채워 보세요! 2장 「해 뜨는 동쪽」은 준비 중.</p>';
     }
     $('#quest-main').innerHTML = html;
     const g = $('#btn-goto');
-    if (g) g.onclick = () => { const id = questTarget(); switchTab('map'); const p = pos(id); centerOn(p.x, p.y); selectSpot(id); };
+    if (g) g.onclick = () => { const id = questTarget(); switchTab('map'); setTimeout(() => WORLDMAP.show(id, { select: true }), 60); };
 
     const d = dailyToday(), box = $('#quest-daily');
     if (d) {
@@ -914,18 +887,19 @@
 
   function renderAll() {
     const n = Object.keys(state.explored).length, v = Object.keys(state.verified).length;
-    $('#progress-text').textContent = `탐험 ${n}/${SPOTS.length} · ★${v}`;
+    $('#progress-text').textContent = `📖${n}/${SPOTS.length}${v ? ' ★' + v : ''}`;
+    document.querySelector('.topbar .chapter').textContent = state.chapterCleared ? '1장 클리어 ★' : state.worldOpen ? '1장 · 섬 탐험' : '1장 · 표류, 함덕';
     $('#tangerine').textContent = `Lv.${state.lv} · 🍊 ${state.tangerine} · 🗿 ${state.shards}`;
     $('#progress-bar').style.width = (n / SPOTS.length * 100) + '%';
     document.querySelector('.tabbar [data-tab="dex"]').classList.toggle('dot', claimable());
     ART.setCape(EQUIPS[state.equip.cape].cape);
-    renderHits(); renderSpotPanel(); renderQuest(); renderDex(); renderBag();
+    WORLDMAP.refresh(); renderSpotPanel(); renderQuest(); renderDex(); renderBag();
   }
 
   function switchTab(name) {
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
     document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
-    if (name === 'map') requestAnimationFrame(applyCam);
+    if (name === 'map') requestAnimationFrame(WORLDMAP.resize);
   }
   document.querySelectorAll('.tabbar button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -949,16 +923,16 @@
   function loop(t) {
     if ($('#title-screen').classList.contains('active')) TITLE_ART.draw(titleCtx, t);
     if (!$('#vn').hidden) ART.drawScene(vnBg, vn.scene, t);
-    else if (!FIELD.active() && $('#game-screen').classList.contains('active') && $('#tab-map').classList.contains('active')) drawMap(t);
+    if (walk && t - walk.start >= walk.dur) { const id = walk.id; walk = null; state.player.at = id; save(); arrive(id); }
     requestAnimationFrame(loop);
   }
 
   function enterGame() {
     $('#title-screen').classList.remove('active');
     $('#game-screen').classList.add('active');
-    if (!state.player) { const b = pos('base'); state.player = { x: b.x, y: b.y, at: 'base' }; }
-    scale = ZOOMS[zoomIdx];
-    centerOn(state.player.x, state.player.y);
+    if (!state.player || !state.player.at) state.player = { at: 'base' };
+    WORLDMAP.setLevel(state.chapterCleared ? 2 : 1);
+    requestAnimationFrame(() => { WORLDMAP.resize(); WORLDMAP.show(state.player.at, { instant: true }); });
     renderAll();
   }
 
@@ -984,7 +958,7 @@
     const q = MAIN_QUESTS[0];
     playScene([...PROLOGUE, ...q.give, { who: 'sys', text: `메인 퀘스트 「${q.title}」를 받았다!` }], () => {
       state.started = true; save();
-      const p = pos(q.spot); centerOn(p.x, p.y); selectSpot(q.spot);
+      WORLDMAP.show(q.spot, { select: true });
     });
   }
   requestAnimationFrame(loop);

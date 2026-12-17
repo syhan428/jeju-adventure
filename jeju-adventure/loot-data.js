@@ -10,7 +10,9 @@ const MOB_DEX = {
   kid:    { desc: '검은 기운에 물든 아기 돌하르방. 원래는 순하다.', hat: 'kid' },
   crow:   { desc: '돌담 위에서 반짝이는 걸 노리는 까마귀.', cape: 'crow' },
   pig:    { desc: '제주 흑돼지 새끼. 화나면 돌진한다!', hat: 'pig' },
+  bat:    { desc: '만장굴 천장에 매달려 사는 박쥐. 어둠 속에서 휙 날아든다.', cape: 'cave' },
   shubar: { desc: '악령에 물든 큰 돌하르방. 쓰러뜨리면 순한 하르방으로 돌아온다.', boss: true },
+  snake:  { desc: '김녕굴 깊은 곳에 산다는 전설의 큰 뱀. 검은 기운에 물들어 날뛰었다.', boss: true },
 };
 
 // 제주 특산물: 몹이 가끔 떨어뜨린다
@@ -29,6 +31,10 @@ const SPECIALTIES = [
     owner: '흑돼지?! 오늘 저녁은 근고기다! …아, 도새기한테는 비밀로 해요.' },
   { id: 'hallabong', name: '한라봉',  mob: 'shubar', rate: 1,    col: '#ff8a1e', desc: '꼭지가 볼록한 귤. 슈바르방이 품고 있던 보물.',
     owner: '한라봉! 슈바르방을 이겨서 받은 거라고요? 진짜 용사네, 용사!' },
+  { id: 'carrot', name: '구좌 당근', mob: 'bat', rate: 0.08, col: '#ff7a1e', desc: '구좌 검은 흙에서 자란 달큰한 당근.',
+    owner: '구좌 당근! 이걸로 당근주스 갈아 줄게요. 눈이 반짝반짝해질 거우다.' },
+  { id: 'obunja', name: '오분자기', mob: 'snake', rate: 1, col: '#7a8a6a', desc: '전복을 닮은 작은 조개. 큰 뱀이 굴 속에 모아 두었다.',
+    owner: '오분자기?! 큰 뱀이 이걸 지키고 있었다고? 오분자기 뚝배기 끓여야겠다!' },
   { id: 'choco',  name: '감귤 초콜릿', secret: true, col: '#ff9d2e', desc: '숨은 상자에 들어 있던 제주 기념품.',
     owner: '감귤 초콜릿! 어디서 찾았수과? 나 이거 진짜 좋아하는데…' },
 ];
@@ -42,6 +48,7 @@ const EQUIPS = {
   basalt:   { slot: 'sword', name: '현무암 칼',   atk: 1, col: '#6d6f82', from: 'shop', price: 60 },
   gyul:     { slot: 'sword', name: '귤빛 칼',     atk: 2, col: '#ff9a1f', from: 'shop', price: 200 },
   harusword:{ slot: 'sword', name: '돌하르방 칼', atk: 1, col: '#a6a8b4', from: 'gacha' },
+  serpent:  { slot: 'sword', name: '뱀비늘 칼',   atk: 3, col: '#7ad05a', from: 'boss' },
   // 망토
   red:      { slot: 'cape', name: '빨간 망토',   cape: ['#c8312b', '#e85046', '#951f1b'], from: 'start' },
   sea:      { slot: 'cape', name: '바당 망토',   cape: ['#2f6fbf', '#4f9be6', '#1f4f8f'], from: 'shop', price: 40 },
@@ -49,6 +56,7 @@ const EQUIPS = {
   yuchae:   { slot: 'cape', name: '유채 망토',   cape: ['#e8b820', '#ffe14a', '#a8820c'], from: 'gacha' },
   sunset:   { slot: 'cape', name: '노을 망토',   cape: ['#e0607a', '#ff9aa8', '#a83a54'], from: 'gacha' },
   crow:     { slot: 'cape', name: '까마귀 망토', cape: ['#2f2f42', '#4a4a66', '#1c1c2a'], from: 'dex' },
+  cave:     { slot: 'cape', name: '용암굴 망토', cape: ['#4a3a5a', '#6a5a80', '#2a2036'], from: 'dex' },
   // 모자
   none:     { slot: 'hat', name: '모자 없음',     hp: 0, from: 'start' },
   galot:    { slot: 'hat', name: '갈옷 두건',     hp: 1, from: 'shop', price: 80 },
@@ -66,4 +74,4 @@ const GACHA_DUP_REFUND = 30;   // 중복이면 🍊 30
 const GACHA_POOL = Object.keys(EQUIPS).filter((k) => EQUIPS[k].from === 'gacha');
 const START_EQUIP = { sword: 'wood', cape: 'red', hat: 'none' };
 const SECRET_REWARD = { shards: 1, tangerine: 10 };
-const BOSS_REWARD = { shards: 3, equip: 'stonehat' };
+const BOSS_REWARD = { shubar: { shards: 3, equip: 'stonehat' }, snake: { shards: 5, equip: 'serpent' } };

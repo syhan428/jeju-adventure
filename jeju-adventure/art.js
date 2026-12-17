@@ -425,7 +425,8 @@ const ART = (() => {
     sprite(ctx, Math.round(x) - 1, Math.round(y) - 20 - b, ['kkk', 'kyk', 'kyk', 'kyk', 'kkk', 'kyk', 'kkk'], { k: '#1b1f3b', y: '#ffcf4a' });
   }
   let heroCape = '#c8312b';
-  const setCape = (cols) => { heroCape = cols[0]; };
+  let heroCapeCols = ["#c8312b", "#e85046", "#951f1b"];
+  const setCape = (cols) => { heroCape = cols[0]; heroCapeCols = cols; };
   function hero(ctx, x, y, t, walking) {
     x = Math.round(x); y = Math.round(y);
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x - 2, y, 5, 1);
@@ -867,6 +868,44 @@ const ART = (() => {
     R(ctx, 11, 21, 3, 2, '#f0a08a'); R(ctx, 26, 21, 3, 2, '#f0a08a');
   }
 
+  // 이용원 간사 (40x48): 운영처 간사. 단정한 단발, 동그란 안경, 초록 조끼에 이름표
+  function drawGansa(ctx, face) {
+    ctx.clearRect(0, 0, 40, 48);
+    const O = '#1a1426';
+    const ell = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry)))); R(ctx, cx - w, cy + y, w * 2 + 1, 1, col); } };
+    // 몸 (흰 셔츠 + 초록 조끼 + 이름표)
+    ell(20, 47, 18, 13, O); ell(20, 47, 17, 12, '#f4f1ea'); ell(20, 48, 17, 10, '#dcd6ca');
+    R(ctx, 9, 37, 22, 11, O); R(ctx, 10, 38, 20, 10, '#3f8a5a'); R(ctx, 10, 38, 3, 10, '#5aa874'); R(ctx, 26, 39, 4, 9, '#2f6a44');
+    R(ctx, 17, 36, 6, 12, '#f4f1ea'); R(ctx, 19, 38, 2, 9, '#d94f4f'); P(ctx, 20, 37, '#a83838');
+    R(ctx, 11, 41, 6, 4, O); R(ctx, 12, 42, 4, 2, '#ffffff'); R(ctx, 12, 42, 4, 1, '#3f7fc9');
+    // 목
+    R(ctx, 16, 27, 8, 9, O); R(ctx, 17, 27, 6, 9, '#f2c49b'); R(ctx, 17, 27, 6, 3, '#e0ad86');
+    R(ctx, 15, 34, 4, 2, '#ffffff'); R(ctx, 21, 34, 4, 2, '#ffffff');
+    // 머리
+    ell(20, 17, 11, 12, O); ell(20, 17, 10, 11, '#f6cfa8'); ell(23, 20, 7, 8, '#eebd94'); ell(19, 16, 8, 9, '#f6cfa8');
+    // 머리카락 (단정한 단발)
+    ell(20, 10, 12, 7, O); ell(20, 10, 11, 6, '#2a2028');
+    R(ctx, 8, 10, 4, 15, O); R(ctx, 9, 10, 3, 14, '#2a2028'); R(ctx, 28, 10, 4, 15, O); R(ctx, 28, 10, 3, 14, '#2a2028');
+    R(ctx, 11, 11, 18, 3, '#2a2028'); R(ctx, 11, 14, 3, 1, '#2a2028'); R(ctx, 26, 14, 3, 1, '#2a2028');
+    R(ctx, 14, 6, 9, 1, '#4a3a48'); R(ctx, 12, 8, 3, 2, '#3a2e3a');
+    // 안경
+    const f = face || 'basic';
+    R(ctx, 12, 16, 7, 6, O); R(ctx, 13, 17, 5, 4, '#e8f4fa'); R(ctx, 21, 16, 7, 6, O); R(ctx, 22, 17, 5, 4, '#e8f4fa'); R(ctx, 19, 17, 2, 1, O);
+    if (f === 'smile') {
+      R(ctx, 14, 19, 3, 1, O); P(ctx, 13, 20, O); P(ctx, 17, 20, O); R(ctx, 23, 19, 3, 1, O); P(ctx, 22, 20, O); P(ctx, 26, 20, O);
+      R(ctx, 16, 24, 8, 1, O); R(ctx, 17, 25, 6, 1, '#c0505a'); P(ctx, 15, 23, O); P(ctx, 24, 23, O);
+    } else if (f === 'surprise') {
+      R(ctx, 14, 18, 2, 2, O); R(ctx, 24, 18, 2, 2, O);
+      R(ctx, 12, 14, 5, 1, '#2a2028'); R(ctx, 23, 14, 5, 1, '#2a2028');
+      R(ctx, 18, 24, 4, 3, O); R(ctx, 19, 25, 2, 1, '#c0505a');
+    } else {
+      R(ctx, 14, 18, 2, 2, O); R(ctx, 24, 18, 2, 2, O); P(ctx, 14, 18, '#ffffff'); P(ctx, 24, 18, '#ffffff');
+      R(ctx, 17, 24, 6, 1, O); P(ctx, 16, 23, O); P(ctx, 23, 23, O);
+    }
+    P(ctx, 20, 22, '#e0ad86');
+    R(ctx, 11, 22, 2, 2, '#f4a8a0'); R(ctx, 27, 22, 2, 2, '#f4a8a0');
+  }
+
   // 흑돼지 샤브샤브 냄비 (48x36). 김이 모락모락 올라감
   function drawShabu(ctx, t) {
     ctx.clearRect(0, 0, 48, 36);
@@ -902,5 +941,5 @@ const ART = (() => {
     rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') P(ctx, x, y, '#14121e'); if (c === 'r') P(ctx, x, y, '#ff4d4d'); }));
   }
 
-  return { buildMap, drawMapLife, signpost, exclaim, hero, setCape, drawScene, sceneImage, drawOwner, plotLine, drawShabu, drawShadowMonster, SW, SH };
+  return { buildMap, drawMapLife, signpost, exclaim, hero, setCape, capeColors: () => heroCapeCols, drawScene, sceneImage, drawOwner, drawGansa, plotLine, drawShabu, drawShadowMonster, SW, SH };
 })();
