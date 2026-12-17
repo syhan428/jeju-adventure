@@ -33,7 +33,10 @@
   .check { margin-top:8px; font-size:12px; color:#9A4F06; }
   .note { font-size:13px; color:var(--muted); margin:8px 0; }
   .again { display:block; text-align:center; text-decoration:none; border:2px solid var(--basalt); color:var(--basalt); border-radius:14px; padding:14px; font-weight:800; margin-top:16px; }
-  #load { color:var(--muted); }
+  #load { color:var(--muted); text-align:center; padding:24px 0; font-weight:600; }
+  #load .dots::after { content:""; animation:dots 1.2s steps(4,end) infinite; }
+  @keyframes dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} }
+  #load small { display:block; font-weight:400; margin-top:4px; }
 </style>
 </head>
 <body>
@@ -41,12 +44,12 @@
   <div class="top"><a href="taste.html">← 다시 고르기</a></div>
   <div class="host">
     <div class="face" aria-hidden="true">🍊</div>
-    <div class="bubble"><span class="who">고 사장님</span><span id="say">찾아볼게요. 잠깐만요.</span></div>
+    <div class="bubble"><span class="who">고 사장님</span><span id="say">추천을 고르는 중이에요. 잠깐만요.</span></div>
   </div>
   <h1>오늘 이 세 곳 어때요?</h1>
   <div class="chips" id="chips"></div>
   <div id="src"></div>
-  <div id="list"><p id="load">찾는 중…</p></div>
+  <div id="list"><p id="load" role="status">추천을 고르는 중<span class="dots"></span><small id="wait"></small></p></div>
   <div class="note" id="note"></div>
   <a class="again" href="taste.html">취향 다시 고르기</a>
 </main>
@@ -69,7 +72,10 @@ async function main() {
   }
   $('chips').innerHTML = Object.values(answers).concat(ctx.rain ? ['비 오는 날'] : []).map((a) => `<span class="chip">${esc(a)}</span>`).join('');
   const list = (await fetch(AI_CONFIG.oreumsPath).then((r) => r.json())).oreums;
+  const t0 = Date.now();
+  const tick = AI_CONFIG.mode === 'endpoint' ? setInterval(() => { $('wait').textContent = Math.round((Date.now() - t0) / 1000) + '초째 기다리는 중'; }, 1000) : null;
   const res = await AIRecommend.getRecommendations(list, answers, ctx);
+  if (tick) clearInterval(tick);
   $('say').textContent = res.items.length ? '이렇게 다녀와 보세요.' : '맞는 곳을 못 찾았어요.';
   $('src').innerHTML = res.source === 'ai'
     ? '<div class="src ai">🤖 AI가 골랐어요</div>'
