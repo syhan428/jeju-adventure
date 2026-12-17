@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>취향 입력 · 오늘 제주</title>
+<style>
+  :root { --tangerine:#F08A24; --sea:#1E6FB8; --basalt:#3B3F45; --cream:#FBF6EE; --line:#E6DED2; --muted:#6B6F75; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:#E9E2D6; color:var(--basalt); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; display:flex; justify-content:center; }
+  .app { width:100%; max-width:430px; min-height:100%; background:var(--cream); display:flex; flex-direction:column; padding:18px 20px 24px; }
+  .top { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .back { border:0; background:none; font:inherit; font-size:15px; color:var(--basalt); padding:8px 4px; cursor:pointer; min-width:56px; text-align:left; }
+  .back[hidden] { display:block; visibility:hidden; }
+  .step { margin-left:auto; font-weight:700; font-size:15px; color:var(--sea); }
+  .rail { display:flex; align-items:center; margin:2px 0 22px; }
+  .dot { flex:none; width:14px; height:14px; border-radius:50%; border:3px solid var(--sea); background:#fff; }
+  .dot.done { background:var(--sea); }
+  .dot.now { background:var(--tangerine); border-color:var(--tangerine); }
+  .line { flex:1; height:3px; background:var(--line); }
+  .line.done { background:var(--sea); }
+  .host { display:flex; gap:10px; align-items:flex-start; margin-bottom:22px; }
+  .face { flex:none; width:46px; height:46px; border-radius:50%; background:var(--tangerine); display:grid; place-items:center; font-size:23px; }
+  .bubble { background:#fff; border-radius:4px 16px 16px 16px; padding:10px 14px; box-shadow:0 1px 0 var(--line); }
+  .bubble .who { display:block; font-size:12px; color:var(--muted); }
+  .bubble .hint { display:block; font-size:14px; color:var(--basalt); margin-top:2px; }
+  h1 { margin:0; font-size:22px; line-height:1.35; }
+  .choices { display:flex; flex-direction:column; gap:10px; }
+  .choice { border:2px solid var(--line); background:#fff; border-radius:14px; padding:15px 16px; font:inherit; font-size:17px; font-weight:700; color:var(--basalt); text-align:left; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .choice small { font-weight:500; font-size:13px; color:var(--muted); }
+  .choice:hover { border-color:var(--sea); }
+  .choice.on { border-color:var(--tangerine); background:#FEF1E3; }
+  .choice:focus-visible, .back:focus-visible, .cta:focus-visible { outline:3px solid var(--sea); outline-offset:2px; }
+  .spacer { flex:1; min-height:18px; }
+  .cta { border:0; border-radius:14px; padding:16px; font:inherit; font-size:18px; font-weight:800; background:var(--tangerine); color:#2A2A2A; cursor:pointer; }
+  .cta:disabled { background:var(--line); color:var(--muted); cursor:default; }
+  .note { text-align:center; font-size:13px; color:var(--muted); margin:8px 0 0; }
+  .sum { list-style:none; margin:0 0 6px; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .sum li { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; display:flex; justify-content:space-between; gap:10px; font-size:15px; }
+  .sum li span:first-child { color:var(--muted); }
+  .sum li b { text-align:right; }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <button class="back" id="back" type="button">← 이전</button>
+    <span class="step" id="step" aria-live="polite">1/4</span>
+  </div>
+  <div class="rail" id="rail" aria-hidden="true"></div>
+
+  <div class="host">
+    <div class="face" aria-hidden="true">🍊</div>
+    <div class="bubble"><span class="who">고 사장님</span><span class="hint" id="hint"></span></div>
+  </div>
+
+  <h1 id="q"></h1>
+  <div style="height:16px"></div>
+  <div class="choices" id="choices" role="group"></div>
+
+  <div class="spacer"></div>
+  <button class="cta" id="go" type="button" hidden>추천 받기</button>
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+const QS = [
+  { key:'who', title:'누구와 가나요?', hint:'같이 가는 사람에 따라 길이 달라져요.',
+    opts:[['혼자요',''],['둘이요',''],['아이랑요','아이 의자·쉬운 길로 골라요'],['친구랑요','']] },
+  { key:'walk', title:'얼마나 걸을 수 있나요?', hint:'편하게 말해 줘요. 무리하면 안 돼요.',
+    opts:[['조금만요','10~20분'],['적당히요','30~40분'],['잘 걸어요','1시간도 괜찮아요']] },
+  { key:'time', title:'시간은 얼마나 있나요?', hint:'오늘 쓸 수 있는 만큼만요.',
+    opts:[['1~2시간',''],['반나절','3~4시간'],['하루 종일','']] },
+  { key:'view', title:'어떤 풍경을 보고 싶나요?', hint:'제일 끌리는 걸로 하나만 골라요.',
+    opts:[['바다 🌊',''],['숲길 🌲',''],['억새·들판 🌾',''],['일출·노을 🌅','']] }
+];
+const ans = {}; let i = 0, done = false;
+const $ = (id) => document.getElementById(id);
+
+function rail() {
+  $('rail').innerHTML = QS.map((_, n) =>
+    `<span class="dot ${n < i || done ? 'done' : n === i ? 'now' : ''}"></span>` + (n < QS.length - 1 ? `<span class="line ${n < i || done ? 'done' : ''}"></span>` : '')).join('');
+}
+function render() {
+  rail();
+  $('back').textContent = i === 0 && !done ? '← 홈' : '← 이전';
+  if (done) {
+    $('step').textContent = '끝';
+    $('hint').textContent = '좋아요. 이렇게 찾아 볼게요.';
+    $('q').textContent = '이렇게 골랐어요';
+    $('choices').innerHTML = '<ul class="sum">' + QS.map((q) => `<li><span>${q.title.replace('?','')}</span><b>${ans[q.key]}</b></li>`).join('') + '</ul>';
+    $('go').hidden = true;
+    $('note').textContent = '추천 결과 화면은 다음에 이어서 만들어요.';
+    $('choices').insertAdjacentHTML('afterend', '');
+    return;
+  }
+  const q = QS[i];
+  $('step').textContent = `${i + 1}/${QS.length}`;
+  $('hint').textContent = q.hint;
+  $('q').textContent = q.title;
+  $('choices').innerHTML = q.opts.map(([t, s]) => `<button type="button" class="choice ${ans[q.key] === t ? 'on' : ''}" data-v="${t}"><span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`).join('');
+  const last = i === QS.length - 1;
+  $('go').hidden = !last; $('go').disabled = !ans[q.key];
+  $('note').textContent = last ? '' : '고르면 다음으로 넘어가요.';
+}
+$('choices').addEventListener('click', (e) => {
+  const b = e.target.closest('.choice'); if (!b) return;
+  const q = QS[i]; ans[q.key] = b.dataset.v;
+  if (i < QS.length - 1) { i++; render(); } else render();
+});
+$('back').addEventListener('click', () => {
+  if (done) done = false; else if (i > 0) i--; else { location.href = 'home.html'; return; }
+  render();
+});
+$('go').addEventListener('click', () => { done = true; render(); });
+render();
+</script>
+</body>
+</html>

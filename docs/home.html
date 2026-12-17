@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 제주 · 홈</title>
+<style>
+  :root { --tangerine:#F08A24; --sea:#1E6FB8; --basalt:#3B3F45; --cream:#FBF6EE; --line:#E6DED2; --muted:#6B6F75; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:#E9E2D6; color:var(--basalt); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; display:flex; justify-content:center; }
+  .app { width:100%; max-width:430px; min-height:100%; background:var(--cream); display:flex; flex-direction:column; padding:28px 20px 24px; }
+  .brand { font-size:15px; color:var(--muted); }
+  h1 { margin:2px 0 22px; font-size:30px; }
+  h1 small { font-size:16px; color:var(--sea); margin-left:6px; }
+  .host { display:flex; gap:10px; align-items:flex-start; margin-bottom:26px; }
+  .face { flex:none; width:50px; height:50px; border-radius:50%; background:var(--tangerine); display:grid; place-items:center; font-size:25px; }
+  .bubble { background:#fff; border-radius:4px 16px 16px 16px; padding:12px 14px; box-shadow:0 1px 0 var(--line); font-size:17px; font-weight:600; }
+  .bubble .who { display:block; font-size:12px; color:var(--muted); font-weight:500; }
+  .stops { display:flex; align-items:center; margin:0 4px 26px; font-size:12px; color:var(--muted); }
+  .stop { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .dot { width:14px; height:14px; border-radius:50%; border:3px solid var(--sea); background:#fff; }
+  .dot.on { background:var(--tangerine); border-color:var(--tangerine); }
+  .rail { flex:1; height:3px; background:var(--sea); margin:0 6px 18px; }
+  .cta { display:block; text-align:center; text-decoration:none; border-radius:14px; padding:17px; font-size:19px; font-weight:800; background:var(--tangerine); color:#2A2A2A; }
+  .cta:focus-visible { outline:3px solid var(--sea); outline-offset:2px; }
+  .sub { text-align:center; font-size:13px; color:var(--muted); margin:10px 0 0; }
+  .spacer { flex:1; min-height:20px; }
+  .links { display:flex; justify-content:center; gap:16px; font-size:13px; }
+  .links a { color:var(--sea); }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="brand">제주 여행 도우미</div>
+  <h1>오늘 제주<small>Jeju Today</small></h1>
+
+  <div class="host">
+    <div class="face" aria-hidden="true">🍊</div>
+    <div class="bubble"><span class="who">고 사장님</span>어서 와요. 오늘 하루, 3분이면 정해요.</div>
+  </div>
+
+  <div class="stops" aria-hidden="true">
+    <div class="stop"><div class="dot on"></div>아침</div><div class="rail"></div>
+    <div class="stop"><div class="dot"></div>이동 중</div><div class="rail"></div>
+    <div class="stop"><div class="dot"></div>밥때</div>
+  </div>
+
+  <a class="cta" href="taste.html">취향 알려 주기</a>
+  <p class="sub">질문 4개면 끝나요.</p>
+
+  <div class="spacer"></div>
+  <div class="links"><a href="oreums.json">오름 데이터</a><a href="data.html">오름 표로 보기</a><a href="concept.html">콘셉트 보드</a></div>
+</main>
+</body>
+</html>
