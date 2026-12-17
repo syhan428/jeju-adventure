@@ -887,6 +887,7 @@ const WORLDMAP = (() => {
   }
 
   // ================= 게임용 그리기 =================
+  const vName = (v) => (v.ch > 1 ? '???' : v.name);   // 아직 안 열린 장(챕터)의 마을은 이름을 숨김
   const sv = (id) => (H.spotView ? H.spotView(id) : { show: true, state: 'open' });
   const remotes = () => REMOTE.filter((d) => sv(d.id).show);
   function drawRemote(t) {
@@ -900,7 +901,7 @@ const WORLDMAP = (() => {
       ctx.globalAlpha = 1;
       if (st.state === 'done' || st.state === 'verified') drawRows(STAR, Math.round(s.x + w / 2 - 2 * u), Math.round(s.y - h - 3 * u), u, { k: '#1b1f3b', y: st.state === 'verified' ? '#ffcf4a' : '#f4e9d0' });
       if (st.quest) bang(s.x, s.y - h - 4 * u, t, u);
-      plate(d.name, s.x, s.y + 3, d.id === selectedId ? '#ffcf4a' : st.state === 'locked' ? '#8f8aa8' : '#cfe8d6', cur.scale >= 1.6 ? '외딴 명소' : null);
+      plate(st.name || d.name, s.x, s.y + 3, d.id === selectedId ? '#ffcf4a' : st.state === 'locked' ? '#8f8aa8' : '#cfe8d6', cur.scale >= 1.6 ? '외딴 명소' : null);
     });
   }
   // 느낌표 (퀘스트 목표)
@@ -941,10 +942,10 @@ const WORLDMAP = (() => {
       const big = Math.max(14, Math.min(26, 10 + cur.scale * 6));
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `${big}px Galmuri14, Galmuri11, monospace`;
-      ctx.fillStyle = 'rgba(14,16,36,.55)'; ctx.fillText(`${c.name} ${c.title}`, s.x + 2, s.y + 2);
-      ctx.fillStyle = 'rgba(244,233,208,.85)'; ctx.fillText(`${c.name} ${c.title}`, s.x, s.y);
+      ctx.fillStyle = 'rgba(14,16,36,.55)'; ctx.fillText(`${c.name} ???`, s.x + 2, s.y + 2);
+      ctx.fillStyle = 'rgba(244,233,208,.85)'; ctx.fillText(`${c.name} ???`, s.x, s.y);
       ctx.font = `${Math.round(big * 0.6)}px Galmuri11, monospace`;
-      ctx.fillStyle = 'rgba(214,207,234,.75)'; ctx.fillText(`🔒 ${c.area}`, s.x, s.y + big * 0.95);
+      ctx.fillStyle = 'rgba(214,207,234,.75)'; ctx.fillText(`🔒 아직 알 수 없는 땅`, s.x, s.y + big * 0.95);
     });
     const u = cur.scale < 1.2 ? 2 : 3;
     const taken = [];
@@ -952,7 +953,7 @@ const WORLDMAP = (() => {
     vis.forEach((v) => {
       const p = wproj(v.at[1], v.at[0]), s = toScreen(p.x, p.y);
       ctx.font = '12px Galmuri11, monospace';
-      const w = ctx.measureText(v.name).width + 12, rect = { x: s.x - w / 2, y: s.y + 3, w, h: cur.scale >= 1.6 ? 30 : 18 };
+      const w = ctx.measureText(vName(v)).width + 12, rect = { x: s.x - w / 2, y: s.y + 3, w, h: cur.scale >= 1.6 ? 30 : 18 };
       v._label = !taken.some((q) => rect.x < q.x + q.w + 2 && rect.x + rect.w + 2 > q.x && rect.y < q.y + q.h + 2 && rect.y + rect.h + 2 > q.y);
       if (v._label) taken.push(rect);
     });
@@ -967,7 +968,7 @@ const WORLDMAP = (() => {
       if (!locked && villageDone(v)) drawRows(STAR, Math.round(s.x + w / 2 - 2 * u), Math.round(s.y - h - 3 * u), u, { k: '#1b1f3b', y: '#ffcf4a' });
       if (questV === v.id) bang(s.x - w / 2, s.y - h, t, u);
       if (pv === v.id) heroAt(s.x + w / 2 + 3 * u, s.y, 2, t, false);
-      if (v._label) plate(v.name, s.x, s.y + 3, locked ? '#8f8aa8' : '#f4e9d0', cur.scale >= 1.6 ? (locked ? '🔒 준비 중' : `${v.spots.length}곳`) : null);
+      if (v._label) plate(vName(v), s.x, s.y + 3, locked ? '#8f8aa8' : '#f4e9d0', cur.scale >= 1.6 ? (locked ? '🔒 준비 중' : `${v.spots.length}곳`) : null);
     });
     if (REMOTE.some((d) => d.id === pAt)) { const d = destById[pAt], p = wproj(d.lat, d.lon), s = toScreen(p.x, p.y); heroAt(s.x + 9 * u, s.y, 2, t, false); }
   }
@@ -1009,7 +1010,7 @@ const WORLDMAP = (() => {
       cur.camX += (want.x - cur.camX) * 0.1; cur.camY += (want.y - cur.camY) * 0.1; clampCam();
     }
     items.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
-    v.spots.forEach((d) => { const st = sv(d.id); if (!st.show) return; const s = toScreen(d.x, d.y + d.fy); plate(d.name, s.x, s.y + 3, d.id === selectedId ? '#ffcf4a' : st.state === 'locked' ? '#8f8aa8' : '#f4e9d0'); });
+    v.spots.forEach((d) => { const st = sv(d.id); if (!st.show) return; const s = toScreen(d.x, d.y + d.fy); plate(st.name || d.name, s.x, s.y + 3, d.id === selectedId ? '#ffcf4a' : st.state === 'locked' ? '#8f8aa8' : '#f4e9d0'); });
     if (v.base) { const s = toScreen(v.base.x, v.base.y); plate('제주복진', s.x, s.y + 3, selectedId === 'base' ? '#ffcf4a' : '#ffb38a'); }
   }
 

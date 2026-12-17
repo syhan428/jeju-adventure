@@ -151,7 +151,7 @@ const ROUTES = [
       '###########',
     ] },
   // ---------- 1장 후반: 섬 지도가 열린 뒤 (운영처 의뢰) ----------
-  { id: 'r-gimnyeong-coast', from: 'uofn', to: 'gimnyeong', name: '김녕 가는 바당길', area: '김녕마을', no: '1-5',
+  { id: 'r-gimnyeong-coast', from: 'bukchon', to: 'gimnyeong', name: '김녕 가는 바당길', area: '김녕마을', no: '1-5',
     theme: 'sand', mobs: { c: 'crab', g: 'gull', r: 'crow' },
     signs: ['← 함덕 / 김녕 →  「바람이 세서 모자 조심!」', '「현무암 사이 웅덩이엔 보말이 살아요」'],
     rows: [
@@ -260,7 +260,7 @@ const ROUTES = [
     ] },
   { id: 'r-darangshi-climb', from: 'bijarim', to: 'darangshi', name: '다랑쉬오름 오르기', area: '구좌 오름군락', no: '1-M',
     minigame: 'climb', rows: [] },
-  { id: 'r-dongbaek-gotjawal', from: 'uofn', to: 'dongbaek', name: '선흘 곶자왈 오솔길', area: '외딴 명소', no: '1-9',
+  { id: 'r-dongbaek-gotjawal', from: 'bukchon', to: 'dongbaek', name: '선흘 곶자왈 오솔길', area: '외딴 명소', no: '1-9',
     theme: 'grass', mobs: { k: 'kid', r: 'crow', p: 'pig' },
     signs: ['동백동산 ↑ 「곶자왈: 돌 위에 숲이 자란 곳」', '「먼물깍 습지는 조용히 걸어요」'],
     rows: [

@@ -165,7 +165,7 @@ const SPOTS = [
 // 지도 위 길: 이어진 곳만 갈 수 있어요
 const EDGES = [
   ['base', 'hamdeok'], ['hamdeok', 'seoubong'], ['base', 'olle19'], ['seoubong', 'uofn'], ['seoubong', 'bukchon'],
-  ['uofn', 'gimnyeong'], ['uofn', 'dongbaek'], ['gimnyeong', 'olle20'], ['gimnyeong', 'manjang'],
+  ['bukchon', 'gimnyeong'], ['bukchon', 'dongbaek'], ['gimnyeong', 'olle20'], ['gimnyeong', 'manjang'],
   ['gimnyeong', 'woljeong'], ['woljeong', 'sehwa'], ['sehwa', 'bijarim'], ['bijarim', 'darangshi'],
   ['darangshi', 'akkeun'], ['akkeun', 'yongnuni'],
 ];
@@ -221,19 +221,20 @@ const PROLOGUE = [
   { who: 'owner', face: 'basic', text: '경헌디 요새 제주가 큰일이우다. 옛 이야기 속 악령들이 깨어낭 제주 땅을 더럽히고 있수다.' },
   { who: 'owner', face: 'surprise', text: '원래 제주를 지켜주던 신들까지 그 기운에 물들엉 사나워졌덴 허여마씸. 아까 그 {몬스터}고치록.' },
   { who: 'me',  text: '악령이요...? 그냥 신화 아니었어요?' },
-  { who: 'owner', face: 'basic', text: '자세한 건 나도 잘 몰라마씸. 저디 제주열방대학이라고, 이세계 용사들 훈련시키는 디가 이수다.' },
-  { who: 'owner', face: 'smile', text: '경해도 맨몸으로 보낼 순 없주. 거기 가기 전에, 나가 기본 훈련부터 시켜주쿠다!' },
+  { who: 'owner', face: 'basic', text: '자세한 건 나도 잘 몰라마씸. 경해도 맨몸으로 내보낼 순 없주.' },
+  { who: 'owner', face: 'smile', text: '당분간 우리 가게에서 지내멍, 나가 기본 훈련부터 시켜주쿠다!' },
   { who: 'owner', face: 'smile', text: '제주가 부른 용사님이난, 갈 디영 먹을 거는 나가 매일 알려주쿠다! 우리 제주 좀 살려줍서!' },
 ];
 
-// 메인 퀘스트: 탐험(give) → 장소 탐험 → 가게로 돌아와 보고(report)
-// 1장 앞부분 = 함덕 마을 기본 훈련 3개 → 전직 퀘스트(제주열방대학으로). 훈련을 다 마쳐야 열방대학 길이 열림
+// 메인 퀘스트: 의뢰(give) → 장소 탐험 → 가게로 돌아와 보고(report)
+// 1장 = 함덕 마을 기본 훈련 3개 → 섬 지도를 받고 사장님 의뢰로 동쪽 탐험 → 김녕굴 큰 뱀
+// 제주열방대학(이용원 간사)은 앞으로 추가할 곳이라 지금은 잠가 둠. 그동안은 사장님 가게가 임시 거처.
 const MAIN_QUESTS = [
   { id: 'q-walk', spot: 'hamdeok', title: '[기본 훈련 1] 걷기 훈련: 함덕 바당까지',
     give: [
       { who: 'owner', face: 'smile', bg: 'shop', text: '자, 첫 번째 훈련은 걷기우다! 가게 앞 함덕 바당까지 걸어갔다 옵서.' },
       { who: 'owner', face: 'basic', text: '바당 기운도 받고 옵서. 물빛이 하영 고와마씸!' },
-      { who: 'sys', text: '초보자 안내: 지도에서 느낌표(!)가 뜬 곳을 누르고 「가보기」를 누르면 걸어가요.' },
+      { who: 'sys', text: '초보자 안내: 가게 화면에서 「🗺 지도」를 누르고, 느낌표(!)가 뜬 곳을 두 번 누르면 걸어가요.' },
       { who: 'sys', text: '가는 길엔 몹들이 나와요! 화면을 누른 채 끌면 움직이고, ⚔ 버튼으로 사냥해요. 맨 위까지 가면 도착!' },
     ],
     report: [
@@ -243,12 +244,12 @@ const MAIN_QUESTS = [
     give: [
       { who: 'owner', face: 'basic', text: '두 번째는 체력 훈련! 바당 옆 언덕, 서우봉 꼭대기까지 올라갔다 옵서.' },
       { who: 'owner', face: 'smile', text: '위에서 보민 함덕이 한눈에 다 보여마씸.' },
-      { who: 'sys', text: '초보자 안내: 탐험한 곳끼리는 길이 이어지고, 이어진 곳만 갈 수 있어요. 다녀온 곳은 「도감」 탭에 기록돼요.' },
+      { who: 'sys', text: '초보자 안내: 탐험한 곳끼리는 길이 이어지고, 이어진 곳만 갈 수 있어요. 아직 모르는 곳은 「???」로 보여요.' },
     ],
     report: [
       { who: 'owner', face: 'smile', bg: 'shop', text: '서우봉 올라갔다 왔수과? 다리 안 아프우꽈? 하하, 체력 좋수다!' },
     ] },
-  { id: 'q-hunt', spot: 'bukchon', title: '[기본 훈련 3] 사냥 훈련: 북촌 돌하르방공원',
+  { id: 'q-hunt', spot: 'bukchon', unlockWorld: true, title: '[기본 훈련 3] 사냥 훈련: 북촌 돌하르방공원',
     give: [
       { who: 'owner', face: 'basic', text: '세 번째는 사냥 훈련이우다! 서우봉 너머 북촌 돌담길에 {몬스터}가 자꾸 나왐수다.' },
       { who: 'owner', face: 'surprise', text: '원래 마을 지키던 돌하르방인디, 악령 기운에 물들엉 사나워진 거우다.' },
@@ -258,92 +259,67 @@ const MAIN_QUESTS = [
       { who: 'owner', face: 'surprise', bg: 'shop', text: '{몬스터}를 정신 차리게 했수과?! 진짜 용사님이우다!' },
       { who: 'owner', face: 'basic', text: '물든 신들도 경 하나씩 되찾으민 되는 거우다. 제주가 사람 잘 불렀수다.' },
       { who: 'sys', text: '🎖 함덕 마을 기본 훈련 완료! 칭호 「초보 용사」를 얻었다.' },
-    ] },
-  { id: 'q-home', spot: 'uofn', reportAt: 'uofn', unlockWorld: true, title: '[전직 퀘스트] 제주열방대학으로',
-    give: [
-      { who: 'owner', face: 'smile', text: '이제 기본은 다 됐수다. 정식 용사 훈련은 제주열방대학에서 받읍서.' },
-      { who: 'owner', face: 'basic', text: '서우봉 넘엉 동쪽으로 가민 이수다. 나가 연락해 둘 테니 걱정 맙서.' },
-      { who: 'owner', face: 'smile', text: '앞으로 거기가 {이름} 용사님 집이우다! 경해도 밥 먹으레는 꼭 들릅서예.' },
-      { who: 'sys', text: '서우봉에서 제주열방대학으로 가는 길이 열렸다!' },
-    ],
-    report: [
-      { who: 'nar', bg: 'campus', text: '서우봉을 넘어 조금 걸으니, 낮은 건물들이 모여 있는 넓은 캠퍼스가 나왔다.' },
-      { who: 'nar', text: '여러 나라 말이 섞여 들린다. 지나가는 사람마다 눈이 마주치면 웃으며 인사한다.' },
-      { who: 'gansa', face: 'smile', text: '어서 오세요! 제주복진 사장님께 연락 받았어요. 바다에서 오셨다는 분 맞죠?' },
-      { who: 'me', text: '네… 갑자기 신세를 지게 됐네요. 죄송해요.' },
-      { who: 'gansa', face: 'smile', text: '죄송하긴요. 저는 운영처에서 일하는 이용원 간사예요. 여기 지내는 동안 필요한 건 저한테 물어보세요.' },
-      { who: 'gansa', face: 'basic', text: '사장님 말로는 섬 곳곳에 악령 기운이 퍼졌다면서요? 마을 신들까지 물들었다고….' },
-      { who: 'gansa', face: 'basic', text: '그럼 제가 「섬 탐험 의뢰」를 하나씩 드릴게요. 한 번에 다 하려면 지치니까, 하나씩!' },
-      { who: 'gansa', face: 'smile', text: '자, 이걸 받으세요. 운영처에서 쓰는 섬 지도예요.' },
+      { who: 'owner', face: 'smile', text: '자, 이거 받읍서. 우리 어멍이 물질 다닐 때 쓰던 섬 지도우다.' },
       { who: 'sys', fx: 'flash', text: '🗺 「섬 지도」를 얻었다! 이제 지도에서 「◀ 제주 전체」를 누르면 섬 전체를 볼 수 있어요.' },
-      { who: 'nar', text: '안내받은 작은 방. 창밖으로 귤빛 노을이 번진다.' },
-      { who: 'me', text: '야근도, 보고서도 없는 밤이라니. 오늘은 그냥… 푹 자자.' },
-      { who: 'sys', text: '🏠 첫 번째 베이스 「제주열방대학」! 이제부터 의뢰는 운영처의 이용원 간사님이 줘요.' },
+      { who: 'owner', face: 'basic', text: '당분간은 우리 가게가 {이름} 용사님 거처우다. 탐험 다녀오민 언제든 이리 옵서.' },
+      { who: 'owner', face: 'smile', text: '배고프거나 어디 갈지 모르겠으민 나한테 물어봅서. 날씨 보고 골라주쿠다!' },
     ] },
-  { id: 'q-gimnyeong', giver: 'gansa', spots: ['gimnyeong'], title: '[섬 탐험 의뢰 ①] 김녕마을',
+  { id: 'q-gimnyeong', spots: ['gimnyeong'], title: '[섬 탐험 의뢰 ①] 김녕마을',
     give: [
-      { who: 'gansa', face: 'smile', bg: 'campus', text: '잘 잤어요? 얼굴이 어제보다 훨씬 좋아 보여요.' },
-      { who: 'gansa', face: 'basic', text: '첫 번째 의뢰는 동쪽 김녕마을이에요. 바다 색이 함덕이랑 또 달라요.' },
-      { who: 'gansa', face: 'basic', text: '요즘 김녕 바닷길에 갈매기랑 까마귀가 사나워졌대요. 조심해서 다녀와요.' },
+      { who: 'owner', face: 'basic', bg: 'shop', text: '첫 번째 탐험은 동쪽 김녕마을이우다. 바당 색이 함덕이영 또 달라마씸.' },
+      { who: 'owner', face: 'surprise', text: '요새 김녕 바당길에 갈매기영 까마귀가 사나워졌덴 허여. 조심해서 다녀옵서.' },
       { who: 'sys', text: '초보자 안내: 섬 지도에서 마을을 누르면 마을 지도로 들어가요. 김녕마을을 눌러 보세요!' },
-      { who: 'gansa', face: 'smile', text: '다녀오면 운영처로 와서 이야기해 줘요. 다음 의뢰 준비해 둘게요.' },
     ],
     report: [
-      { who: 'gansa', face: 'smile', bg: 'campus', text: '김녕 다녀왔어요? 바다 진짜 맑죠? 바람도 세고요.' },
-      { who: 'gansa', face: 'basic', text: '아, 그리고… 김녕 사람들이 요즘 땅속에서 이상한 소리가 난다고 하더라고요. 일단 기억만 해 둬요.' },
+      { who: 'owner', face: 'smile', bg: 'shop', text: '김녕 다녀왔수과? 바당 맑지예? 바람도 쎄고.' },
+      { who: 'owner', face: 'basic', text: '아, 경헌디… 김녕 사람들이 요새 땅속에서 이상한 소리가 난덴 햄수다. 일단 기억만 해 둡서.' },
     ] },
-  { id: 'q-beach', giver: 'gansa', spots: ['woljeong', 'sehwa'], title: '[섬 탐험 의뢰 ②] 월정·세화 해변',
+  { id: 'q-beach', spots: ['woljeong', 'sehwa'], title: '[섬 탐험 의뢰 ②] 월정·세화 해변',
     give: [
-      { who: 'gansa', face: 'basic', bg: 'campus', text: '두 번째 의뢰는 월정·세화 해변이에요.' },
-      { who: 'gansa', face: 'smile', text: '바다 앞 카페 거리랑 조용한 마을 바다, 둘 다 보고 와요.' },
+      { who: 'owner', face: 'basic', bg: 'shop', text: '두 번째는 월정이영 세화 바당이우다.' },
+      { who: 'owner', face: 'smile', text: '바당 앞 카페 거리영 조용한 마을 바당, 둘 다 보고 옵서.' },
     ],
     report: [
-      { who: 'gansa', face: 'smile', bg: 'campus', text: '월정이랑 세화, 둘 다 다녀왔어요? 어디가 더 좋았어요? …저는 세화요. 조용해서.' },
+      { who: 'owner', face: 'smile', bg: 'shop', text: '월정이영 세화, 둘 다 봤수과? 어디가 더 좋읍디가? …난 세화. 조용해서.' },
     ] },
-  { id: 'q-oreum', giver: 'gansa', spots: ['bijarim', 'darangshi'], title: '[섬 탐험 의뢰 ③] 구좌 오름군락',
+  { id: 'q-oreum', spots: ['bijarim', 'darangshi'], title: '[섬 탐험 의뢰 ③] 구좌 오름군락',
     give: [
-      { who: 'gansa', face: 'basic', bg: 'campus', text: '세 번째는 구좌 오름군락이에요. 비자림 숲을 지나서, 오름의 여왕 다랑쉬오름까지!' },
-      { who: 'gansa', face: 'smile', text: '다리 튼튼히! 다랑쉬는 계단이 꽤 많고, 요즘은 돌도 굴러떨어진대요.' },
+      { who: 'owner', face: 'basic', bg: 'shop', text: '세 번째는 구좌 오름군락이우다. 비자림 숲 지나서, 오름의 여왕 다랑쉬오름까지!' },
+      { who: 'owner', face: 'surprise', text: '다리 튼튼히! 다랑쉬는 계단도 하영 있고, 요새는 돌도 굴러떨어진덴 허여.' },
     ],
     report: [
-      { who: 'gansa', face: 'surprise', bg: 'campus', text: '다랑쉬 꼭대기까지요?! 대단해요. 저는 중간에 포기했었는데….' },
-      { who: 'gansa', face: 'basic', text: '정상에서 뭔가 보였어요? …김녕 쪽 땅에서 검은 기운이 올라왔다고요? 역시 그 소문이….' },
+      { who: 'owner', face: 'surprise', bg: 'shop', text: '다랑쉬 꼭대기꺼지?! 대단허우다. 난 중간에 포기했주게….' },
+      { who: 'owner', face: 'basic', text: '정상에서 뭐 보였수과? …김녕 쪽 땅에서 검은 기운이 올라왔다고? 역시 그 소문이….' },
     ] },
-  { id: 'q-forest', giver: 'gansa', spots: ['dongbaek'], title: '[섬 탐험 의뢰 ④] 외딴 숲, 동백동산',
+  { id: 'q-forest', spots: ['dongbaek'], title: '[섬 탐험 의뢰 ④] 외딴 숲, 동백동산',
     give: [
-      { who: 'gansa', face: 'basic', bg: 'campus', text: '이번 의뢰는 조금 특별해요. 마을에서 떨어진 외딴 명소거든요.' },
-      { who: 'gansa', face: 'basic', text: '선흘에 동백동산이라는 곶자왈 숲이 있어요. 숲을 지키는 할망들이 김녕 소문을 더 잘 알 거예요.' },
+      { who: 'owner', face: 'basic', bg: 'shop', text: '이번엔 조금 특별허우다. 마을에서 떨어진 외딴 명소라.' },
+      { who: 'owner', face: 'basic', text: '선흘에 동백동산이라는 곶자왈 숲이 이수다. 숲 지키는 할망들이 김녕 소문을 더 잘 알 거우다.' },
       { who: 'sys', text: '초보자 안내: 외딴 명소는 섬 지도에서 숲·동굴 아이콘을 바로 눌러요.' },
     ],
     report: [
-      { who: 'gansa', face: 'basic', bg: 'campus', text: '숲에서 무슨 얘기 들었어요?' },
+      { who: 'owner', face: 'basic', bg: 'shop', text: '숲에서 무슨 얘기 들었수과?' },
       { who: 'me', text: '김녕굴에 사는 큰 뱀 이야기요. 옛날엔 마을이 제물을 바쳐야 했다던….' },
-      { who: 'gansa', face: 'surprise', text: '김녕사굴 전설! 원래 그 뱀은 굴 속에서 조용히 지내는 신 같은 존재였대요. 그런데 요즘 그 기운이….' },
+      { who: 'owner', face: 'surprise', text: '김녕사굴 전설! 원래 그 뱀은 굴 속에서 조용히 지내는 신 같은 존재였주. 경헌디 요새 그 기운이….' },
     ] },
-  { id: 'q-boss', giver: 'gansa', spots: ['manjang'], title: '[1장 보스] 김녕굴의 큰 뱀',
+  { id: 'q-boss', spots: ['manjang'], title: '[1장 보스] 김녕굴의 큰 뱀',
     give: [
-      { who: 'gansa', face: 'basic', bg: 'campus', text: '김녕 땅속 소리, 다랑쉬에서 본 검은 기운, 숲 할망들 이야기… 전부 김녕굴을 가리켜요.' },
-      { who: 'gansa', face: 'basic', text: '만장굴이랑 김녕굴은 땅속에서 이어진 하나의 용암 동굴이에요. 큰 뱀이 악령 기운에 물든 게 틀림없어요.' },
-      { who: 'gansa', face: 'smile', text: '{이름} 씨라면 할 수 있어요. 대신 준비 단단히! 장비도 챙기고, 레벨도 올리고요.' },
+      { who: 'owner', face: 'basic', bg: 'shop', text: '김녕 땅속 소리, 다랑쉬에서 본 검은 기운, 숲 할망들 이야기… 전부 김녕굴을 가리켬수다.' },
+      { who: 'owner', face: 'basic', text: '만장굴이영 김녕굴은 땅속에서 이어진 하나의 용암 동굴이우다. 큰 뱀이 악령 기운에 물든 게 틀림없수다.' },
+      { who: 'owner', face: 'smile', text: '{이름} 용사님이민 할 수 있수다. 대신 준비 단단히! 장비도 챙기고, 레벨도 올리고.' },
       { who: 'sys', text: '⚠ 보스 의뢰! 김녕마을에서 만장굴로 가는 길 끝에 큰 뱀이 기다려요. (권장 Lv.6 이상)' },
     ],
     report: [
-      { who: 'gansa', face: 'surprise', bg: 'campus', text: '돌아왔어요! 다친 데는 없어요?! 굴 쪽에서 쿵쿵 울리는 소리가 여기까지 들렸어요.' },
+      { who: 'owner', face: 'surprise', bg: 'shop', text: '김녕굴 큰 뱀을?! 진짜로 정신 차리게 했수과?! 굴 쪽에서 쿵쿵 울리는 소리가 여기꺼지 들렸수다.' },
       { who: 'me', text: '큰 뱀은 다시 순해져서, 굴 깊은 곳으로 돌아갔어요. 김녕을 지키는 신으로요.' },
-      { who: 'gansa', face: 'smile', text: '물든 신을 처음으로 되찾았네요…! 이건 사장님께 꼭 직접 전해 드려요. 엄청 기뻐하실 거예요.' },
-    ] },
-  { id: 'q-final', giver: 'gansa', spots: ['base'], reportAt: 'base', title: '[1장 마무리] 사장님께 소식 전하기',
-    give: [
-      { who: 'sys', text: '메인 퀘스트: 제주복진으로 돌아가 사장님께 소식을 전하자!' },
-    ],
-    report: [
-      { who: 'owner', face: 'surprise', bg: 'shop', text: '김녕굴 큰 뱀을?! 진짜로 정신 차리게 했수과?!' },
       { who: 'owner', face: 'smile', text: '아이고, 우리 {이름} 용사님! 바당에서 건져 올릴 때만 해도 이런 날이 올 줄 몰랐수다.' },
       { who: 'owner', face: 'basic', text: '경헌디 악령들은 섬 곳곳에 이수다. 성산 쪽에서도 이상한 소문이 들려마씸.' },
       { who: 'owner', face: 'smile', text: '그래도 매일 아침엔 들릅서. 오늘 어디 가고 뭐 먹을지 나가 골라주쿠다!' },
-      { who: 'sys', fx: 'flash', text: '🎉 1장 「표류, 함덕」 클리어! 섬 지도에 2장 「해 뜨는 동쪽」이 보이기 시작했다. (2장은 준비 중)' },
+      { who: 'sys', fx: 'flash', text: '🎉 1장 「표류, 함덕」 클리어! 섬 지도에 2장 「???」 지역이 보이기 시작했다. (준비 중)' },
     ] },
 ];
+// 예전 저장(열방대학·간사 퀘스트가 있던 판)의 퀘스트 번호를 새 번호로 옮기기 위한 옛 순서
+const OLD_QUEST_IDS = ['q-walk', 'q-climb', 'q-hunt', 'q-home', 'q-gimnyeong', 'q-beach', 'q-oreum', 'q-forest', 'q-boss', 'q-final'];
 
 // 열방대학에 처음 도착했을 때 (안의 시설은 나중에 추가)
 const HOME_ARRIVE = [

@@ -8,7 +8,7 @@ $queue = Join-Path $PSScriptRoot 'queue'
 New-Item -ItemType Directory -Force $queue | Out-Null
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 # 이 화면 주소에서 온 요청만 받는다 (다른 웹사이트가 내 컴퓨터로 요청을 보내는 것을 막는다)
-$allowed = @('http://localhost:8766', 'http://127.0.0.1:8766')
+$allowed = @('http://localhost:8766', 'http://127.0.0.1:8766', 'http://localhost:8767', 'http://127.0.0.1:8767')
 
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
