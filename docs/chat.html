@@ -26,13 +26,34 @@
   .dots::after { content:""; animation:dots 1.2s steps(4,end) infinite; }
   @keyframes dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} }
   @media (prefers-reduced-motion: reduce) { .dots::after { animation:none; content:"…"; } }
+
+  /* 코스 카드 */
+  .course { background:#fff; border-radius:4px 16px 16px 16px; box-shadow:0 1px 0 var(--line); padding:12px; flex:1; min-width:0; max-width:calc(100% - 42px); }
+  .course .who { margin-bottom:6px; }
+  .sum { margin:0 0 10px; padding:8px 10px; background:var(--cream); border-radius:10px; font-size:13px; line-height:1.5; }
+  .sum b { color:var(--sea); }
+  .stops { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .stop { display:flex; gap:10px; padding:10px; border:2px solid var(--line); border-radius:14px; background:#fff; }
+  .stop .no { flex:none; width:28px; height:28px; border-radius:50%; background:var(--sea); color:#fff; display:grid; place-items:center; font-weight:800; font-size:14px; }
+  .stop .body { flex:1; min-width:0; }
+  .stop .nm { font-size:16px; font-weight:800; margin:0 0 4px; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px; }
+  .pill { font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; background:#FFF1DE; color:#7A3E04; }
+  .pill.lv { background:#E4F0FB; color:#124A7C; }
+  .stop .why { margin:0; font-size:14px; line-height:1.45; word-break:keep-all; }
+  .acts { display:flex; gap:8px; margin-top:10px; }
+  .acts button { flex:1; padding:11px 8px; font-size:14px; }
+  .acts .ghost { background:#fff; border:2px solid var(--line); color:var(--basalt); }
+  .acts button.done { background:#E4F0FB; color:#124A7C; opacity:1; }
+  .course .note { margin:8px 0 0; font-size:12px; color:var(--muted); }
+
   form { flex:none; display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); }
   input[type=text] { flex:1; min-width:0; font:inherit; font-size:16px; padding:12px 14px; border:2px solid var(--line); border-radius:14px; background:var(--cream); color:var(--basalt); }
   input[type=text]:focus { outline:none; border-color:var(--sea); }
   button { flex:none; font:inherit; font-weight:800; padding:0 18px; border:0; border-radius:14px; background:var(--tangerine); color:var(--basalt); cursor:pointer; }
   button:disabled, input:disabled { opacity:.55; cursor:not-allowed; }
   button:focus-visible { outline:3px solid var(--sea); outline-offset:2px; }
-  .hint { flex:none; text-align:center; font-size:11px; color:var(--muted); padding:0 12px 6px; background:#fff; }
+  .hint { flex:none; text-align:center; font-size:11px; color:var(--muted); padding:0 12px 6px; background:#fff; margin:0; }
 </style>
 </head>
 <body>
@@ -56,24 +77,78 @@ const CFG = window.AI_CONFIG || {};
 const ENDPOINT = CFG.chatEndpoint || '';
 const TIMEOUT = CFG.chatTimeoutMs || 105000;
 const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const history = [];
 let busy = false;
+let OREUMS = null;
+
+async function loadOreums() {
+  if (OREUMS) return OREUMS;
+  const j = await (await fetch('oreums.json')).json();
+  OREUMS = {}; (j.oreums || []).forEach((o) => { OREUMS[o.id] = o; });
+  return OREUMS;
+}
 
 function addMsg(who, text, cls) {
-  const row = document.createElement('div'); row.className = 'row ' + (who === 'me' ? 'me' : 'bot');
-  if (who === 'bot') { const f = document.createElement('div'); f.className = 'face'; f.setAttribute('aria-hidden', 'true'); f.textContent = '⛰'; row.appendChild(f); }
-  const m = document.createElement('div'); m.className = 'msg' + (cls ? ' ' + cls : '');
-  if (who === 'bot') { const w = document.createElement('span'); w.className = 'who'; w.textContent = '오름 도우미'; m.appendChild(w); }
-  const t = document.createElement('span'); t.className = 'txt'; t.textContent = text; m.appendChild(t);
+  const row = el('div', 'row ' + (who === 'me' ? 'me' : 'bot'));
+  if (who === 'bot') { const f = el('div', 'face', '⛰'); f.setAttribute('aria-hidden', 'true'); row.appendChild(f); }
+  const m = el('div', 'msg' + (cls ? ' ' + cls : ''));
+  if (who === 'bot') m.appendChild(el('span', 'who', '오름 도우미'));
+  m.appendChild(el('span', 'txt', text));
   row.appendChild(m); $('log').appendChild(row); $('log').scrollTop = $('log').scrollHeight;
   return row;
 }
 function thinking() {
   const row = addMsg('bot', '생각하는 중');
-  const t = row.querySelector('.txt'); const d = document.createElement('span'); d.className = 'dots'; t.after(d);
+  row.querySelector('.txt').after(el('span', 'dots'));
   row.setAttribute('role', 'status'); return row;
 }
 function setBusy(b) { busy = b; $('q').disabled = b; $('send').disabled = b; if (!b) $('q').focus(); }
+
+// 코스 카드: 이름·시간·난이도는 oreums.json에서 가져오고, AI는 방문 순서와 이유 한 줄만 준다
+function buildCourse(course, db) {
+  const stops = (Array.isArray(course && course.stops) ? course.stops : []).filter((s) => s && db[s.id]).slice(0, 3);
+  if (!stops.length) return null;
+  const c = course.conditions || {};
+  const parts = [['동행', c.who], ['시간', c.time], ['이동수단', c.transport]].filter((p) => p[1]);
+  const box = el('div', 'course');
+  box.appendChild(el('span', 'who', '오름 도우미'));
+  if (parts.length) {
+    const sum = el('p', 'sum');
+    parts.forEach((p, i) => { if (i) sum.append(' · '); sum.append(p[0] + ' '); sum.appendChild(el('b', '', String(p[1]).slice(0, 20))); });
+    box.appendChild(sum);
+  }
+  const ul = el('ol', 'stops');
+  stops.forEach((s, i) => {
+    const o = db[s.id];
+    const li = el('li', 'stop'); li.appendChild(el('div', 'no', String(i + 1)));
+    const b = el('div', 'body'); b.appendChild(el('p', 'nm', o.name));
+    const pills = el('div', 'pills');
+    pills.appendChild(el('span', 'pill', '⏱ ' + (o.needsCheck ? '대략 ' : '') + o.minutes + '분' + (o.extraMinutes ? ' (+배편 ' + o.extraMinutes + '분)' : '')));
+    pills.appendChild(el('span', 'pill lv', '⛰ ' + o.difficulty));
+    b.appendChild(pills);
+    if (s.reason) b.appendChild(el('p', 'why', String(s.reason).slice(0, 60)));
+    li.appendChild(b); ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  const acts = el('div', 'acts');
+  const ok = el('button', '', '이 코스로 정하기'); ok.type = 'button';
+  const chg = el('button', 'ghost', '조건 바꾸기'); chg.type = 'button';
+  acts.append(ok, chg); box.appendChild(acts);
+  box.appendChild(el('p', 'note', '시간·운영은 가기 전에 확인해요.'));
+  const names = stops.map((s) => db[s.id].name);
+  ok.addEventListener('click', () => {
+    ok.textContent = '정했어요 ✓'; ok.classList.add('done'); ok.disabled = true; chg.disabled = true;
+    try { localStorage.setItem('jeju.chosenCourse', JSON.stringify({ at: new Date().toISOString(), conditions: c, stops: names })); } catch (e) {}
+    addMsg('bot', '좋아요. ' + names.join(' → ') + ' 순서로 정했어요.');
+  });
+  chg.addEventListener('click', () => { if (!busy) send('조건을 바꾸고 싶어요'); });
+  return { box, names, conditions: c };
+}
+function addCourse(box) {
+  const row = el('div', 'row bot'); const f = el('div', 'face', '⛰'); f.setAttribute('aria-hidden', 'true');
+  row.append(f, box); $('log').appendChild(row); $('log').scrollTop = $('log').scrollHeight; return row;
+}
 
 async function ask(question) {
   if (!ENDPOINT) throw new Error('offline');
@@ -85,20 +160,26 @@ async function ask(question) {
     if (!r.ok) throw new Error('http ' + r.status);
     const data = await r.json();
     if (!data || typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('bad');
-    return data.answer.trim();
+    return { answer: data.answer.trim(), course: data.course || null };
   } finally { clearTimeout(timer); }
 }
 
-$('form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const q = $('q').value.trim();
+async function send(q) {
   if (!q || busy) return;
-  $('q').value = ''; addMsg('me', q); setBusy(true);
+  addMsg('me', q); setBusy(true);
   const wait = thinking();
   try {
-    const a = await ask(q);
-    wait.remove(); addMsg('bot', a);
-    history.push({ role: 'user', text: q }, { role: 'bot', text: a });
+    const r = await ask(q);
+    wait.remove();
+    let built = null;
+    if (r.course) { try { built = buildCourse(r.course, await loadOreums()); } catch (e) { built = null; } }
+    addMsg('bot', r.answer);
+    let hist = r.answer;
+    if (built) {
+      addCourse(built.box);
+      hist += '\n[코스 카드] ' + built.names.join(', ') + ' / 조건: ' + JSON.stringify(built.conditions);
+    }
+    history.push({ role: 'user', text: q }, { role: 'bot', text: hist });
   } catch (err) {
     wait.remove();
     const msg = err.message === 'offline' ? '지금은 이 대화창이 내 컴퓨터 테스트에서만 대답해요.'
@@ -106,6 +187,12 @@ $('form').addEventListener('submit', async (e) => {
       : '대답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.';
     addMsg('bot', msg, 'err');
   } finally { setBusy(false); }
+}
+
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('q').value.trim(); if (!q || busy) return;
+  $('q').value = ''; send(q);
 });
 
 addMsg('bot', '안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.');
