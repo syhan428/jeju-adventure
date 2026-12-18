@@ -39,7 +39,7 @@
 <div class="app">
   <header>
     <a href="home.html" aria-label="홈으로">← 홈</a>
-    <h1>오름 도우미<small>질문에 답만 해요</small></h1>
+    <h1>오름 도우미<small>묻고 답하고 코스도 짜요</small></h1>
   </header>
   <div id="log" role="log" aria-live="polite" aria-label="대화"></div>
   <p class="hint">저장된 오름 정보로만 답해요. 시간·운영은 가기 전에 확인해요.</p>
@@ -80,7 +80,7 @@ async function ask(question) {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), TIMEOUT);
   try {
     const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ question, history: history.slice(-6) }) });
+      body: JSON.stringify({ question, history: history.slice(-12) }) });
     if (r.status === 504) throw new Error('slow');
     if (!r.ok) throw new Error('http ' + r.status);
     const data = await r.json();

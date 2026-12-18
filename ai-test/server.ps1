@@ -77,7 +77,7 @@ while ($listener.IsListening) {
         if (-not $q.Trim()) { Send $res 400 '{"error":"질문이 비어 있어요"}'; continue }
         if ($q.Length -gt 300) { $q = $q.Substring(0, 300) }
         $hist = @()
-        foreach ($h in @($in.history) | Select-Object -Last 6) {
+        foreach ($h in @($in.history) | Select-Object -Last 12) {
           if ($h -and $h.text) {
             $t = [string]$h.text; if ($t.Length -gt 300) { $t = $t.Substring(0, 300) }
             $hist += [ordered]@{ role = $(if ($h.role -eq 'user') { 'user' } else { 'bot' }); text = $t }
