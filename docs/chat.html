@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오름 도우미 · 오늘 제주</title>
+<style>
+  :root { --tangerine:#F08A24; --sea:#1E6FB8; --basalt:#3B3F45; --cream:#FBF6EE; --line:#E6DED2; --muted:#6B6F75; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; background:#E9E2D6; color:var(--basalt); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; display:flex; justify-content:center; }
+  .app { width:100%; max-width:430px; height:100vh; height:100dvh; background:var(--cream); display:flex; flex-direction:column; }
+  header { flex:none; display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); background:#fff; }
+  header a { color:var(--basalt); text-decoration:none; font-size:15px; padding:6px 4px; }
+  header h1 { margin:0; font-size:18px; flex:1; }
+  header small { font-size:12px; color:var(--muted); font-weight:500; margin-left:6px; }
+  #log { flex:1; overflow-y:auto; padding:16px 14px 8px; display:flex; flex-direction:column; gap:10px; }
+  .row { display:flex; gap:8px; align-items:flex-end; max-width:100%; }
+  .row.me { justify-content:flex-end; }
+  .face { flex:none; width:34px; height:34px; border-radius:50%; background:var(--tangerine); display:grid; place-items:center; font-size:18px; }
+  .msg { max-width:80%; padding:10px 14px; font-size:16px; line-height:1.5; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; }
+  .bot .msg { background:#fff; border-radius:4px 16px 16px 16px; box-shadow:0 1px 0 var(--line); }
+  .me .msg { background:var(--tangerine); color:var(--basalt); font-weight:600; border-radius:16px 16px 4px 16px; }
+  .who { display:block; font-size:12px; color:var(--muted); font-weight:500; margin-bottom:2px; }
+  .msg.err { background:#FEF1E3; color:#7A3E04; }
+  .dots::after { content:""; animation:dots 1.2s steps(4,end) infinite; }
+  @keyframes dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} }
+  @media (prefers-reduced-motion: reduce) { .dots::after { animation:none; content:"…"; } }
+  form { flex:none; display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); }
+  input[type=text] { flex:1; min-width:0; font:inherit; font-size:16px; padding:12px 14px; border:2px solid var(--line); border-radius:14px; background:var(--cream); color:var(--basalt); }
+  input[type=text]:focus { outline:none; border-color:var(--sea); }
+  button { flex:none; font:inherit; font-weight:800; padding:0 18px; border:0; border-radius:14px; background:var(--tangerine); color:var(--basalt); cursor:pointer; }
+  button:disabled, input:disabled { opacity:.55; cursor:not-allowed; }
+  button:focus-visible { outline:3px solid var(--sea); outline-offset:2px; }
+  .hint { flex:none; text-align:center; font-size:11px; color:var(--muted); padding:0 12px 6px; background:#fff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a href="home.html" aria-label="홈으로">← 홈</a>
+    <h1>오름 도우미<small>질문에 답만 해요</small></h1>
+  </header>
+  <div id="log" role="log" aria-live="polite" aria-label="대화"></div>
+  <p class="hint">저장된 오름 정보로만 답해요. 시간·운영은 가기 전에 확인해요.</p>
+  <form id="form" autocomplete="off">
+    <input type="text" id="q" maxlength="200" placeholder="예) 새별오름은 몇 분 걸려요?" aria-label="질문 입력" enterkeyhint="send">
+    <button type="submit" id="send">보내기</button>
+  </form>
+</div>
+
+<script src="config.js"></script>
+<script src="config.local.js" onerror="void 0"></script><!-- 내 컴퓨터 전용(없어도 됨, .gitignore로 올라가지 않음) -->
+<script>
+const CFG = window.AI_CONFIG || {};
+const ENDPOINT = CFG.chatEndpoint || '';
+const TIMEOUT = CFG.chatTimeoutMs || 105000;
+const $ = (id) => document.getElementById(id);
+const history = [];
+let busy = false;
+
+function addMsg(who, text, cls) {
+  const row = document.createElement('div'); row.className = 'row ' + (who === 'me' ? 'me' : 'bot');
+  if (who === 'bot') { const f = document.createElement('div'); f.className = 'face'; f.setAttribute('aria-hidden', 'true'); f.textContent = '⛰'; row.appendChild(f); }
+  const m = document.createElement('div'); m.className = 'msg' + (cls ? ' ' + cls : '');
+  if (who === 'bot') { const w = document.createElement('span'); w.className = 'who'; w.textContent = '오름 도우미'; m.appendChild(w); }
+  const t = document.createElement('span'); t.className = 'txt'; t.textContent = text; m.appendChild(t);
+  row.appendChild(m); $('log').appendChild(row); $('log').scrollTop = $('log').scrollHeight;
+  return row;
+}
+function thinking() {
+  const row = addMsg('bot', '생각하는 중');
+  const t = row.querySelector('.txt'); const d = document.createElement('span'); d.className = 'dots'; t.after(d);
+  row.setAttribute('role', 'status'); return row;
+}
+function setBusy(b) { busy = b; $('q').disabled = b; $('send').disabled = b; if (!b) $('q').focus(); }
+
+async function ask(question) {
+  if (!ENDPOINT) throw new Error('offline');
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), TIMEOUT);
+  try {
+    const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({ question, history: history.slice(-6) }) });
+    if (r.status === 504) throw new Error('slow');
+    if (!r.ok) throw new Error('http ' + r.status);
+    const data = await r.json();
+    if (!data || typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('bad');
+    return data.answer.trim();
+  } finally { clearTimeout(timer); }
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (!q || busy) return;
+  $('q').value = ''; addMsg('me', q); setBusy(true);
+  const wait = thinking();
+  try {
+    const a = await ask(q);
+    wait.remove(); addMsg('bot', a);
+    history.push({ role: 'user', text: q }, { role: 'bot', text: a });
+  } catch (err) {
+    wait.remove();
+    const msg = err.message === 'offline' ? '지금은 이 대화창이 내 컴퓨터 테스트에서만 대답해요.'
+      : err.message === 'slow' || err.name === 'AbortError' ? '답이 늦어지고 있어요. 잠시 뒤에 다시 물어봐 주세요.'
+      : '대답을 받지 못했어요. 잠시 뒤에 다시 물어봐 주세요.';
+    addMsg('bot', msg, 'err');
+  } finally { setBusy(false); }
+});
+
+addMsg('bot', '안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.');
+</script>
+</body>
+</html>

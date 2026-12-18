@@ -17,6 +17,9 @@ window.AI_CONFIG = {
   model: '',               // endpoint 서버가 쓸 모델 이름. 비워 두면 서버 기본값
   timeoutMs: 8000,         // 이 시간 안에 답이 없으면 규칙 추천으로 대신한다
 
+  chatEndpoint: '',        // 오름 도우미 대화창(chat.html)이 질문을 보낼 서버 주소. 비워 두면 대화창은 내 컴퓨터 테스트에서만 답해요
+  chatTimeoutMs: 105000,   // 대화 답을 기다리는 시간
+
   systemPromptPath: 'prompts/system-prompt.md', // 매번 똑같이 보낼 고정 지시
   oreumsPath: 'oreums.json'                     // AI가 고를 수 있는 오름 목록
 };
