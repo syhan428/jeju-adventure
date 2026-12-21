@@ -25,18 +25,29 @@
   .hl { color:var(--tangerine); }
   .bar { position:absolute; left:0; bottom:0; height:10px; background:var(--tangerine); transition:width .25s; }
   .num { position:absolute; right:40px; bottom:26px; font-size:26px; font-weight:700; opacity:.55; }
-  .bubble { display:inline-block; background:#fff; border:4px solid var(--basalt); border-radius:28px 28px 28px 6px; padding:26px 38px; font-size:50px; font-weight:800; }
-  .bubble.me { background:var(--tangerine); border-color:var(--tangerine); border-radius:28px 28px 6px 28px; align-self:flex-end; }
-  .col { display:flex; flex-direction:column; gap:26px; }
-  .cards { display:flex; gap:26px; margin-top:6px; }
-  .card { flex:1; background:#fff; border:4px solid var(--basalt); border-radius:24px; padding:22px 26px; }
-  .card b { display:block; font-size:44px; }
-  .card span { font-size:32px; font-weight:600; }
-  .card .n { display:inline-grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--basalt); color:var(--cream); font-size:30px; font-weight:800; margin-bottom:10px; }
   .flow { display:flex; align-items:center; gap:22px; font-size:44px; font-weight:800; }
   .flow .box { background:#fff; border:4px solid var(--basalt); border-radius:22px; padding:18px 30px; }
   .flow .arrow { color:var(--tangerine); font-size:56px; }
   .hint { position:absolute; left:90px; bottom:26px; font-size:24px; opacity:.5; font-weight:600; }
+
+  /* 시연 장면: 왼쪽 캡처 사진 + 누를 곳 표시, 오른쪽 설명 글 */
+  .demo { flex-direction:row; align-items:center; gap:70px; padding:90px 90px 60px; }
+  .shot { position:relative; flex:none; width:270px; height:540px; border:5px solid var(--basalt); border-radius:26px; background:#fff; overflow:visible; }
+  .shot .ph { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:18px; font-size:22px; line-height:1.5; font-weight:700; color:var(--basalt); opacity:.7; background:repeating-linear-gradient(45deg,#fff,#fff 12px,#F6EFE4 12px,#F6EFE4 24px); border-radius:20px; }
+  .shot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; border-radius:20px; background:#fff; }
+  .shot img.bad { display:none; }
+  /* 누를 곳 표시: data-x, data-y(퍼센트)로 위치를 옮겨요 */
+  .tap { position:absolute; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; border:6px solid var(--tangerine); background:rgba(240,138,36,.25); animation:pulse 1.4s ease-out infinite; pointer-events:none; }
+  .taplabel { position:absolute; transform:translate(-100%,-50%); margin-left:-44px; background:var(--tangerine); color:var(--basalt); font-size:26px; font-weight:900; padding:8px 16px; border-radius:14px; white-space:nowrap; }
+  @keyframes pulse { 0%{ box-shadow:0 0 0 0 rgba(240,138,36,.6);} 100%{ box-shadow:0 0 0 26px rgba(240,138,36,0);} }
+  @media (prefers-reduced-motion: reduce) { .tap { animation:none; } }
+  .explain { flex:1; display:flex; flex-direction:column; gap:26px; min-width:0; }
+  .explain h2 { font-size:58px; margin:0; }
+  .typed { background:var(--tangerine); border-radius:26px 26px 6px 26px; padding:22px 30px; font-size:40px; font-weight:800; align-self:flex-start; }
+  .typed small { display:block; font-size:24px; font-weight:800; opacity:.75; margin-bottom:6px; }
+  .see { font-size:40px; font-weight:700; line-height:1.4; }
+  .see small { display:block; font-size:24px; font-weight:800; color:var(--tangerine); margin-bottom:4px; }
+  .pill { display:inline-block; font-size:24px; font-weight:800; padding:4px 16px; border-radius:999px; background:var(--basalt); color:var(--cream); margin-bottom:10px; width:max-content; }
 </style>
 </head>
 <body>
@@ -68,36 +79,60 @@
     <p class="sub" style="margin-top:36px">대화로 묻고, 카드로 받아요</p>
   </section>
 
-  <section class="slide" aria-label="4. 시연 1 조건 말하기">
-    <div class="tag">시연 ① 조건 말하기</div>
-    <div class="col">
-      <div class="bubble me">내일 가족이랑 갈 오름 코스 짜 줘</div>
-      <div class="bubble">아이도 함께 가나요?<br>시간은 얼마나 되세요?</div>
+  <!-- 시연 4단계: 사진은 images/demo/ 에 넣어요 (png 또는 jpg) -->
+  <section class="slide demo" aria-label="4. 시연 1 코스 요청">
+    <div class="tag">시연 1 / 4</div>
+    <div class="shot" data-file="demo-1-request">
+      <div class="ph">사진 자리<br>images/demo/<br>demo-1-request.png</div>
+      <div class="tap" data-x="86" data-y="94"></div><div class="taplabel" data-x="86" data-y="94">여기를 눌러요</div>
     </div>
-    <p class="sub" style="margin-top:34px">모르는 조건은 <span class="hl">앱이 먼저 물어요</span></p>
+    <div class="explain">
+      <h2>코스를 부탁해요</h2>
+      <div class="typed"><small>입력</small>내일 가족이랑 갈 오름 코스 짜 줘</div>
+      <div class="see"><small>보여 줄 것</small>앱이 먼저 조건을 되물어요</div>
+    </div>
   </section>
 
-  <section class="slide" aria-label="5. 시연 2 코스 카드">
-    <div class="tag">시연 ② 코스 카드</div>
-    <h2 style="font-size:56px;margin-bottom:22px">아이 · 반나절 · <span class="hl">렌터카</span></h2>
-    <div class="cards">
-      <div class="card"><div class="n">1</div><b>도두봉</b><span>10분 · 쉬움</span></div>
-      <div class="card"><div class="n">2</div><b>사라봉</b><span>20분 · 쉬움</span></div>
-      <div class="card"><div class="n">3</div><b>별도봉</b><span>20분 · 쉬움</span></div>
+  <section class="slide demo" aria-label="5. 시연 2 코스 카드">
+    <div class="tag">시연 2 / 4</div>
+    <div class="shot" data-file="demo-2-card">
+      <div class="ph">사진 자리<br>images/demo/<br>demo-2-card.png</div>
+      <div class="tap" data-x="86" data-y="94"></div><div class="taplabel" data-x="86" data-y="94">여기를 눌러요</div>
     </div>
-    <p class="sub" style="margin-top:28px">"버스로 바꿔 줘" → <span class="hl">코스가 바뀌어요</span></p>
+    <div class="explain">
+      <h2>코스 카드가 나와요</h2>
+      <div class="typed"><small>입력</small>반나절, 아이도 있고 렌터카예요</div>
+      <div class="see"><small>보여 줄 것</small>조건 한 줄과 오름 카드<br>순서 · 시간 · 난이도 · 이유</div>
+    </div>
   </section>
 
-  <section class="slide" aria-label="6. 시연 3 없는 정보">
-    <div class="tag">시연 ③ 없는 정보</div>
-    <div class="col">
-      <div class="bubble me">새별오름 주차장 있어요?</div>
-      <div class="bubble">주차장은 <span class="hl">저장된 정보에는 없어요.</span></div>
+  <section class="slide demo" aria-label="6. 시연 3 조건 바꾸기">
+    <div class="tag">시연 3 / 4</div>
+    <div class="shot" data-file="demo-3-change">
+      <div class="ph">사진 자리<br>images/demo/<br>demo-3-change.png</div>
+      <div class="tap" data-x="86" data-y="94"></div><div class="taplabel" data-x="86" data-y="94">여기를 눌러요</div>
     </div>
-    <p class="sub" style="margin-top:34px">모르면 지어내지 않아요</p>
+    <div class="explain">
+      <h2>조건을 바꿔요</h2>
+      <div class="typed"><small>입력</small>버스로 바꿔 줘</div>
+      <div class="see"><small>보여 줄 것</small>카드가 줄어들고<br>조건 줄이 "버스"로 바뀌어요</div>
+    </div>
   </section>
 
-  <section class="slide" aria-label="7. 만든 방법">
+  <section class="slide demo" aria-label="7. 시연 4 없는 정보">
+    <div class="tag">시연 4 / 4</div>
+    <div class="shot" data-file="demo-4-unknown">
+      <div class="ph">사진 자리<br>images/demo/<br>demo-4-unknown.png</div>
+      <div class="tap" data-x="86" data-y="94"></div><div class="taplabel" data-x="86" data-y="94">여기를 눌러요</div>
+    </div>
+    <div class="explain">
+      <h2>없는 정보는 없다고 해요</h2>
+      <div class="typed"><small>입력</small>새별오름 주차장 있어요?</div>
+      <div class="see"><small>보여 줄 것</small>"저장된 정보에는 없어요"</div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="8. 만든 방법">
     <div class="tag">어떻게 만들었나</div>
     <h2>저장된 <span class="hl">오름 24곳</span> 안에서만</h2>
     <ul>
@@ -107,7 +142,7 @@
     </ul>
   </section>
 
-  <section class="slide" aria-label="8. 마무리">
+  <section class="slide" aria-label="9. 마무리">
     <div class="tag">마무리</div>
     <h2>앞으로</h2>
     <ul>
@@ -127,6 +162,21 @@
 const slides = [...document.querySelectorAll('.slide')];
 const stage = document.getElementById('stage');
 let i = 0;
+
+// 시연 사진: images/demo/<이름>.png 를 찾고, 없으면 .jpg, 둘 다 없으면 "사진 자리" 표시를 그대로 둬요
+document.querySelectorAll('.shot').forEach((box) => {
+  const name = box.dataset.file;
+  const img = document.createElement('img');
+  img.alt = box.closest('.slide').getAttribute('aria-label') + ' 화면 캡처';
+  const tries = ['png', 'jpg'];
+  const next = () => { const ext = tries.shift(); if (!ext) { img.classList.add('bad'); return; } img.src = '../images/demo/' + name + '.' + ext; };
+  img.onerror = next;
+  next();
+  box.insertBefore(img, box.querySelector('.tap'));
+});
+// 누를 곳 표시 위치
+document.querySelectorAll('[data-x]').forEach((e) => { e.style.left = e.dataset.x + '%'; e.style.top = e.dataset.y + '%'; });
+
 function show(n) {
   i = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
@@ -137,7 +187,7 @@ function show(n) {
 }
 function fit() {
   const k = Math.min(innerWidth / 1280, innerHeight / 720);
-  stage.style.transform = "translate(-50%,-50%) scale(" + k + ")";
+  stage.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
 }
 addEventListener('resize', fit);
 addEventListener('keydown', (e) => {
