@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 제주 · 오름 도우미 발표</title>
+<style>
+  /* 색은 세 가지만: 돌담 크림(바탕), 현무암 회색(글자), 귤 주황(강조) */
+  :root { --cream:#FBF6EE; --basalt:#3B3F45; --tangerine:#F08A24; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#2B2E33; overflow:hidden; }
+  body { font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  #fit { position:fixed; inset:0; }
+  /* 16:9 무대: 1280×720 고정 크기를 화면에 맞춰 줄이거나 늘려요 */
+  #stage { width:1280px; height:720px; position:absolute; left:50%; top:50%; transform-origin:center center; background:var(--cream); color:var(--basalt); overflow:hidden; flex:none; }
+  .slide { position:absolute; inset:0; padding:70px 90px; display:none; flex-direction:column; justify-content:center; }
+  .slide.on { display:flex; }
+  .tag { position:absolute; top:44px; left:90px; font-size:28px; font-weight:800; color:var(--tangerine); letter-spacing:.02em; }
+  h1 { margin:0 0 28px; font-size:88px; line-height:1.15; font-weight:900; }
+  h2 { margin:0 0 34px; font-size:68px; line-height:1.2; font-weight:900; }
+  p, li { font-size:46px; line-height:1.45; margin:0; font-weight:600; }
+  .sub { font-size:40px; font-weight:500; }
+  ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:22px; }
+  li::before { content:""; display:inline-block; width:18px; height:18px; border-radius:50%; background:var(--tangerine); margin-right:22px; vertical-align:middle; position:relative; top:-3px; }
+  .hl { color:var(--tangerine); }
+  .bar { position:absolute; left:0; bottom:0; height:10px; background:var(--tangerine); transition:width .25s; }
+  .num { position:absolute; right:40px; bottom:26px; font-size:26px; font-weight:700; opacity:.55; }
+  .bubble { display:inline-block; background:#fff; border:4px solid var(--basalt); border-radius:28px 28px 28px 6px; padding:26px 38px; font-size:50px; font-weight:800; }
+  .bubble.me { background:var(--tangerine); border-color:var(--tangerine); border-radius:28px 28px 6px 28px; align-self:flex-end; }
+  .col { display:flex; flex-direction:column; gap:26px; }
+  .cards { display:flex; gap:26px; margin-top:6px; }
+  .card { flex:1; background:#fff; border:4px solid var(--basalt); border-radius:24px; padding:22px 26px; }
+  .card b { display:block; font-size:44px; }
+  .card span { font-size:32px; font-weight:600; }
+  .card .n { display:inline-grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--basalt); color:var(--cream); font-size:30px; font-weight:800; margin-bottom:10px; }
+  .flow { display:flex; align-items:center; gap:22px; font-size:44px; font-weight:800; }
+  .flow .box { background:#fff; border:4px solid var(--basalt); border-radius:22px; padding:18px 30px; }
+  .flow .arrow { color:var(--tangerine); font-size:56px; }
+  .hint { position:absolute; left:90px; bottom:26px; font-size:24px; opacity:.5; font-weight:600; }
+</style>
+</head>
+<body>
+<div id="fit">
+<div id="stage" role="region" aria-label="발표 슬라이드">
+
+  <section class="slide on" data-sec="1" aria-label="1. 제목">
+    <div class="tag">제주 AI 부트캠프</div>
+    <h1>오늘 제주<br><span class="hl">오름 도우미</span></h1>
+    <p class="sub">조건을 말하면 오름 코스를 짜 줘요</p>
+  </section>
+
+  <section class="slide" aria-label="2. 문제">
+    <div class="tag">문제</div>
+    <h2>오름, 어디를 갈지<br>고르기 어려워요</h2>
+    <ul>
+      <li>몇 분 걸리는지 몰라요</li>
+      <li>우리 가족에게 맞는지 몰라요</li>
+      <li>여러 곳을 어떻게 묶을지 몰라요</li>
+    </ul>
+  </section>
+
+  <section class="slide" aria-label="3. 누구를 위한 앱">
+    <div class="tag">누구를 위한 앱</div>
+    <h2>제주가 처음인 <span class="hl">가족·친구</span></h2>
+    <div class="flow" style="margin-top:20px">
+      <div class="box">조건 말하기</div><div class="arrow">→</div><div class="box">코스 카드</div>
+    </div>
+    <p class="sub" style="margin-top:36px">대화로 묻고, 카드로 받아요</p>
+  </section>
+
+  <section class="slide" aria-label="4. 시연 1 조건 말하기">
+    <div class="tag">시연 ① 조건 말하기</div>
+    <div class="col">
+      <div class="bubble me">내일 가족이랑 갈 오름 코스 짜 줘</div>
+      <div class="bubble">아이도 함께 가나요?<br>시간은 얼마나 되세요?</div>
+    </div>
+    <p class="sub" style="margin-top:34px">모르는 조건은 <span class="hl">앱이 먼저 물어요</span></p>
+  </section>
+
+  <section class="slide" aria-label="5. 시연 2 코스 카드">
+    <div class="tag">시연 ② 코스 카드</div>
+    <h2 style="font-size:56px;margin-bottom:22px">아이 · 반나절 · <span class="hl">렌터카</span></h2>
+    <div class="cards">
+      <div class="card"><div class="n">1</div><b>도두봉</b><span>10분 · 쉬움</span></div>
+      <div class="card"><div class="n">2</div><b>사라봉</b><span>20분 · 쉬움</span></div>
+      <div class="card"><div class="n">3</div><b>별도봉</b><span>20분 · 쉬움</span></div>
+    </div>
+    <p class="sub" style="margin-top:28px">"버스로 바꿔 줘" → <span class="hl">코스가 바뀌어요</span></p>
+  </section>
+
+  <section class="slide" aria-label="6. 시연 3 없는 정보">
+    <div class="tag">시연 ③ 없는 정보</div>
+    <div class="col">
+      <div class="bubble me">새별오름 주차장 있어요?</div>
+      <div class="bubble">주차장은 <span class="hl">저장된 정보에는 없어요.</span></div>
+    </div>
+    <p class="sub" style="margin-top:34px">모르면 지어내지 않아요</p>
+  </section>
+
+  <section class="slide" aria-label="7. 만든 방법">
+    <div class="tag">어떻게 만들었나</div>
+    <h2>저장된 <span class="hl">오름 24곳</span> 안에서만</h2>
+    <ul>
+      <li>시간·난이도는 데이터 그대로</li>
+      <li>AI는 순서와 이유만 정해요</li>
+      <li>확인이 필요한 정보는 말하지 않아요</li>
+    </ul>
+  </section>
+
+  <section class="slide" aria-label="8. 마무리">
+    <div class="tag">마무리</div>
+    <h2>앞으로</h2>
+    <ul>
+      <li>날씨 정보 더하기</li>
+      <li>오름 사이 이동 시간 더하기</li>
+    </ul>
+    <p style="margin-top:46px;font-weight:900;font-size:54px">제주 오름, <span class="hl">물어보고 정해요</span></p>
+  </section>
+
+  <div class="bar" id="bar"></div>
+  <div class="num" id="num"></div>
+  <div class="hint">← → 로 넘겨요</div>
+</div>
+</div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const stage = document.getElementById('stage');
+let i = 0;
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  document.getElementById('num').textContent = (i + 1) + ' / ' + slides.length;
+  document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+  history.replaceState(null, '', '#' + (i + 1));
+  document.title = slides[i].getAttribute('aria-label') + ' · 오늘 제주 발표';
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = "translate(-50%,-50%) scale(" + k + ")";
+}
+addEventListener('resize', fit);
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+});
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
