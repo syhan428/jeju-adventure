@@ -3,29 +3,50 @@
 이 파일은 Claude Code가 이 프로젝트에서 일할 때 가장 먼저 읽는 안내입니다.
 
 ## 프로젝트가 무엇인가
-제주 AI 부트캠프의 **개인(1인) 과제** 저장소입니다. 두 가지를 함께 담고 있습니다.
+제주 AI 부트캠프의 **개인(1인) 과제** 저장소입니다. 세 가지를 함께 담고 있습니다.
 
 | 이름 | 무엇인가 | 위치 |
 |---|---|---|
 | **오늘 제주 · Jeju Today** (오름 메이트) | 조건을 고르거나 말하면 오름 코스를 추천하는 여행 도우미 웹앱. 안내 캐릭터는 "고 사장님" | `docs/` |
-| **제주 대모험 / 제주 침공** | 같은 세계관의 도트 게임 (별도 세션에서 개발) | `jeju-adventure/`, `jeju-survivors/` |
+| **제주 대모험** (제주 어드벤쳐) | 함덕에 떨어진 직장인이 제주를 정복해 가는 세로 화면 16비트 RPG 웹 게임. 안내 캐릭터는 "복진 사장님" | `jeju-adventure/` |
+| **제주 침공** | 관광객 악당이 제주를 정복하는 뱀서라이크 게임 (제주 대모험과 별개) | `jeju-survivors/` |
 
-지금 활발히 작업 중인 것은 **오늘 제주**입니다. 오름 도우미 대화창, 발표 슬라이드, 발표 영상 만들기가 현재 단계입니다.
-게임 파일은 사용자가 따로 시키지 않는 한 **건드리지 않습니다.**
+대화창마다 맡은 프로젝트가 다르고, **여러 대화창이 같은 폴더에서 동시에 일할 수 있습니다.**
+- 지금 맡은 프로젝트의 파일만 고칩니다. 다른 프로젝트 파일은 사용자가 시킬 때만 건드립니다.
+- `CLAUDE.md`, `개발일지.md`, `continue.md`는 함께 쓰는 파일입니다. 고치기 직전에 다시 읽고, 통째로 새로 쓰지 말고 필요한 부분만 고칩니다.
+- 안내 캐릭터를 섞지 않습니다: 오늘 제주는 **고 사장님**, 제주 대모험은 **복진 사장님**입니다.
 
 ## 먼저 읽을 것
 1. `개발일지.md` — 날짜별로 무엇을 만들었고 무엇이 남았는지
 2. `continue.md` — 새 대화창에서 이어 갈 때 붙여 넣는 안내
+
+**오늘 제주**를 할 때
+
 3. `docs/콘셉트.md` — 이름, 색, 말투(고 사장님), 피할 것
 4. `docs/AI연결구조.md` — 추천과 챗봇이 AI와 이어지는 방식
 5. `docs/prompts/system-prompt.md`(추천 결과용), `docs/prompts/chat-system-prompt.md`(오름 도우미 대화창용)
 6. `docs/oreums.json` — 오름 24곳 데이터 (모든 답의 유일한 근거)
+
+**제주 대모험**을 할 때 (필요한 것만)
+
+- `docs/상세기획-0-기초.md`, `docs/상세기획-1-게임시스템.md` — 누구를 위한 게임인지, 한 바퀴의 흐름
+- `docs/보상-재화-설계.md`, `docs/필드-설계.md` — 도감·재화·장비, 사냥 필드
+- `docs/story-data.js`(스토리 보드 `docs/story.html`), `docs/대화스크립트.md` — 이야기와 대사
+- `docs/기능명세-사장님-오늘의추천.md`, `docs/AI-참고자료-사장님추천.md`, `docs/AI-적용-후보.md` — 게임 안의 AI 기능
+
+**제주 침공**을 할 때: `jeju-survivors/기획서.md`
 
 ## 폴더 안내
 - `docs/` — 여행 도우미 화면과 문서. GitHub Pages가 이 저장소를 그대로 공개함
   - 화면: `home.html`, `taste.html`, `result.html`, `chat.html`(오름 도우미), `landing.html`, `slides.html`(발표 슬라이드)
   - 로직: `recommend.js`(점수 규칙), `ai.js`(AI 요청 검사·대체), `config.js`
   - 기획 문서: 기획서, 페르소나, 콘셉트, 스토리, 화면목록 등
+- `jeju-adventure/` — 제주 대모험. 빌드 없이 HTML·CSS·JS만 씀 (이 폴더의 `README.md`는 v0.2 때 내용이라 오래됨)
+  - `index.html`, `style.css`, `game.js`(화면·퀘스트·저장), `data.js`(장소·대사·퀘스트·음식)
+  - `worldmap.js`, `map-data.js`, `jeju-coast.js`(지도), `field.js`, `field-data.js`(사냥 필드), `minigame.js`, `loot-data.js`(특산물·장비), `art.js`(도트 그림)
+  - `owner-ai.js`, `config.js`, `prompts/owner-daily.md`(사장님 오늘의 추천)
+  - 시안: `map-test.html`, `map-v2.html`, `map-v3.html`, `map-ref.html`
+- `jeju-survivors/` — 제주 침공. `game.html`(프로토타입), `map.html`, `moodboard.html`
 - `ai-test/` — 내 컴퓨터 AI 시험 서버(`server.ps1`, `wait.ps1`). 하위 에이전트가 AI 역할을 함
 - `images/` — 오름 그림 16장, 랜딩 캡처, `demo/`(발표 시연 사진, 사용자가 넣음)
 - `audio/` — 음성 비교용 테스트 파일
@@ -49,8 +70,8 @@
 
 ### 저장(커밋)과 올리기(푸시)
 - 파일을 바꾸면 **내가 한국어 제목을 정해서 커밋하고 바로 푸시**합니다. 사용자에게 묻지 않습니다.
-- 커밋 메시지 끝에 `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`를 붙입니다.
-- 내가 바꾸지 않은 파일(특히 게임 파일, 사용자가 넣은 사진)은 함께 올리지 않습니다. 필요한 파일만 골라서 `git add` 합니다.
+- 커밋 메시지 끝에 `Co-Authored-By: Claude (실제로 쓴 모델 이름) <noreply@anthropic.com>`를 붙입니다.
+- 내가 바꾸지 않은 파일(특히 다른 프로젝트 파일, 사용자가 넣은 사진)은 함께 올리지 않습니다. 필요한 파일만 골라서 `git add` 합니다.
 - 올리기 전에 비밀 정보 검사를 합니다: `grep -Ec "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|sk-[A-Za-z0-9]{10,}"` 결과가 0이어야 합니다(메일 형태와 `sk-` 키 형태). 사용자 본인 이메일의 아이디 조각도 검색어에 넣어 검사하되, 그 조각을 이 파일 같은 저장소 파일에 적지 않습니다. 커밋 메시지의 `noreply@anthropic.com`은 예외입니다.
 
 ### 공개 저장소 보안 (가장 중요)
@@ -69,6 +90,16 @@
 - AI로 만든 이미지에는 "AI로 만든 이미지"를 표시합니다.
 - 말투: 고 사장님 = **짧고 다정한 존댓말**("~해요"). 오름 도우미 대화창과 슬라이드는 존댓말, 추천 이유 글(시스템 지시문)은 친근한 친구형으로 정했습니다. 긴 설명, 반말(추천 이유 제외), 과장 표현은 피합니다.
 - 색은 귤 주황 `#F08A24`, 바다 파랑 `#1E6FB8`, 현무암 회색 `#3B3F45`, 돌담 크림 `#FBF6EE`. 주황 버튼의 글자는 흰색이 아니라 짙은 회색.
+
+### 제주 대모험 규칙
+- 게임을 재미있게 만드는 일은 **먼저 제안하며 이끕니다.** 자잘한 모양은 알아서 정하고, 보상·재화·성장 같은 시스템만 선택지로 묻습니다.
+- 세로 화면, 16비트 도트로 만듭니다. 사장님 눈은 **실눈**, 첫 화면은 일러스트(`img/title.webp`)를 유지합니다.
+- 제주열방대학은 잠가 두고, 아직 안 열린 곳은 **???**로 표시합니다.
+- 지도는 장소를 한 번 누르면 작은 말풍선, 두 번 누르면 바로 이동입니다.
+- 저장 키는 `jejuAdventure.v5`입니다. 저장 모양을 바꾸면 옛 저장도 이어지게 하고, 시험할 때 사용자의 저장을 지우지 않습니다.
+- 사장님 추천은 AI가 꺼져 있거나 답이 검사에 걸리면 규칙 추천으로 대신합니다. 공개용 `config.js`는 항상 `mode: 'off'`로 둡니다.
+- 실제 인물(가게 사장님, 열방대학 사람들)의 이름과 얼굴은 본인 동의를 확인하지 못했습니다. 그분들에 대한 사실을 지어내지 않습니다.
+- 확인은 `repo`(8767)로 `http://localhost:8767/jeju-adventure/index.html`에서 합니다. `127.0.0.1`은 열리지 않습니다.
 
 ## 개발 환경 (Windows 11)
 - 셸은 PowerShell 5.1과 Git Bash. 한글이 들어간 PowerShell 스크립트(.ps1)는 **UTF-8 BOM**으로 저장해야 깨지지 않습니다.
@@ -89,4 +120,5 @@
 - 저장소: https://github.com/syhan428/jeju-adventure (main)
 - 서비스 시작: https://syhan428.github.io/jeju-adventure/docs/home.html
 - 랜딩: https://syhan428.github.io/jeju-adventure/docs/landing.html
-- 게임: https://syhan428.github.io/jeju-adventure/jeju-adventure/
+- 제주 대모험: https://syhan428.github.io/jeju-adventure/jeju-adventure/
+- 제주 침공: https://syhan428.github.io/jeju-adventure/jeju-survivors/game.html
